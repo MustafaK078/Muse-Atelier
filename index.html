@@ -579,7 +579,9 @@
       <option value="chango">Chango (Speels & Bubbly)</option>
       <option value="shrikhand">Shrikhand (Retro Bol)</option>
       <option value="lilita_one">Lilita One</option>
-      <option value="sniglet">Sniglet</option>
+      <option value="sniglet">Sniglet ExtraBold (Standaard)</option>
+      <option value="sniglet_regular">Sniglet Regular (Zacht Afgerond)</option>
+      <option value="sniglet_round">Sniglet Extra Soft (Ultra Rond)</option>
       <option value="chewy">Chewy</option>
       <option value="luckiest_guy">Luckiest Guy</option>
       <option value="bungee">Bungee</option>
@@ -620,7 +622,7 @@
     <label for="patternInput">Reliëf Patroon</label>
     <select id="patternInput">
       <option value="smooth">✨ Glad (Standaard)</option>
-      <option value="stars">⭐ 3D Vijfpuntige Sterren</option>
+      <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
       <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
@@ -670,7 +672,7 @@
 
   <div class="control-group">
     <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
-    <input type="range" id="densityInput" min="0" max="10" step="0.5" value="3.5" />
+    <input type="range" id="densityInput" min="-5" max="20" step="0.5" value="3.5" />
   </div>
 
   <div class="control-group">
@@ -817,6 +819,8 @@
     'chewy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/chewy/Chewy-Regular.ttf',
     'luckiest_guy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/luckiestguy/LuckiestGuy-Regular.ttf',
     'sniglet': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-ExtraBold.ttf',
+    'sniglet_regular': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-Regular.ttf',
+    'sniglet_round': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-ExtraBold.ttf',
     'bungee': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bungee/Bungee-Regular.ttf',
     'righteous': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/righteous/Righteous-Regular.ttf',
     'alfa_slab_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/alfaslabone/AlfaSlabOne-Regular.ttf',
@@ -839,7 +843,9 @@
     { key: 'chango', name: 'Chango', style: 'font-weight:900;' },
     { key: 'shrikhand', name: 'Shrikhand', style: 'font-weight:800;' },
     { key: 'lilita_one', name: 'Lilita One', style: 'font-weight:800;' },
-    { key: 'sniglet', name: 'Sniglet', style: 'font-weight:800;' },
+    { key: 'sniglet', name: 'Sniglet ExtraBold', style: 'font-weight:800;' },
+    { key: 'sniglet_regular', name: 'Sniglet Regular (Rond)', style: 'font-weight:500;' },
+    { key: 'sniglet_round', name: 'Sniglet Extra Soft (Ultra)', style: 'font-weight:900;' },
     { key: 'chewy', name: 'Chewy', style: 'font-style:italic; font-weight:700;' },
     { key: 'luckiest_guy', name: 'Luckiest Guy', style: 'font-weight:900;' },
     { key: 'righteous', name: 'Righteous', style: 'letter-spacing:1px; font-weight:700;' },
@@ -2012,20 +2018,20 @@
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
         const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
-        // Hoek omrekenen naar [0, 2*PI] en 5-punts symmetrie
+        // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
         angle = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const segment = (Math.PI * 2) / 5;
+        const segment = (Math.PI * 2) / 4; // 4 punten
         const halfSeg = segment / 2;
         const localAngle = Math.abs((angle % segment) - halfSeg);
-        const rOuter = sc * 0.38;
-        const rInner = sc * 0.16;
-        // Cosinus interpolatie tussen punt en inham voor scherpe 5-punts ster
+        const rOuter = sc * 0.40;
+        const rInner = sc * 0.12;
+        // Cosinus interpolatie tussen punt en inham voor strakke 4-punts diamantster
         const t = Math.cos(localAngle * (Math.PI / halfSeg)) * 0.5 + 0.5;
         const starR = rInner + (rOuter - rInner) * t;
         if (r < starR) {
           const starDome = Math.cos((r / starR) * Math.PI * 0.5);
-          f.Hp[j] += (1.5 + starDome * 1.4) * depthMultiplier * pWeight;
+          f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
@@ -2043,13 +2049,16 @@
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.42);
-        const hy = (((yMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.42);
-        const heartEq = Math.pow(hx, 2) + Math.pow(hy - Math.sqrt(Math.abs(hx)), 2);
-        if (heartEq < 0.75) {
-          // Bol kussen-hartje dat echt POPPING 3D is
-          const dome = Math.sqrt(Math.max(0, 0.75 - heartEq)) / Math.sqrt(0.75);
-          f.Hp[j] += (1.5 + dome * 1.3) * depthMultiplier * pWeight;
+        // Duidelijke hartvorm met diepe inham aan de bovenkant
+        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.38);
+        const hy = -(((yMM % sc) + sc) % sc - sc * 0.5 - sc * 0.04) / (sc * 0.38);
+        // Impliciete hartvergelijking met duidelijke V-inham bovenaan
+        const heartEq = Math.pow(hx * hx + hy * hy - 1, 3) - Math.pow(hx, 2) * Math.pow(hy, 3);
+        if (heartEq <= 0.05) {
+          // Bol kussen-hartje met geprononceerde boogjes en diepe cleft
+          const distFromCenter = Math.sqrt(hx * hx + hy * hy);
+          const dome = Math.max(0, Math.cos(Math.min(1, distFromCenter / 1.15) * Math.PI * 0.5));
+          f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
         const freq = 6.28 / patternScale;
@@ -2092,7 +2101,8 @@
     if (!shapes || shapes.length === 0) return null;
 
     const res = Math.max(0.36, Math.min(0.55, size / 150));
-    const strokeWidth = Math.max(0.4, (inflate - 2) * 0.30 + (density || 0));
+    // Ruim bereik voor puffyness / dichtheid: kan nu letters dunner maken (negatief) of juist flink dikker maken (tot +20)
+    const strokeWidth = Math.max(0.05, (inflate - 2) * 0.30 + (density || 0));
 
     const raster = rasterFromShapes(shapes, res, strokeWidth, 4);
     if (!raster) return null;
@@ -2103,7 +2113,9 @@
 
     applySurfaceRelief(f, raster, pattern);
 
-    const meshData = malla(f, raster, true, 0);
+    const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
+    const alisadoValue = isExtraRound ? 16 : 0;
+    const meshData = malla(f, raster, true, alisadoValue);
     const pos = meshData.pos;
 
     let maxZ = 0;
