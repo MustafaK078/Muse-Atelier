@@ -634,11 +634,21 @@
   </div>
 
   <div class="section-title">2. Oppervlakte-Reliëf (Poppend 3D Effect)</div>
+  <div class="control-group" style="background:#f4f4f7;border-radius:8px;padding:10px;">
+    <label for="reliefModeInput">Werkwijze</label>
+    <select id="reliefModeInput">
+      <option value="auto">⚡ Automatisch – patroon wordt vanzelf verdeeld</option>
+      <option value="manual">✋ Handmatig – elementen zelf plaatsen</option>
+    </select>
+    <div id="reliefModeHelp" style="font-size:.72rem;color:var(--muted);margin-top:5px;">Automatisch: kies hieronder een patroon dat over het volledige letteroppervlak wordt toegepast.</div>
+  </div>
+  <div id="autoReliefGroup">
   <div class="control-group">
-    <label for="patternInput">Reliëf Patroon</label>
+    <label for="patternInput">Automatisch reliëfpatroon</label>
     <select id="patternInput">
       <option value="smooth">✨ Glad (Standaard)</option>
-      <option value="manual_motifs">🌓 Handmatig geplaatste motieven</option>
+      <option value="manual_motifs" hidden>🌓 Handmatige maan- en stermotieven</option>
+      <option value="placed_svg" hidden>📌 Geüploade SVG’s (handmatig plaatsen)</option>
       <option value="custom_svg">🎨 Eigen SVG Patroon (Google Icons / Upload)</option>
       <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
@@ -651,6 +661,18 @@
       <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
     </select>
   </div>
+  </div>
+
+  <div id="manualReliefModeGroup" style="display:none;">
+  <div class="control-group">
+    <label for="manualReliefType">Handmatig elementtype</label>
+    <select id="manualReliefType">
+      <option value="placed_svg">Eigen SVG-elementen uploaden en plaatsen</option>
+      <option value="manual_motifs">Maan- en stermotieven toevoegen</option>
+    </select>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">Elk element krijgt een eigen positie en grootte. Gebruik de X- en Y-waarden om het element over het lettervlak te verplaatsen.</div>
+  </div>
+  </div>
 
   <div class="control-group" id="manualReliefGroup" style="display:none; background:#f4f0fa; border:1px dashed #9b83bd; border-radius:8px; padding:10px;">
     <label style="font-weight:700;">🌓 Handmatige reliëfplaatsing</label>
@@ -660,6 +682,13 @@
       <button type="button" class="btn-secondary" id="addStarMotif">＋ Ster</button>
     </div>
     <div id="manualMotifList" style="display:grid;gap:8px;"></div>
+  </div>
+
+  <div class="control-group" id="placedSvgGroup" style="display:none;background:#eef5f1;border:1px dashed var(--green2);border-radius:8px;padding:10px;">
+    <label style="font-weight:700;color:var(--green);">📌 Upload en plaats meerdere eigen SVG-reliëfs</label>
+    <input type="file" id="placedSvgUpload" accept=".svg,image/svg+xml" multiple />
+    <div style="font-size:.72rem;color:var(--muted);margin:5px 0 8px;">Upload één of meer SVG-iconen. Stel per icoon de positie, grootte en reliëfsterkte in. De compositie wordt op iedere letter toegepast.</div>
+    <div id="placedSvgList" style="display:grid;gap:8px;"></div>
   </div>
 
   <div class="control-group" id="svgPatternGroup" style="display: none; background: #eef5f1; border: 1px dashed var(--green2); border-radius: 8px; padding: 10px;">
@@ -2060,6 +2089,9 @@
   // --- DIEPE 3D OPPERVLAKTE RELIEFFEN (POP EFFECT) ---
   let manualReliefMotifs = [];
   let selectedManualMotif = 0;
+  // SVG-afbeeldingen worden als alpha-heightmaps bewaard en afzonderlijk gepositioneerd.
+  let placedSvgReliefs = [];
+  let nextPlacedSvgId = 1;
 
   function applySurfaceRelief(f, raster, pattern) {
     if (pattern === 'smooth') return;
@@ -2096,6 +2128,38 @@
             field = Math.max(0, Math.min(1, (boundary - r) / Math.max(0.35, size * 0.12) + 0.5));
           }
           if (field > 0) f.Hp[j] += field * motif.depth * depthMultiplier * 0.42 * pWeight;
+        }
+      }
+      return;
+    }
+
+    if (pattern === 'placed_svg' && placedSvgReliefs.length) {
+      for (let j = 0; j < N; j++) {
+        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+        const normH = f.Hp[j] / maxH;
+        const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
+        const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
+        if (pWeight <= 0) continue;
+        const px = j % W, py = (j / W) | 0;
+        const xMM = raster.ox + px * raster.res;
+        const yMM = raster.oy - py * raster.res;
+        for (const motif of placedSvgReliefs) {
+          const worldW = Math.max(1, motif.size);
+          const aspect = motif.aspect || 1;
+          const worldH = worldW / aspect;
+          const cx = raster.ox + (motif.x / 100) * (W - 1) * raster.res;
+          const cy = raster.oy - (motif.y / 100) * (H - 1) * raster.res;
+          const u = (xMM - cx) / worldW + 0.5;
+          const v = 0.5 - (yMM - cy) / worldH;
+          if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+          const ix = Math.min(127, Math.max(0, Math.floor(u * 128)));
+          const iy = Math.min(127, Math.max(0, Math.floor(v * 128)));
+          const alpha = motif.alpha[iy * 128 + ix] / 255;
+          if (alpha > 0.035) {
+            // Zachte randinterpolatie voorkomt kartelige reliëfranden.
+            const smoothAlpha = alpha * alpha * (3 - 2 * alpha);
+            f.Hp[j] += smoothAlpha * motif.depth * depthMultiplier * 1.65 * pWeight;
+          }
         }
       }
       return;
@@ -2557,17 +2621,54 @@
   const patternInput = document.getElementById('patternInput');
   const svgPatternGroup = document.getElementById('svgPatternGroup');
   const svgPatternUpload = document.getElementById('svgPatternUpload');
+  const reliefModeInput = document.getElementById('reliefModeInput');
+  const manualReliefType = document.getElementById('manualReliefType');
+  const autoReliefGroup = document.getElementById('autoReliefGroup');
+  const manualReliefModeGroup = document.getElementById('manualReliefModeGroup');
+  const reliefModeHelp = document.getElementById('reliefModeHelp');
+
+  function updateReliefModeUI() {
+    const manual = reliefModeInput?.value === 'manual';
+    if (autoReliefGroup) autoReliefGroup.style.display = manual ? 'none' : 'block';
+    if (manualReliefModeGroup) manualReliefModeGroup.style.display = manual ? 'block' : 'none';
+    if (reliefModeHelp) reliefModeHelp.textContent = manual
+      ? 'Handmatig: voeg SVG’s, manen of sterren toe en bepaal per element de positie, grootte en reliëfsterkte.'
+      : 'Automatisch: kies hieronder een patroon dat vanzelf over het letteroppervlak wordt verdeeld.';
+    if (manual) {
+      if (patternInput) patternInput.value = manualReliefType?.value || 'placed_svg';
+    } else if (patternInput && ['manual_motifs', 'placed_svg'].includes(patternInput.value)) {
+      patternInput.value = 'smooth';
+    }
+    updateReliefElementPanels();
+  }
+
+  function updateReliefElementPanels() {
+    const manual = reliefModeInput?.value === 'manual';
+    const type = manualReliefType?.value || 'placed_svg';
+    const manualGroup = document.getElementById('manualReliefGroup');
+    const placedGroup = document.getElementById('placedSvgGroup');
+    if (manualGroup) manualGroup.style.display = manual && type === 'manual_motifs' ? 'block' : 'none';
+    if (placedGroup) placedGroup.style.display = manual && type === 'placed_svg' ? 'block' : 'none';
+    if (svgPatternGroup) svgPatternGroup.style.display = !manual && patternInput?.value === 'custom_svg' ? 'block' : 'none';
+  }
+
+  reliefModeInput?.addEventListener('change', () => {
+    updateReliefModeUI();
+    scheduleUpdateModel(true);
+  });
+  manualReliefType?.addEventListener('change', () => {
+    if (patternInput) patternInput.value = manualReliefType.value;
+    updateReliefElementPanels();
+    scheduleUpdateModel(true);
+  });
 
   if (patternInput) {
     patternInput.addEventListener('change', () => {
-      if (svgPatternGroup) {
-        svgPatternGroup.style.display = (patternInput.value === 'custom_svg') ? 'block' : 'none';
-      }
-      const manualGroup = document.getElementById('manualReliefGroup');
-      if (manualGroup) manualGroup.style.display = patternInput.value === 'manual_motifs' ? 'block' : 'none';
+      updateReliefElementPanels();
       scheduleUpdateModel(true);
     });
   }
+  updateReliefModeUI();
 
   function renderManualMotifs() {
     const list = document.getElementById('manualMotifList');
@@ -2582,8 +2683,77 @@
     list.querySelectorAll('input').forEach(el => el.addEventListener('change', () => { const m=manualReliefMotifs[+el.dataset.i]; m[el.dataset.k]=Math.max(0, Math.min(el.dataset.k==='size'?30:100, parseFloat(el.value)||0)); scheduleUpdateModel(true); }));
     list.querySelectorAll('[data-remove]').forEach(el => el.addEventListener('click', () => { manualReliefMotifs.splice(+el.dataset.remove,1); renderManualMotifs(); scheduleUpdateModel(true); }));
   }
-  document.getElementById('addMoonMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'moon',x:50,y:50,size:10,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; document.getElementById('manualReliefGroup').style.display='block'; scheduleUpdateModel(true); });
-  document.getElementById('addStarMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'star',x:50,y:50,size:7,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; document.getElementById('manualReliefGroup').style.display='block'; scheduleUpdateModel(true); });
+  document.getElementById('addMoonMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'moon',x:50,y:50,size:10,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; if (reliefModeInput) reliefModeInput.value='manual'; if (manualReliefType) manualReliefType.value='manual_motifs'; updateReliefModeUI(); scheduleUpdateModel(true); });
+  document.getElementById('addStarMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'star',x:50,y:50,size:7,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; if (reliefModeInput) reliefModeInput.value='manual'; if (manualReliefType) manualReliefType.value='manual_motifs'; updateReliefModeUI(); scheduleUpdateModel(true); });
+
+  function renderPlacedSvgList() {
+    const list = document.getElementById('placedSvgList');
+    if (!list) return;
+    list.innerHTML = '';
+    placedSvgReliefs.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'background:#fff;border:1px solid #d5dfd9;border-radius:7px;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end;';
+      const safeName = String(m.name || `SVG ${i+1}`).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      row.innerHTML = `<strong style="grid-column:1/-1;font-size:.75rem">🎨 ${safeName}</strong><label style="font-size:.65rem">X %<input type="number" min="0" max="100" step="1" value="${m.x}" data-i="${i}" data-k="x" style="width:100%"></label><label style="font-size:.65rem">Y %<input type="number" min="0" max="100" step="1" value="${m.y}" data-i="${i}" data-k="y" style="width:100%"></label><label style="font-size:.65rem">Breedte mm<input type="number" min="2" max="50" step="0.5" value="${m.size}" data-i="${i}" data-k="size" style="width:100%"></label><button type="button" data-remove-svg="${i}" class="btn-secondary" style="padding:6px">✕</button><label style="grid-column:1/-1;font-size:.65rem">Reliëfsterkte <input type="range" min="0.2" max="2.5" step="0.1" value="${m.depth}" data-i="${i}" data-k="depth" style="width:100%"></label>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('input').forEach(el => el.addEventListener('change', () => {
+      const m = placedSvgReliefs[+el.dataset.i]; if (!m) return;
+      const k = el.dataset.k; const v = parseFloat(el.value);
+      m[k] = Math.max(k === 'size' ? 2 : k === 'depth' ? 0.2 : 0, Math.min(k === 'size' ? 50 : k === 'depth' ? 2.5 : 100, Number.isFinite(v) ? v : 0));
+      scheduleUpdateModel(true);
+    }));
+    list.querySelectorAll('[data-remove-svg]').forEach(el => el.addEventListener('click', () => {
+      placedSvgReliefs.splice(+el.dataset.removeSvg, 1); renderPlacedSvgList(); scheduleUpdateModel(true);
+    }));
+  }
+
+  const placedSvgUpload = document.getElementById('placedSvgUpload');
+  placedSvgUpload?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.svg') || f.type === 'image/svg+xml');
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const doc = new DOMParser().parseFromString(String(reader.result), 'image/svg+xml');
+          const svg = doc.querySelector('svg');
+          if (!svg || doc.querySelector('parsererror')) throw new Error('Ongeldige SVG');
+          const vb = (svg.getAttribute('viewBox') || '0 0 128 128').trim().split(/[ ,]+/).map(Number);
+          const aspect = vb.length === 4 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+          svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 128 128');
+          svg.setAttribute('width', '128'); svg.setAttribute('height', '128');
+          svg.querySelectorAll('*').forEach(el => {
+            if (['script','foreignObject','iframe','object','image'].includes(el.tagName.toLowerCase())) el.remove();
+            else { el.removeAttribute('onload'); el.removeAttribute('onclick'); }
+          });
+          svg.querySelectorAll('path,circle,rect,polygon,ellipse,line,polyline').forEach(el => {
+            const fill = el.getAttribute('fill');
+            if (!fill || fill === 'none' || fill === 'currentColor') el.setAttribute('fill', '#000');
+          });
+          const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml'});
+          const url = URL.createObjectURL(blob); const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+            const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,128,128); ctx.drawImage(img,0,0,128,128);
+            const rgba = ctx.getImageData(0,0,128,128).data; const alpha = new Uint8Array(128*128);
+            for (let k=0;k<alpha.length;k++) alpha[k] = rgba[k*4+3];
+            placedSvgReliefs.push({id:nextPlacedSvgId++,name:file.name.replace(/\.svg$/i,''),alpha,aspect:Math.max(.25,Math.min(4,aspect)),x:50,y:50,size:12,depth:1});
+            URL.revokeObjectURL(url); renderPlacedSvgList();
+            patternInput.value='placed_svg';
+            if (reliefModeInput) reliefModeInput.value='manual';
+            if (manualReliefType) manualReliefType.value='placed_svg';
+            updateReliefModeUI();
+            showToast(`📌 ${file.name} toegevoegd als afzonderlijk reliëf`); scheduleUpdateModel(true);
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); showToast(`⚠️ ${file.name}: SVG kon niet worden verwerkt`); };
+          img.src = url;
+        } catch(err) { console.error(err); showToast(`⚠️ ${file.name}: ongeldig SVG-bestand`); }
+      };
+      reader.readAsText(file);
+    });
+    e.target.value = '';
+  });
 
   function prepareSvgPattern(svgStr, isUserAction = false) {
     try {
