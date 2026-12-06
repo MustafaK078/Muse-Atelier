@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MUSE atelier factory</title>
+  <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Cherry+Bomb+One&family=Chicle&family=DynaPuff:wght@400..700&family=Modak&family=Rubik+Bubbles&display=swap');
+
+    :root {
+      /* Frisse, lichte & elegante studio-stijl met Jannah gouden en saliegroene accenten */
+      --green: #1f4e3f;
+      --green2: #2d6a57;
+      --gold: #b38b47;
+      --gold-light: #dfcaa2;
+      --cream: #faf8f5;
+      --paper: #ffffff;
+      --ink: #1b2621;
+      --muted: #6b7c74;
+      --light-bg: #f4f6f4;
+      --sidebar-bg: #ffffff;
+      --card-bg: #f7faf8;
+      --card-border: #e1e8e4;
+      --border: #d4ded8;
+      --border-focus: #b38b47;
+      --accent-active: #eaf3ee;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; display: flex; height: 100vh; background: var(--light-bg); color: var(--ink); overflow: hidden; }
+
+    #sidebar {
+      width: 380px;
+      min-width: 300px;
+      flex-shrink: 0;
+      padding: 16px 18px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      z-index: 10;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+      transition: transform 0.25s ease, max-height 0.25s ease;
+      box-shadow: 2px 0 16px rgba(0,0,0,0.04);
+    }
+
+    #sidebar::-webkit-scrollbar { width: 6px; }
+    #sidebar::-webkit-scrollbar-track { background: transparent; }
+    #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    h1 {
+      font-size: 1.18rem;
+      margin: 0;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .section-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--green);
+      border-bottom: 2px solid #e7efe9;
+      padding-bottom: 5px;
+      margin-top: 4px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.82rem; color: #2e3e36; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    label span { color: var(--green); font-weight: 700; }
+
+    input[type="text"], select {
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(179, 139, 71, 0.25);
+    }
+
+    input[type="file"] { font-size: 0.78rem; color: var(--muted); }
+    input[type="file"]::file-selector-button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--green);
+      cursor: pointer;
+      margin-right: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    input[type="file"]::file-selector-button:hover {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    input[type="range"] {
+      accent-color: var(--green);
+      cursor: pointer;
+      height: 6px;
+      border-radius: 4px;
+    }
+
+    .style-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .pill {
+      padding: 7px 4px;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.15s ease;
+      color: #3b4e45;
+      font-weight: 600;
+      user-select: none;
+    }
+    .pill:hover { border-color: var(--green); color: var(--green); }
+    .pill.active {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+      border-color: var(--green);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(31, 78, 63, 0.25);
+    }
+
+    /* Visual Font Selector Cards */
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .font-card {
+      padding: 8px 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.15s ease;
+      min-height: 52px;
+      justify-content: center;
+    }
+    .font-card:hover { border-color: var(--green); background: #fdfefe; transform: translateY(-1px); }
+    .font-card.active {
+      border-color: var(--green);
+      background: var(--accent-active);
+      box-shadow: 0 0 0 1.5px var(--green);
+    }
+    .font-card-preview {
+      font-size: 1.02rem;
+      color: var(--green);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+    .font-card-name {
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .color-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+    .letter-color-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: var(--card-bg);
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .letter-color-box span { font-size: 0.74rem; font-weight: 700; color: var(--green); }
+    input[type="color"] {
+      width: 28px;
+      height: 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 3px;
+    }
+
+    .theme-preset-btn {
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid var(--gold);
+      border-radius: 6px;
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      width: fit-content;
+    }
+    .theme-preset-btn:hover {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    /* Letter inspectie & handmatige offset lijst */
+    .char-adjust-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .char-adjust-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .char-adjust-item.deleted {
+      opacity: 0.45;
+      background: #fdf0f0;
+      border-color: #f5c2c2;
+    }
+    .char-badge {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--green);
+      width: 28px;
+      text-align: center;
+    }
+    .char-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .offset-btn {
+      padding: 3px 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .offset-btn:hover { background: var(--green); color: #fff; }
+    .del-btn {
+      padding: 3px 8px;
+      background: #ffebeb;
+      border: 1px solid #f0aaaa;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #c0392b;
+    }
+    .del-btn:hover { background: #c0392b; color: #fff; }
+
+    .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 12px; }
+    button {
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+      border: 1px solid var(--green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(31, 78, 63, 0.25);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #183e32 0%, #245747 100%);
+      box-shadow: 0 6px 16px rgba(31, 78, 63, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--green);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: #f0f5f2;
+      border-color: var(--green);
+    }
+
+    #canvas-container { flex: 1; position: relative; width: 100%; height: 100%; background: #eef2ef; }
+
+    .view-bar {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      z-index: 5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .view-btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: transparent;
+      color: var(--green);
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .view-btn:hover { background: var(--green); color: #fff; }
+
+    .dimensions-badge {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      font-size: 0.8rem;
+      color: var(--green);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      z-index: 5;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      z-index: 5;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .toast-notification {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      background: #ffffff;
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      z-index: 99;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    optgroup {
+      background: #ffffff;
+      color: var(--green);
+      font-weight: 700;
+    }
+    option {
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 400;
+    }
+
+    .mobile-panel-toggle {
+      display: none;
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      color: var(--green);
+      border: 1px solid var(--green);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        flex-direction: column-reverse;
+        height: 100vh;
+        overflow: hidden;
+      }
+      #sidebar {
+        width: 100%;
+        max-height: 50vh;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        padding: 14px 16px;
+      }
+      #sidebar.hidden {
+        display: none !important;
+      }
+      #canvas-container {
+        flex: 1;
+        min-height: 44vh;
+        width: 100%;
+      }
+      .mobile-panel-toggle {
+        display: block;
+      }
+      .view-bar {
+        top: 12px;
+        right: 12px;
+      }
+      .dimensions-badge {
+        bottom: 12px;
+        left: 12px;
+        font-size: 0.72rem;
+        padding: 6px 10px;
+        max-width: 90vw;
+      }
+      .hint {
+        display: none;
+      }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+<div id="sidebar">
+  <div class="brand-header">
+    <h1>🎈 MUSE atelier factory</h1>
+    <div class="brand-subtitle">Creative 3D Objects & Puffy Letter Studio</div>
+  </div>
+
+  <div class="section-title">1. Tekst, Kalligrafie & SVG</div>
+  
+  <div class="control-group">
+    <label for="islamicPhraseSelect">🌙 Arabische & Islamitische Voorkeuren</label>
+    <select id="islamicPhraseSelect">
+      <option value="" disabled selected>— Kies Arabische Kalligrafie / Woord —</option>
+      <optgroup label="Heilige Namen & Eretitels">
+        <option value="الله">الله (Allah)</option>
+        <option value="مُحَمَّد">مُحَمَّد (Muhammed ﷺ)</option>
+        <option value="مُحَمَّدٌ رَسُولُ اللَّهِ">مُحَمَّدٌ رَسُولُ اللَّهِ</option>
+        <option value="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (Bismillah)</option>
+      </optgroup>
+      <optgroup label="Dhikr & Bekende Zinnen">
+        <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ (Alhamdulillah)</option>
+        <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ (SubhanAllah)</option>
+        <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ (Allahu Akbar)</option>
+        <option value="لَا إِلَٰهَ إِلَّا اللَّهُ">لَا إِلَٰهَ إِلَّا اللَّهُ (La ilaha illallah)</option>
+        <option value="مَا شَاءَ اللَّهُ">مَا شَاءَ اللَّهُ (MashaAllah)</option>
+        <option value="جَزَاكَ اللَّهُ خَيْرًا">جَزَاكَ اللَّهُ خَيْرًا (JazakAllahu Khayran)</option>
+        <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ (Astaghfirullah)</option>
+        <option value="سَلَام">سَلَام (Salaam)</option>
+      </optgroup>
+      <optgroup label="Schone Namen van Allah (Asma-ul Husna)">
+        <option value="الرَّحْمَٰن">الرَّحْمَٰن (Ar-Rahman)</option>
+        <option value="الرَّحِيم">الرَّحِيم (Ar-Raheem)</option>
+        <option value="الْمَلِك">الْمَلِك (Al-Malik)</option>
+        <option value="الْقُدُّوس">الْقُدُّوس (Al-Quddus)</option>
+        <option value="السَّلَام">السَّلَام (As-Salam)</option>
+        <option value="الْخَالِق">الْخَالِق (Al-Khaliq)</option>
+        <option value="النُّور">النُّور (An-Nur)</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="textInput">Tekst / Woord</label>
+    <input type="text" id="textInput" value="MUSE" maxlength="40" placeholder="Typ je tekst..." />
+  </div>
+
+  <div class="control-group">
+    <label>Tekstrichting</label>
+    <div class="style-pills" id="layoutSelector" style="grid-template-columns: 1fr 1fr;">
+      <div class="pill active" data-layout="horizontal">↔️ Horizontaal</div>
+      <div class="pill" data-layout="vertical">↕️ Verticaal</div>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>📐 SVG Bestand Importeren (3D Opblazen)</label>
+    <input type="file" id="svgUpload" accept=".svg" />
+  </div>
+
+  <div class="control-group">
+    <label for="fontSelect">Visuele Lettertype Keuze (Live Preview)</label>
+    <div class="font-grid" id="fontPickerGrid">
+      <!-- Live preview cards worden dynamisch gegenereerd -->
+    </div>
+    <select id="fontSelect" style="display: none;">
+      <option value="titan_one" selected>Titan One (Rond & Bold)</option>
+      <option value="bagel_fat_one">Bagel Fat One (Ultra Chunky Bubbly)</option>
+      <option value="cherry_bomb_one">Cherry Bomb One (Bol & Speels)</option>
+      <option value="chicle">Chicle (Bubbly Retro Pop)</option>
+      <option value="rubik_bubbles">Rubik Bubbles (Zeepbellen)</option>
+      <option value="modak">Modak (Super Dik & Bol)</option>
+      <option value="dynapuff">DynaPuff Regular (Puffy Bellen)</option>
+      <option value="dynapuff_med">DynaPuff Medium</option>
+      <option value="dynapuff_semi">DynaPuff SemiBold</option>
+      <option value="dynapuff_bold">DynaPuff Bold</option>
+      <option value="dynapuff_semicond_reg">DynaPuff SemiCondensed Regular</option>
+      <option value="dynapuff_semicond_med">DynaPuff SemiCondensed Medium</option>
+      <option value="dynapuff_semicond_semi">DynaPuff SemiCondensed SemiBold</option>
+      <option value="dynapuff_semicond_bold">DynaPuff SemiCondensed Bold</option>
+      <option value="dynapuff_cond_reg">DynaPuff Condensed Regular</option>
+      <option value="dynapuff_cond_med">DynaPuff Condensed Medium</option>
+      <option value="dynapuff_cond_semi">DynaPuff Condensed SemiBold</option>
+      <option value="dynapuff_cond_bold">DynaPuff Condensed Bold</option>
+      <option value="chango">Chango (Speels & Bubbly)</option>
+      <option value="shrikhand">Shrikhand (Retro Bol)</option>
+      <option value="lilita_one">Lilita One</option>
+      <option value="sniglet">Sniglet ExtraBold (Standaard)</option>
+      <option value="sniglet_regular">Sniglet Regular (Zacht Afgerond)</option>
+      <option value="sniglet_round">Sniglet Extra Soft (Ultra Rond)</option>
+      <option value="chewy">Chewy</option>
+      <option value="luckiest_guy">Luckiest Guy</option>
+      <option value="bungee">Bungee</option>
+      <option value="righteous">Righteous</option>
+      <option value="alfa_slab_one">Alfa Slab One</option>
+      <option value="helvetiker_bold">Helvetiker Bold</option>
+      <option value="helvetiker_regular">Helvetiker Regular</option>
+      <option value="optimer_bold">Optimer Bold</option>
+      <option value="gentilis_bold">Gentilis Bold</option>
+      <option value="droid_sans_bold">Droid Sans Bold</option>
+      <option value="amiri_bold">Amiri Bold</option>
+      <option value="noto_naskh">Noto Naskh Arabic SemiBold</option>
+      <option value="custom" disabled id="customFontOption">Eigen lettertype</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Eigen lettertype (.ttf / .otf)</label>
+    <input type="file" id="fontUpload" accept=".ttf,.otf" />
+  </div>
+
+  <!-- Onderdelen & Letters Handmatig Verplaatsen / Verwijderen -->
+  <div class="section-title">
+    <span>✏️ Onderdelen Verplaatsen & Verwijderen</span>
+  </div>
+  <div class="control-group">
+    <div class="char-adjust-list" id="charAdjustList">
+      <!-- Wordt automatisch gevuld met letters & leestekens -->
+    </div>
+    <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;">
+      💡 Tip: Je kunt letters nu ook <b>direct verslepen met de muis in het 3D scherm</b>! Of gebruik de pijltjes hierboven om overlappingen op te lossen.
+    </div>
+  </div>
+
+  <div class="section-title">2. Oppervlakte-Reliëf (Poppend 3D Effect)</div>
+  <div class="control-group">
+    <label for="patternInput">Reliëf Patroon</label>
+    <select id="patternInput">
+      <option value="smooth">✨ Glad (Standaard)</option>
+      <option value="custom_svg">🎨 Eigen SVG Patroon (Google Icons / Upload)</option>
+      <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
+      <option value="daisies">🌼 Daisies / Madeliefjes</option>
+      <option value="hearts">💖 3D Bolle Hartjes</option>
+      <option value="knit">🧶 Rib Knit (Fijne stekenstructuur)</option>
+      <option value="fishermans_rib">🌵 Knitted Cactus (Dikke gebreide garenlussen)</option>
+      <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
+      <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
+      <option value="swirl">🌀 3D Swirl Vortex</option>
+      <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
+    </select>
+  </div>
+
+  <div class="control-group" id="svgPatternGroup" style="display: none; background: #eef5f1; border: 1px dashed var(--green2); border-radius: 8px; padding: 10px;">
+    <label style="font-weight: 700; color: var(--green);">📂 Upload SVG Reliëf (bv. van fonts.google.com/icons)</label>
+    <input type="file" id="svgPatternUpload" accept=".svg" />
+    <div id="svgPatternStatus" style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">
+      💡 Tip: Download een willekeurig icoon op <a href="https://fonts.google.com/icons" target="_blank" style="color:var(--gold); font-weight:600;">fonts.google.com/icons</a> als SVG en upload hem hier om hem als 3D reliëf op de letters te drukken!
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>Patroongrootte / Dichtheid <span id="patternScaleVal">10</span> mm</label>
+    <input type="range" id="patternScale" min="3" max="25" step="1" value="10" />
+  </div>
+
+  <div class="control-group">
+    <label>Reliëf Hoogte / Pop (3D Diepte) <span id="patternDepthVal">2.2</span> mm</label>
+    <input type="range" id="patternDepth" min="0.5" max="5.0" step="0.1" value="2.2" />
+  </div>
+
+  <div class="control-group">
+    <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
+    <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
+  </div>
+
+  <div class="control-group">
+    <label>Kleuren per letter</label>
+    <div class="color-row" id="letterColors"></div>
+    <button type="button" class="theme-preset-btn" id="applyJannahTheme">✨ Jannah Goud & Groen Palette</button>
+  </div>
+
+  <div class="section-title">3. Afmetingen & Vorm</div>
+  <div class="control-group">
+    <label>Hoogte letters (mm) <span id="sizeVal">80</span></label>
+    <input type="range" id="sizeInput" min="20" max="150" step="2" value="80" />
+  </div>
+
+  <div class="control-group">
+    <label>Basisdikte (mm) <span id="heightVal">14</span></label>
+    <input type="range" id="heightInput" min="4" max="30" step="1" value="14" />
+  </div>
+
+  <div class="control-group">
+    <label>Rand-afronding (zijbolling) <span id="inflateVal">6.5</span></label>
+    <input type="range" id="inflateInput" min="1" max="12" step="0.5" value="6.5" />
+  </div>
+
+  <div class="control-group">
+    <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
+    <input type="range" id="densityInput" min="-5" max="20" step="0.5" value="3.5" />
+  </div>
+
+  <div class="control-group">
+    <label>Kussen-bolling omhoog (Z-bolling) <span id="domeVal">8.0</span></label>
+    <input type="range" id="domeInput" min="0" max="20" step="0.5" value="8.0" />
+  </div>
+
+  <div class="control-group">
+    <label>Letter- & Leesteken-afstand <span id="spacingVal">4</span></label>
+    <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
+  </div>
+
+  <div class="section-title">4. Voorinstellingen & Back-up</div>
+  <div class="control-group">
+    <label for="quickPresetSelect">Snelle Stijl Voorinstelling</label>
+    <select id="quickPresetSelect">
+      <option value="" disabled selected>— Kies een stijl preset —</option>
+      <option value="classic_puffy">🎈 Klassiek Puffy (Titan One)</option>
+      <option value="mega_fluffy">☁️ Mega Fluffy Cloud (Sniglet)</option>
+      <option value="round_dynapuff">🫧 Bubbly Rond (DynaPuff)</option>
+      <option value="bubbly_rubik">🧼 Zeepbellen Pop (Rubik Bubbles)</option>
+      <option value="chunky_retro">🎸 Retro Chunky Blok (Alfa Slab)</option>
+      <option value="arabic_jannah">🌙 Arabische Kalligrafie — Jannah (Amiri)</option>
+      <option value="arabic_noto">🌙 Arabische Kalligrafie — Noto Naskh</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label for="presetNameInput">Preset Naam</label>
+    <input type="text" id="presetNameInput" value="MUSE_Factory_Model" maxlength="30" placeholder="Naam voor export..." />
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+    <button type="button" class="btn-secondary" id="exportSqlBtn" style="padding: 9px 8px; font-size: 0.8rem;">
+      💾 Exporteer .SQL
+    </button>
+    <button type="button" class="btn-secondary" id="importSqlBtn" style="padding: 9px 8px; font-size: 0.8rem;">
+      📂 Importeer .SQL
+    </button>
+  </div>
+  <input type="file" id="sqlFileInput" accept=".sql,.txt" style="display: none;" />
+
+  <button type="button" class="theme-preset-btn" id="copySqlBtn" style="width: 100%; justify-content: center; margin-top: 6px;">
+    📋 Kopieer SQL naar Klembord
+  </button>
+
+  <div class="btn-group">
+    <button class="btn-primary" id="exportAllBtn">⬇️ Download Volledig STL (3D Printen)</button>
+    <button class="btn-primary" id="exportStepBtn" style="background: linear-gradient(135deg, #a07830 0%, #c4a66a 100%);">
+      📐 Download CAD .STEP (Voor CAD Bewerkers)
+    </button>
+    <button class="btn-secondary" id="exportSeparateBtn">📦 Download Losse STL's (per letter)</button>
+  </div>
+</div>
+
+<div id="canvas-container">
+  <div class="toast-notification" id="toastNotification"></div>
+  <button class="mobile-panel-toggle" id="mobileToggleBtn">⚙️ Instellingen</button>
+  <div class="view-bar">
+    <button class="view-btn" id="viewFront">Front</button>
+    <button class="view-btn" id="viewIso">Iso</button>
+    <button class="view-btn" id="viewTop">Top</button>
+  </div>
+  <div class="dimensions-badge" id="dimBadge">Afmetingen: 0 × 0 × 0 mm | Geen supports</div>
+  <div class="hint">Linkermuisknop: draaien of letters verslepen | Scroll: zoomen | Rechtermuisknop: camera verschuiven</div>
+</div>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+  import { Font } from 'three/addons/loaders/FontLoader.js';
+  import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+
+  // Scene & Renderer met lichte, rustige studio-omgeving
+  const container = document.getElementById('canvas-container');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf0f4f1); // Frisse, lichte achtergrond
+
+  // Camera met veilige near/far clipping om zoom-glitches op hoge-resolutie monitoren te voorkomen
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / (container.clientHeight || 1), 0.5, 8000);
+  camera.position.set(0, -220, 200);
+
+  // WebGL Renderer met logarithmicDepthBuffer en 32-bit diepte precisie tegen Z-fighting
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+    logarithmicDepthBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 5;
+  controls.maxDistance = 1500;
+
+  // Heldere, studio-kwaliteit verlichting met zacht contrast
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
+  scene.add(ambientLight);
+
+  const dirLight1 = new THREE.DirectionalLight(0xfff8ee, 1.6);
+  dirLight1.position.set(120, -110, 240);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0xd9ebe2, 0.9);
+  dirLight2.position.set(-140, 120, 160);
+  scene.add(dirLight2);
+
+  const dirLight3 = new THREE.DirectionalLight(0xffffff, 0.7);
+  dirLight3.position.set(0, -150, -60);
+  scene.add(dirLight3);
+
+  // Printbed raster met zachte lijnen
+  const grid = new THREE.GridHelper(500, 50, 0x9fb6ab, 0xd5e2dc);
+  grid.rotation.x = Math.PI / 2;
+  scene.add(grid);
+
+  const modelGroup = new THREE.Group();
+  scene.add(modelGroup);
+
+  // Kleurenpalet
+  const jannahPalette = ['#b38b47', '#1f4e3f', '#d4a373', '#2d6a57', '#dfcaa2', '#587a6d', '#bf6b7b', '#4a7c99'];
+  let letterColors = [];
+  let currentLayout = 'horizontal';
+  let customSvgShapes = null;
+  let loadedFont = null;
+  const fontCache = {};
+
+  // Handmatige letteraanpassingen (offset X, offset Y, deleted)
+  const charAdjustments = {};
+
+  const FONT_PRESETS = {
+    'titan_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/titanone/TitanOne-Regular.ttf',
+    'bagel_fat_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bagelfatone/BagelFatOne-Regular.ttf',
+    'cherry_bomb_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cherrybombone/CherryBombOne-Regular.ttf',
+    'chicle': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/chicle/Chicle-Regular.ttf',
+    'rubik_bubbles': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/rubikbubbles/RubikBubbles-Regular.ttf',
+    'modak': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/modak/Modak-Regular.ttf',
+    'dynapuff': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Regular.ttf',
+    'dynapuff_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Medium.ttf',
+    'dynapuff_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-SemiBold.ttf',
+    'dynapuff_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Bold.ttf',
+    'dynapuff_semicond_reg': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Regular.ttf',
+    'dynapuff_semicond_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Medium.ttf',
+    'dynapuff_semicond_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-SemiBold.ttf',
+    'dynapuff_semicond_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Bold.ttf',
+    'dynapuff_cond_reg': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Regular.ttf',
+    'dynapuff_cond_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Medium.ttf',
+    'dynapuff_cond_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-SemiBold.ttf',
+    'dynapuff_cond_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Bold.ttf',
+    'chango': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/chango/Chango-Regular.ttf',
+    'shrikhand': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/shrikhand/Shrikhand-Regular.ttf',
+    'lilita_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lilitaone/LilitaOne-Regular.ttf',
+    'chewy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/chewy/Chewy-Regular.ttf',
+    'luckiest_guy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/luckiestguy/LuckiestGuy-Regular.ttf',
+    'sniglet': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-ExtraBold.ttf',
+    'sniglet_regular': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-Regular.ttf',
+    'sniglet_round': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sniglet/Sniglet-ExtraBold.ttf',
+    'bungee': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bungee/Bungee-Regular.ttf',
+    'righteous': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/righteous/Righteous-Regular.ttf',
+    'alfa_slab_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/alfaslabone/AlfaSlabOne-Regular.ttf',
+    'helvetiker_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',
+    'helvetiker_regular': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_regular.typeface.json',
+    'optimer_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/optimer_bold.typeface.json',
+    'gentilis_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/gentilis_bold.typeface.json',
+    'droid_sans_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/droid/droid_sans_bold.typeface.json',
+    'amiri_bold': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/amiri/Amiri-Bold.ttf',
+    'noto_naskh': 'https://cdn.jsdelivr.net/gh/MustafaK078/Muse-Atelier@main/NotoNaskhArabic-SemiBold.ttf'
+  };
+
+  const FONT_METADATA = [
+    { key: 'titan_one', name: 'Titan One', style: 'font-weight:900;' },
+    { key: 'bagel_fat_one', name: 'Bagel Fat One', style: "font-family:'Bagel Fat One', cursive; font-weight:900;" },
+    { key: 'cherry_bomb_one', name: 'Cherry Bomb One', style: "font-family:'Cherry Bomb One', cursive; font-weight:800;" },
+    { key: 'chicle', name: 'Chicle (Retro Pop)', style: "font-family:'Chicle', cursive; font-weight:700;" },
+    { key: 'rubik_bubbles', name: 'Rubik Bubbles', style: "font-family:'Rubik Bubbles', cursive; font-weight:800;" },
+    { key: 'modak', name: 'Modak (Bol)', style: "font-family:'Modak', cursive; font-weight:900;" },
+    { key: 'dynapuff', name: 'DynaPuff Regular', style: "font-family:'DynaPuff', cursive; font-weight:400;" },
+    { key: 'dynapuff_med', name: 'DynaPuff Medium', style: "font-family:'DynaPuff', cursive; font-weight:500;" },
+    { key: 'dynapuff_semi', name: 'DynaPuff SemiBold', style: "font-family:'DynaPuff', cursive; font-weight:600;" },
+    { key: 'dynapuff_bold', name: 'DynaPuff Bold', style: "font-family:'DynaPuff', cursive; font-weight:700;" },
+    { key: 'dynapuff_semicond_reg', name: 'DynaPuff SemiCond', style: "font-family:'DynaPuff', cursive; font-weight:400; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_med', name: 'DynaPuff SemiCond Med', style: "font-family:'DynaPuff', cursive; font-weight:500; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_semi', name: 'DynaPuff SemiCond Semi', style: "font-family:'DynaPuff', cursive; font-weight:600; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_bold', name: 'DynaPuff SemiCond Bold', style: "font-family:'DynaPuff', cursive; font-weight:700; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_cond_reg', name: 'DynaPuff Cond', style: "font-family:'DynaPuff', cursive; font-weight:400; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_med', name: 'DynaPuff Cond Med', style: "font-family:'DynaPuff', cursive; font-weight:500; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_semi', name: 'DynaPuff Cond Semi', style: "font-family:'DynaPuff', cursive; font-weight:600; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_bold', name: 'DynaPuff Cond Bold', style: "font-family:'DynaPuff', cursive; font-weight:700; font-stretch:condensed;" },
+    { key: 'chango', name: 'Chango', style: 'font-weight:900;' },
+    { key: 'shrikhand', name: 'Shrikhand', style: 'font-weight:800;' },
+    { key: 'lilita_one', name: 'Lilita One', style: 'font-weight:800;' },
+    { key: 'sniglet', name: 'Sniglet ExtraBold', style: 'font-weight:800;' },
+    { key: 'sniglet_regular', name: 'Sniglet Regular (Rond)', style: 'font-weight:500;' },
+    { key: 'sniglet_round', name: 'Sniglet Extra Soft (Ultra)', style: 'font-weight:900;' },
+    { key: 'chewy', name: 'Chewy', style: 'font-style:italic; font-weight:700;' },
+    { key: 'luckiest_guy', name: 'Luckiest Guy', style: 'font-weight:900;' },
+    { key: 'righteous', name: 'Righteous', style: 'letter-spacing:1px; font-weight:700;' },
+    { key: 'bungee', name: 'Bungee', style: 'font-weight:900;' },
+    { key: 'alfa_slab_one', name: 'Alfa Slab', style: 'font-weight:900;' },
+    { key: 'noto_naskh', name: 'Noto Naskh Arabic', style: 'font-family:serif; font-size:1.1rem;' },
+    { key: 'amiri_bold', name: 'Amiri Bold', style: 'font-family:serif; font-size:1.15rem; font-weight:bold;' },
+    { key: 'helvetiker_bold', name: 'Helvetiker Bold', style: 'font-weight:bold;' }
+  ];
+
+  // Live letterlijke preview van het ingevulde woord in elke font card
+  function renderFontGrid() {
+    const gridEl = document.getElementById('fontPickerGrid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+    const currentSelected = document.getElementById('fontSelect').value;
+    const currentText = (document.getElementById('textInput').value || 'MUSE').trim();
+    const isArabic = isArabicText(currentText);
+
+    FONT_METADATA.forEach((meta) => {
+      const card = document.createElement('div');
+      card.className = `font-card ${meta.key === currentSelected ? 'active' : ''}`;
+
+      // Gebruik letterlijk het getypte woord voor de preview!
+      let previewText = currentText;
+      if (isArabic && !meta.key.includes('amiri') && !meta.key.includes('noto')) {
+        previewText = `${currentText.slice(0, 8)} (${meta.name.split(' ')[0]})`;
+      } else if (previewText.length > 12) {
+        previewText = previewText.slice(0, 12) + '…';
+      }
+
+      card.innerHTML = `
+        <div class="font-card-preview" style="${meta.style || ''}">${previewText}</div>
+        <div class="font-card-name">${meta.name}</div>
+      `;
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.font-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        document.getElementById('fontSelect').value = meta.key;
+        setFontByKey(meta.key);
+      });
+      gridEl.appendChild(card);
+    });
+  }
+
+  // Update lijst van letters & leestekens voor handmatige offset en verwijdering
+  function updateCharAdjustList(chars) {
+    const listEl = document.getElementById('charAdjustList');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    chars.forEach(({ char, originalIdx }, idx) => {
+      if (char === ' ') return;
+      const key = `${idx}_${char}`;
+      if (!charAdjustments[key]) {
+        charAdjustments[key] = { offsetX: 0, offsetY: 0, deleted: false };
+      }
+      const adj = charAdjustments[key];
+
+      const item = document.createElement('div');
+      item.className = `char-adjust-item ${adj.deleted ? 'deleted' : ''}`;
+      item.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="char-badge">${char}</span>
+          <span style="font-size:0.72rem; color:var(--muted);">${adj.deleted ? '(verborgen)' : `X:${adj.offsetX} Y:${adj.offsetY}`}</span>
+        </div>
+        <div class="char-controls">
+          <button type="button" class="offset-btn" title="Naar links">←</button>
+          <button type="button" class="offset-btn" title="Naar rechts">→</button>
+          <button type="button" class="offset-btn" title="Omhoog">↑</button>
+          <button type="button" class="offset-btn" title="Omlaag">↓</button>
+          <button type="button" class="del-btn" title="Verwijderen / Herstellen">${adj.deleted ? '↺' : '🗑️'}</button>
+        </div>
+      `;
+
+      const [btnLeft, btnRight, btnUp, btnDown, btnDel] = item.querySelectorAll('button');
+
+      btnLeft.addEventListener('click', () => {
+        adj.offsetX -= 2;
+        scheduleUpdateModel(true);
+      });
+      btnRight.addEventListener('click', () => {
+        adj.offsetX += 2;
+        scheduleUpdateModel(true);
+      });
+      btnUp.addEventListener('click', () => {
+        adj.offsetY += 2;
+        scheduleUpdateModel(true);
+      });
+      btnDown.addEventListener('click', () => {
+        adj.offsetY -= 2;
+        scheduleUpdateModel(true);
+      });
+      btnDel.addEventListener('click', () => {
+        adj.deleted = !adj.deleted;
+        scheduleUpdateModel(true);
+      });
+
+      listEl.appendChild(item);
+    });
+  }
+
+  // Vloeiende bediening met debouncing
+  let updateDebounceTimer = null;
+  function scheduleUpdateModel(immediate = false) {
+    if (immediate) {
+      if (updateDebounceTimer) clearTimeout(updateDebounceTimer);
+      updateDebounceTimer = null;
+      updateModel();
+      return;
+    }
+    if (updateDebounceTimer) clearTimeout(updateDebounceTimer);
+    updateDebounceTimer = setTimeout(() => {
+      updateDebounceTimer = null;
+      updateModel();
+    }, 35);
+  }
+
+  function disposeHierarchy(obj) {
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) {
+            child.material.forEach((m) => m && m.dispose && m.dispose());
+          } else if (child.material.dispose) {
+            child.material.dispose();
+          }
+        }
+      }
+    });
+  }
+
+  function fitCameraToModel() {
+    if (modelGroup.children.length === 0) return;
+
+    const box = new THREE.Box3().setFromObject(modelGroup);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z, 40);
+    const fovRad = (camera.fov * Math.PI) / 180;
+    const aspect = container.clientWidth / (container.clientHeight || 1);
+    const distV = (maxDim / 2) / Math.tan(fovRad / 2);
+    const distH = (maxDim / 2) / (Math.tan(fovRad / 2) * aspect);
+    const neededDistance = Math.max(distV, distH) * 1.48;
+
+    const currentOffset = camera.position.clone().sub(controls.target);
+    if (currentOffset.lengthSq() < 1) {
+      currentOffset.set(0, -0.75, 0.65);
+    }
+    currentOffset.normalize().multiplyScalar(neededDistance);
+
+    controls.target.copy(center);
+    camera.position.copy(center).add(currentOffset);
+    camera.near = 0.5;
+    camera.far = 8000;
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+
+  function setCameraAngle(dirX, dirY, dirZ) {
+    if (modelGroup.children.length === 0) return;
+    const box = new THREE.Box3().setFromObject(modelGroup);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z, 40);
+    const fovRad = (camera.fov * Math.PI) / 180;
+    const aspect = container.clientWidth / (container.clientHeight || 1);
+    const distV = (maxDim / 2) / Math.tan(fovRad / 2);
+    const distH = (maxDim / 2) / (Math.tan(fovRad / 2) * aspect);
+    const targetDist = Math.max(distV, distH) * 1.48;
+
+    const dir = new THREE.Vector3(dirX, dirY, dirZ).normalize();
+    controls.target.copy(center);
+    camera.position.copy(center).add(dir.multiplyScalar(targetDist));
+    camera.updateProjectionMatrix();
+    controls.update();
+  }
+
+  document.getElementById('viewFront').addEventListener('click', () => setCameraAngle(0, -1, 0.12));
+  document.getElementById('viewIso').addEventListener('click', () => setCameraAngle(0, -0.75, 0.65));
+  document.getElementById('viewTop').addEventListener('click', () => setCameraAngle(0, -0.001, 1));
+
+  function showToast(message, duration = 3000) {
+    const toast = document.getElementById('toastNotification');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    if (toast._timer) clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, duration);
+  }
+
+  // --- INTERACTIEF SLEPEN VAN LETTERS IN HET 3D SCHERM ---
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const dragPlane = new THREE.Plane();
+  const planeIntersect = new THREE.Vector3();
+  let draggedObject = null;
+  let dragOffset = new THREE.Vector3();
+  let isDraggingLetter = false;
+
+  function getPointerPos(e) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * 2 - 1,
+      y: -((clientY - rect.top) / rect.height) * 2 + 1
+    };
+  }
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    // Alleen linkermuisknop of primaire aanraking
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+    const pos = getPointerPos(e);
+    mouse.x = pos.x;
+    mouse.y = pos.y;
+    raycaster.setFromCamera(mouse, camera);
+
+    // Zoek naar geraakte letter meshes binnen modelGroup
+    const intersects = raycaster.intersectObjects(modelGroup.children, true);
+    if (intersects.length > 0) {
+      let hitLetter = intersects[0].object;
+      while (hitLetter && hitLetter.parent && hitLetter.parent !== modelGroup) {
+        hitLetter = hitLetter.parent;
+      }
+
+      if (hitLetter && hitLetter.userData && hitLetter.userData.charKey) {
+        draggedObject = hitLetter;
+        isDraggingLetter = true;
+        controls.enabled = false; // Tijdelijk OrbitControls uitschakelen zodat we de letter slepen
+
+        // Sleep-vlak opzetten parallel aan de camera-kijkhoek of XY-vlak
+        const normal = new THREE.Vector3();
+        camera.getWorldDirection(normal).negate();
+        dragPlane.setFromNormalAndCoplanarPoint(normal, draggedObject.position);
+
+        if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+          dragOffset.copy(draggedObject.position).sub(planeIntersect);
+        }
+        renderer.domElement.style.cursor = 'grabbing';
+      }
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingLetter || !draggedObject) return;
+
+    const pos = getPointerPos(e);
+    mouse.x = pos.x;
+    mouse.y = pos.y;
+    raycaster.setFromCamera(mouse, camera);
+
+    if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+      const targetPos = planeIntersect.clone().add(dragOffset);
+      const deltaX = targetPos.x - draggedObject.position.x;
+      const deltaY = targetPos.y - draggedObject.position.y;
+
+      draggedObject.position.x = targetPos.x;
+      draggedObject.position.y = targetPos.y;
+
+      // Werk realtime de charAdjustments offset bij
+      const key = draggedObject.userData.charKey;
+      if (charAdjustments[key]) {
+        charAdjustments[key].offsetX = Math.round(charAdjustments[key].offsetX + deltaX);
+        charAdjustments[key].offsetY = Math.round(charAdjustments[key].offsetY + deltaY);
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (isDraggingLetter && draggedObject) {
+      isDraggingLetter = false;
+      draggedObject = null;
+      controls.enabled = true; // OrbitControls weer herstellen
+      renderer.domElement.style.cursor = 'default';
+
+      // Werk afmetingen en sidebar UI overzichtelijk bij
+      const text = document.getElementById('textInput').value || ' ';
+      const isArabic = isArabicText(text);
+      let chars = [];
+      if (isArabic) {
+        const reshaped = reshapeArabic(text);
+        chars = (currentLayout === 'vertical' ? [...reshaped] : [...reshaped].reverse()).map((char, originalIdx) => ({ char, originalIdx }));
+      } else {
+        chars = [...text].map((char, originalIdx) => ({ char, originalIdx }));
+      }
+      updateCharAdjustList(chars);
+
+      modelGroup.updateMatrixWorld(true);
+      const finalBox = new THREE.Box3().setFromObject(modelGroup);
+      const w = Math.round(finalBox.max.x - finalBox.min.x);
+      const h = Math.round(finalBox.max.y - finalBox.min.y);
+      const d = Math.round(finalBox.max.z - finalBox.min.z);
+      document.getElementById('dimBadge').textContent = `Afmetingen: ${w} × ${h} × ${d} mm | Vlakke achterkant (Geen supports)`;
+    }
+  });
+
+  const fontLoader = new FontLoader();
+  function setFontByKey(fontKey) {
+    if (fontCache[fontKey]) {
+      loadedFont = fontCache[fontKey];
+      syncColorPickers();
+      scheduleUpdateModel(true);
+      return;
+    }
+    const url = FONT_PRESETS[fontKey];
+    if (!url) return;
+
+    showToast('⏳ Lettertype inladen...', 2000);
+
+    if (url.endsWith('.typeface.json')) {
+      fontLoader.load(url, (font) => {
+        fontCache[fontKey] = font;
+        loadedFont = font;
+        syncColorPickers();
+        scheduleUpdateModel(true);
+      }, undefined, (err) => {
+        console.error('Fout bij inladen lettertype:', err);
+        showToast('⚠️ Fout bij inladen lettertype');
+      });
+    } else {
+      const tryFetch = (targetUrl) => fetch(targetUrl).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      });
+
+      const fname = url.split('/').pop();
+      tryFetch(url)
+        .catch(() => tryFetch(`./fonts/${fname}`))
+        .catch(() => tryFetch(`https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/${fname}`))
+        .then((buf) => {
+          const otFont = opentype.parse(buf);
+          const typefaceData = convertOpenTypeToThreeFont(otFont);
+          const font = new Font(typefaceData);
+          fontCache[fontKey] = font;
+          loadedFont = font;
+          syncColorPickers();
+          scheduleUpdateModel(true);
+        })
+        .catch((err) => {
+          console.error('Fout bij inladen TTF lettertype:', err);
+          showToast('⚠️ Kon TTF niet inladen, fallback naar Helvetiker');
+          if (fontKey !== 'helvetiker_bold') {
+            document.getElementById('fontSelect').value = 'helvetiker_bold';
+            setFontByKey('helvetiker_bold');
+          }
+        });
+    }
+  }
+
+  document.getElementById('fontSelect').addEventListener('change', (e) => {
+    setFontByKey(e.target.value);
+    renderFontGrid();
+  });
+
+  document.getElementById('fontUpload').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    showToast('⏳ Eigen lettertype verwerken...', 2000);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const otFont = opentype.parse(event.target.result);
+        const typefaceData = convertOpenTypeToThreeFont(otFont);
+        const customFont = new Font(typefaceData);
+        fontCache['custom'] = customFont;
+        loadedFont = customFont;
+
+        const customOpt = document.getElementById('customFontOption');
+        customOpt.disabled = false;
+        customOpt.textContent = `Eigen: ${file.name.slice(0, 18)}`;
+        document.getElementById('fontSelect').value = 'custom';
+
+        showToast('✨ Eigen lettertype succesvol geladen!');
+        syncColorPickers();
+        scheduleUpdateModel(true);
+        renderFontGrid();
+      } catch (err) {
+        console.error('Fout bij verwerken eigen font:', err);
+        alert('Kon dit lettertype niet inladen. Kies een geldig .ttf- of .otf-bestand.');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  function convertOpenTypeToThreeFont(font) {
+    const scale = 1000 / (font.unitsPerEm || 1000);
+    const result = {
+      glyphs: {},
+      familyName: (font.names && font.names.fontFamily && font.names.fontFamily.en) || 'CustomFont',
+      ascender: Math.round((font.ascender || 800) * scale),
+      descender: Math.round((font.descender || -200) * scale),
+      underlinePosition: Math.round(((font.tables && font.tables.post && font.tables.post.underlinePosition) || -100) * scale),
+      underlineThickness: Math.round(((font.tables && font.tables.post && font.tables.post.underlineThickness) || 50) * scale),
+      boundingBox: {
+        yMin: Math.round(((font.tables && font.tables.head && font.tables.head.yMin) || -200) * scale),
+        xMin: Math.round(((font.tables && font.tables.head && font.tables.head.xMin) || 0) * scale),
+        yMax: Math.round(((font.tables && font.tables.head && font.tables.head.yMax) || 800) * scale),
+        xMax: Math.round(((font.tables && font.tables.head && font.tables.head.xMax) || 1000) * scale)
+      },
+      resolution: 1000,
+      original_font_information: font.tables && font.tables.name
+    };
+
+    const numGlyphs = (font.glyphs && font.glyphs.length) || 0;
+    for (let i = 0; i < numGlyphs; i++) {
+      const glyph = font.glyphs.get(i);
+      const unicodes = glyph.unicodes && glyph.unicodes.length ? glyph.unicodes : (glyph.unicode !== undefined ? [glyph.unicode] : []);
+      if (unicodes.length === 0) continue;
+
+      const token = {
+        ha: Math.round(glyph.advanceWidth * scale),
+        x_min: Math.round((glyph.xMin || 0) * scale),
+        x_max: Math.round((glyph.xMax || 0) * scale),
+        o: ''
+      };
+
+      const path = glyph.path || (glyph.getPath ? glyph.getPath(0, 0, font.unitsPerEm || 1000) : null);
+      if (path && path.commands) {
+        path.commands.forEach((cmd) => {
+          const type = cmd.type.toLowerCase();
+          if (type === 'm' || type === 'l') {
+            token.o += `${type} ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} `;
+          } else if (type === 'q') {
+            token.o += `q ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} ${Math.round(cmd.x1 * scale)} ${Math.round(cmd.y1 * scale)} `;
+          } else if (type === 'c') {
+            token.o += `b ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} ${Math.round(cmd.x1 * scale)} ${Math.round(cmd.y1 * scale)} ${Math.round(cmd.x2 * scale)} ${Math.round(cmd.y2 * scale)} `;
+          }
+        });
+      }
+
+      unicodes.forEach((code) => {
+        result.glyphs[String.fromCharCode(code)] = token;
+      });
+    }
+    return result;
+  }
+
+  // --- ARABISCHE VERWERKING & LIGATUREN ---
+  const ARABIC_FORMS = {
+    0x0621: [0xFE80, 0, 0, 0],
+    0x0622: [0xFE81, 0, 0, 0xFE82],
+    0x0623: [0xFE83, 0, 0, 0xFE84],
+    0x0624: [0xFE85, 0, 0, 0xFE86],
+    0x0625: [0xFE87, 0, 0, 0xFE88],
+    0x0626: [0xFE89, 0xFE8B, 0xFE8C, 0xFE8A],
+    0x0627: [0xFE8D, 0, 0, 0xFE8E],
+    0x0628: [0xFE8F, 0xFE91, 0xFE92, 0xFE90],
+    0x0629: [0xFE93, 0, 0, 0xFE94],
+    0x062A: [0xFE95, 0xFE97, 0xFE98, 0xFE96],
+    0x062B: [0xFE99, 0xFE9B, 0xFE9C, 0xFE9A],
+    0x062C: [0xFE9D, 0xFE9F, 0xFEA0, 0xFE9E],
+    0x062D: [0xFEA1, 0xFEA3, 0xFEA4, 0xFEA2],
+    0x062E: [0xFEA5, 0xFEA7, 0xFEA8, 0xFEA6],
+    0x062F: [0xFEA9, 0, 0, 0xFEAA],
+    0x0630: [0xFEAB, 0, 0, 0xFEAC],
+    0x0631: [0xFEAD, 0, 0, 0xFEAE],
+    0x0632: [0xFEAF, 0, 0, 0xFEB0],
+    0x0633: [0xFEB1, 0xFEB3, 0xFEB4, 0xFEB2],
+    0x0634: [0xFEB5, 0xFEB7, 0xFEB8, 0xFEB6],
+    0x0635: [0xFEB9, 0xFEBB, 0xFEBC, 0xFEBA],
+    0x0636: [0xFEBD, 0xFEBF, 0xFEC0, 0xFEBE],
+    0x0637: [0xFEC1, 0xFEC3, 0xFEC4, 0xFEC2],
+    0x0638: [0xFEC5, 0xFEC7, 0xFEC8, 0xFEC6],
+    0x0639: [0xFEC9, 0xFECB, 0xFECC, 0xFECA],
+    0x063A: [0xFECD, 0xFECF, 0xFED0, 0xFECE],
+    0x0641: [0xFED1, 0xFED3, 0xFED4, 0xFED2],
+    0x0642: [0xFED5, 0xFED7, 0xFED8, 0xFED6],
+    0x0643: [0xFED9, 0xFEDB, 0xFEDC, 0xFEDA],
+    0x0644: [0xFEDD, 0xFEDF, 0xFEE0, 0xFEDE],
+    0x0645: [0xFEE1, 0xFEE3, 0xFEE4, 0xFEE2],
+    0x0646: [0xFEE5, 0xFEE7, 0xFEE8, 0xFEE6],
+    0x0647: [0xFEE9, 0xFEEB, 0xFEEC, 0xFEEA],
+    0x0648: [0xFEED, 0, 0, 0xFEEE],
+    0x0649: [0xFEEF, 0, 0, 0xFEF0],
+    0x064A: [0xFEF1, 0xFEF3, 0xFEF4, 0xFEF2]
+  };
+
+  const ARABIC_LAM_ALEF = {
+    0x0622: [0xFEF5, 0xFEF6],
+    0x0623: [0xFEF7, 0xFEF8],
+    0x0625: [0xFEF9, 0xFEFA],
+    0x0627: [0xFEFB, 0xFEFC]
+  };
+
+  const ARABIC_DIACRITICS_MAP = {
+    0x064B: 0xFE70, // Fathatan
+    0x064C: 0xFE72, // Dammatan
+    0x064D: 0xFE74, // Kasratan
+    0x064E: 0xFE76, // Fatha
+    0x064F: 0xFE78, // Damma
+    0x0650: 0xFE7A, // Kasra
+    0x0651: 0xFE7C, // Shadda
+    0x0652: 0xFE7E, // Sukun
+    0x0670: 0x0670  // Dagger Alif
+  };
+
+  function isArabicTransparent(code) {
+    return (code >= 0x064B && code <= 0x065F) || code === 0x0670;
+  }
+
+  function arabicConnectsBefore(code) {
+    const f = ARABIC_FORMS[code];
+    return f && (f[3] !== 0 || f[2] !== 0);
+  }
+
+  function arabicConnectsAfter(code) {
+    const f = ARABIC_FORMS[code];
+    return f && (f[1] !== 0 || f[2] !== 0);
+  }
+
+  function isArabicText(str) {
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(str);
+  }
+
+  function reshapeArabic(text) {
+    if (!text) return '';
+    const allahRegex = /ا\u064E?ل\u0651?ل\u0670?ه\u0650?/g;
+    text = text.replace(allahRegex, '\uFDF2');
+
+    const codes = [];
+    for (let i = 0; i < text.length; i++) {
+      codes.push(text.charCodeAt(i));
+    }
+
+    const merged = [];
+    for (let i = 0; i < codes.length; i++) {
+      const c = codes[i];
+      if (c === 0x0644 && i + 1 < codes.length) {
+        let nextIdx = i + 1;
+        while (nextIdx < codes.length && isArabicTransparent(codes[nextIdx])) nextIdx++;
+        if (nextIdx < codes.length && ARABIC_LAM_ALEF[codes[nextIdx]]) {
+          merged.push({ type: 'lam_alef', alef: codes[nextIdx] });
+          i = nextIdx;
+          continue;
+        }
+      }
+      merged.push({ type: 'char', code: c });
+    }
+
+    const shaped = [];
+    for (let i = 0; i < merged.length; i++) {
+      const item = merged[i];
+      if (item.type === 'char' && isArabicTransparent(item.code)) {
+        shaped.push(ARABIC_DIACRITICS_MAP[item.code] || item.code);
+        continue;
+      }
+
+      let prevConnects = false;
+      for (let p = i - 1; p >= 0; p--) {
+        const prev = merged[p];
+        if (prev.type === 'char' && isArabicTransparent(prev.code)) continue;
+        if (prev.type === 'char') {
+          prevConnects = arabicConnectsAfter(prev.code);
+        } else if (prev.type === 'lam_alef') {
+          prevConnects = false;
+        }
+        break;
+      }
+
+      let nextConnects = false;
+      for (let n = i + 1; n < merged.length; n++) {
+        const next = merged[n];
+        if (next.type === 'char' && isArabicTransparent(next.code)) continue;
+        if (next.type === 'char') {
+          nextConnects = arabicConnectsBefore(next.code);
+        } else if (next.type === 'lam_alef') {
+          nextConnects = true;
+        }
+        break;
+      }
+
+      if (item.type === 'lam_alef') {
+        const pair = ARABIC_LAM_ALEF[item.alef];
+        shaped.push(prevConnects ? pair[1] : pair[0]);
+      } else {
+        const forms = ARABIC_FORMS[item.code];
+        if (!forms) {
+          shaped.push(item.code);
+        } else {
+          let formIndex = 0;
+          if (prevConnects && nextConnects && forms[2]) formIndex = 2;
+          else if (nextConnects && forms[1]) formIndex = 1;
+          else if (prevConnects && forms[3]) formIndex = 3;
+          else formIndex = 0;
+          shaped.push(forms[formIndex] || forms[0]);
+        }
+      }
+    }
+    return String.fromCharCode(...shaped);
+  }
+
+  // Stijl-knoppen
+  document.querySelectorAll('#styleSelector .pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#styleSelector .pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentStyle = pill.dataset.style;
+      scheduleUpdateModel(true);
+    });
+  });
+
+  // Tekstindeling: horizontaal vs verticaal
+  document.querySelectorAll('#layoutSelector .pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('#layoutSelector .pill').forEach((p) => p.classList.remove('active'));
+      pill.classList.add('active');
+      currentLayout = pill.dataset.layout;
+      scheduleUpdateModel(true);
+    });
+  });
+
+  // Arabische presets selectie
+  document.getElementById('islamicPhraseSelect').addEventListener('change', (e) => {
+    const phrase = e.target.value;
+    if (phrase) {
+      document.getElementById('textInput').value = phrase;
+      const currentF = document.getElementById('fontSelect').value;
+      if (currentF !== 'amiri_bold' && currentF !== 'noto_naskh') {
+        document.getElementById('fontSelect').value = 'noto_naskh';
+        setFontByKey('noto_naskh');
+      }
+      renderFontGrid();
+      syncColorPickers();
+      scheduleUpdateModel(true);
+      showToast(`🌙 "${phrase}" geladen!`);
+    }
+  });
+
+  // SVG upload
+  document.getElementById('svgUpload').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const svgText = evt.target.result;
+        customSvgShapes = parseSvgToShapes(svgText);
+        if (customSvgShapes && customSvgShapes.length > 0) {
+          showToast(`📐 SVG "${file.name}" geïmporteerd!`);
+          scheduleUpdateModel(true);
+        } else {
+          alert('Geen geldige vector-paden gevonden in dit SVG-bestand.');
+        }
+      } catch (err) {
+        console.error('Fout bij verwerken SVG:', err);
+        alert('Kon SVG niet verwerken.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function parseSvgToShapes(svgStr) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+    const pathEls = doc.querySelectorAll('path, polygon, polyline, circle, rect');
+    if (!pathEls || pathEls.length === 0) return null;
+
+    const shapes = [];
+    pathEls.forEach((el) => {
+      const tagName = el.tagName.toLowerCase();
+      if (tagName === 'path') {
+        const d = el.getAttribute('d');
+        if (d) {
+          const shape = convertSvgPathToShape(d);
+          if (shape) shapes.push(shape);
+        }
+      } else if (tagName === 'circle') {
+        const cx = parseFloat(el.getAttribute('cx') || 0);
+        const cy = parseFloat(el.getAttribute('cy') || 0);
+        const r = parseFloat(el.getAttribute('r') || 10);
+        const s = new THREE.Shape();
+        s.absarc(cx, -cy, r, 0, Math.PI * 2, false);
+        shapes.push(s);
+      } else if (tagName === 'rect') {
+        const x = parseFloat(el.getAttribute('x') || 0);
+        const y = parseFloat(el.getAttribute('y') || 0);
+        const w = parseFloat(el.getAttribute('width') || 20);
+        const h = parseFloat(el.getAttribute('height') || 20);
+        const s = new THREE.Shape();
+        s.moveTo(x, -y);
+        s.lineTo(x + w, -y);
+        s.lineTo(x + w, -(y + h));
+        s.lineTo(x, -(y + h));
+        s.closePath();
+        shapes.push(s);
+      }
+    });
+    return shapes.length > 0 ? shapes : null;
+  }
+
+  function convertSvgPathToShape(d) {
+    const shape = new THREE.Shape();
+    const commands = d.match(/[a-df-z][^a-df-z]*/ig);
+    if (!commands) return null;
+
+    let curX = 0, curY = 0;
+    commands.forEach((cmdStr) => {
+      const cmd = cmdStr[0];
+      const nums = (cmdStr.slice(1).trim().match(/[-+]?[0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?/gi) || []).map(Number);
+      const isRel = cmd === cmd.toLowerCase();
+      const type = cmd.toUpperCase();
+
+      if (type === 'M' && nums.length >= 2) {
+        curX = isRel ? curX + nums[0] : nums[0];
+        curY = isRel ? curY + nums[1] : nums[1];
+        shape.moveTo(curX, -curY);
+      } else if (type === 'L' && nums.length >= 2) {
+        for (let i = 0; i < nums.length; i += 2) {
+          curX = isRel ? curX + nums[i] : nums[i];
+          curY = isRel ? curY + nums[i + 1] : nums[i + 1];
+          shape.lineTo(curX, -curY);
+        }
+      } else if (type === 'C' && nums.length >= 6) {
+        for (let i = 0; i < nums.length; i += 6) {
+          const cp1x = isRel ? curX + nums[i] : nums[i];
+          const cp1y = isRel ? curY + nums[i + 1] : nums[i + 1];
+          const cp2x = isRel ? curX + nums[i + 2] : nums[i + 2];
+          const cp2y = isRel ? curY + nums[i + 3] : nums[i + 3];
+          curX = isRel ? curX + nums[i + 4] : nums[i + 4];
+          curY = isRel ? curY + nums[i + 5] : nums[i + 5];
+          shape.bezierCurveTo(cp1x, -cp1y, cp2x, -cp2y, curX, -curY);
+        }
+      } else if (type === 'Q' && nums.length >= 4) {
+        for (let i = 0; i < nums.length; i += 4) {
+          const cpx = isRel ? curX + nums[i] : nums[i];
+          const cpy = isRel ? curY + nums[i + 1] : nums[i + 1];
+          curX = isRel ? curX + nums[i + 2] : nums[i + 2];
+          curY = isRel ? curY + nums[i + 3] : nums[i + 3];
+          shape.quadraticCurveTo(cpx, -cpy, curX, -curY);
+        }
+      } else if (type === 'Z') {
+        shape.closePath();
+      }
+    });
+    return shape;
+  }
+
+  // Kleurenkiezers per letter
+  function syncColorPickers() {
+    const rawText = document.getElementById('textInput').value;
+    const isArabic = isArabicText(rawText);
+    const textToDisplay = isArabic ? reshapeArabic(rawText) : rawText;
+    const colorContainer = document.getElementById('letterColors');
+    colorContainer.innerHTML = '';
+
+    const chars = [...textToDisplay];
+    chars.forEach((char, idx) => {
+      if (char === ' ') return;
+      if (!letterColors[idx]) {
+        letterColors[idx] = jannahPalette[idx % jannahPalette.length];
+      }
+      const box = document.createElement('div');
+      box.className = 'letter-color-box';
+      box.innerHTML = `<span>${char}</span>`;
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = letterColors[idx];
+      input.addEventListener('input', (e) => {
+        letterColors[idx] = e.target.value;
+        scheduleUpdateModel(true);
+      });
+      box.appendChild(input);
+      colorContainer.appendChild(box);
+    });
+  }
+
+  // Jannah Goud & Groen Palette snelknop
+  document.getElementById('applyJannahTheme').addEventListener('click', () => {
+    const themeSequence = ['#b38b47', '#1f4e3f', '#d4a373', '#2d6a57'];
+    letterColors = letterColors.map((_, idx) => themeSequence[idx % themeSequence.length]);
+    syncColorPickers();
+    scheduleUpdateModel(true);
+  });
+
+  // --- BALLOON GEOMETRY GENERATOR (Poisson Inflatie) ---
+  function drawPathCurves(ctx, pathObj, toX, toY) {
+    if (!pathObj.curves || pathObj.curves.length === 0) {
+      const pts = pathObj.getPoints ? pathObj.getPoints(96) : [];
+      if (pts.length < 2) return;
+      ctx.moveTo(toX(pts[0].x), toY(pts[0].y));
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(toX(pts[i].x), toY(pts[i].y));
+      }
+      return;
+    }
+
+    const curves = pathObj.curves;
+    let started = false;
+
+    for (let i = 0; i < curves.length; i++) {
+      const c = curves[i];
+      if (!started) {
+        const start = c.v0 || c.v1 || (c.getPoint ? c.getPoint(0) : null);
+        if (start) {
+          ctx.moveTo(toX(start.x), toY(start.y));
+          started = true;
+        }
+      }
+
+      if (c.isLineCurve || (c.v1 && c.v2 && !c.v0)) {
+        ctx.lineTo(toX(c.v2.x), toY(c.v2.y));
+      } else if (c.isQuadraticBezierCurve || (c.v0 && c.v1 && c.v2 && !c.v3)) {
+        ctx.quadraticCurveTo(toX(c.v1.x), toY(c.v1.y), toX(c.v2.x), toY(c.v2.y));
+      } else if (c.isCubicBezierCurve || (c.v0 && c.v1 && c.v2 && c.v3)) {
+        ctx.bezierCurveTo(toX(c.v1.x), toY(c.v1.y), toX(c.v2.x), toY(c.v2.y), toX(c.v3.x), toY(c.v3.y));
+      } else if (c.isEllipseCurve || c.isArcCurve) {
+        const pts = c.getPoints(48);
+        for (let j = 0; j < pts.length; j++) {
+          ctx.lineTo(toX(pts[j].x), toY(pts[j].y));
+        }
+      }
+    }
+  }
+
+  function computeShapesBounds(shapes) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    shapes.forEach((shape) => {
+      const pts = shape.getPoints ? shape.getPoints(64) : [];
+      pts.forEach((p) => {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      });
+      if (shape.holes && shape.holes.length > 0) {
+        shape.holes.forEach((h) => {
+          const hpts = h.getPoints ? h.getPoints(64) : [];
+          hpts.forEach((p) => {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          });
+        });
+      }
+    });
+    return { minX, maxX, minY, maxY };
+  }
+
+  function rasterFromShapes(shapes, res, strokeWidth = 0, margin = 4) {
+    const bounds = computeShapesBounds(shapes);
+    if (!isFinite(bounds.minX)) return null;
+
+    const extraPad = strokeWidth + margin * res + 2;
+    const minX = bounds.minX - extraPad;
+    const maxX = bounds.maxX + extraPad;
+    const minY = bounds.minY - extraPad;
+    const maxY = bounds.maxY + extraPad;
+
+    const W = Math.ceil((maxX - minX) / res) + 1;
+    const H = Math.ceil((maxY - minY) / res) + 1;
+
+    const canvas = (typeof OffscreenCanvas !== 'undefined')
+      ? new OffscreenCanvas(W, H)
+      : Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const toX = (x) => (x - minX) / res;
+    const toY = (y) => (maxY - y) / res;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    shapes.forEach((shape) => {
+      drawPathCurves(ctx, shape, toX, toY);
+      ctx.closePath();
+      if (shape.holes && shape.holes.length > 0) {
+        shape.holes.forEach((hole) => {
+          drawPathCurves(ctx, hole, toX, toY);
+          ctx.closePath();
+        });
+      }
+    });
+    ctx.fill('evenodd');
+
+    if (strokeWidth > 0) {
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = strokeWidth / res;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    const imgData = ctx.getImageData(0, 0, W, H).data;
+    const a = new Float32Array(W * H);
+    for (let j = 0; j < W * H; j++) {
+      a[j] = imgData[j * 4] / 255;
+    }
+
+    return { a, W, H, ox: minX, oy: maxY, res };
+  }
+
+  function inflar(a, W, H, infl) {
+    const N = W * H;
+    const s = new Float32Array(N);
+    const ins = new Uint8Array(N);
+    const out = (j) => { ins[j] = 0; if (s[j] >= 0) s[j] = -1e-3; };
+
+    for (let j = 0; j < N; j++) {
+      s[j] = a[j] - 0.5 + 1e-4;
+      ins[j] = s[j] >= 0 ? 1 : 0;
+    }
+    for (let x = 0; x < W; x++) { out(x); out(N - W + x); }
+    for (let y = 0; y < H; y++) { out(y * W); out(y * W + W - 1); }
+
+    const d = new Float32Array(N);
+    const R2 = Math.SQRT2;
+    for (let j = 0; j < N; j++) d[j] = ins[j] ? 1e9 : 0;
+
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const j = y * W + x;
+        if (ins[j]) d[j] = Math.min(d[j], d[j - 1] + 1, d[j - W] + 1, d[j - W - 1] + R2, d[j - W + 1] + R2);
+      }
+    }
+    for (let y = H - 2; y > 0; y--) {
+      for (let x = W - 2; x > 0; x--) {
+        const j = y * W + x;
+        if (ins[j]) d[j] = Math.min(d[j], d[j + 1] + 1, d[j + W] + 1, d[j + W + 1] + R2, d[j + W - 1] + R2);
+      }
+    }
+
+    let n = 0;
+    for (let j = 0; j < N; j++) n += ins[j];
+    if (n === 0) return null;
+
+    const L = new Int32Array(n);
+    const u = new Float32Array(N);
+    let k = 0;
+    for (let j = 0; j < N; j++) {
+      if (ins[j]) {
+        L[k++] = j;
+        u[j] = d[j] * d[j];
+      }
+    }
+
+    const bq = [];
+    const bw = [];
+    const NB = [-1, 1, -W, W];
+    for (let q = 0; q < n; q++) {
+      const j = L[q];
+      const th = NB.map((o) => ins[j + o] ? 1 : Math.min(1, Math.max(0.05, s[j] / (s[j] - s[j + o]))));
+      if (th[0] + th[1] + th[2] + th[3] === 4) continue;
+      const ax = 2 / (th[0] + th[1]);
+      const ay = 2 / (th[2] + th[3]);
+      const w = [ax / th[0], ax / th[1], ay / th[2], ay / th[3]];
+      const D = w[0] + w[1] + w[2] + w[3];
+      bq.push(q);
+      bw.push(
+        ins[j - 1] ? w[0] / D : 0,
+        ins[j + 1] ? w[1] / D : 0,
+        ins[j - W] ? w[2] / D : 0,
+        ins[j + W] ? w[3] / D : 0,
+        2 / D
+      );
+    }
+
+    const bk = new Int32Array(n).fill(-1);
+    bq.forEach((q, idx) => { bk[q] = idx * 5; });
+
+    for (let it = 0; it < 5000; it++) {
+      let md = 0;
+      for (let q = 0; q < n; q++) {
+        const j = L[q];
+        const bki = bk[q];
+        const df = (bki < 0)
+          ? (u[j - 1] + u[j + 1] + u[j - W] + u[j + W] + 2) * 0.25 - u[j]
+          : bw[bki] * u[j - 1] + bw[bki + 1] * u[j + 1] + bw[bki + 2] * u[j - W] + bw[bki + 3] * u[j + W] + bw[bki + 4] - u[j];
+        u[j] += 1.9 * df;
+        if (Math.abs(df) > md) md = Math.abs(df);
+      }
+      if (md < 1e-4) break;
+    }
+
+    let hm = 0;
+    const Hp = new Float32Array(N);
+    for (let q = 0; q < n; q++) {
+      const j = L[q];
+      const h = Math.sqrt(Math.max(0, u[j])) * infl;
+      Hp[j] = h;
+      if (h > hm) hm = h;
+    }
+
+    return { Hp, ins, s, W, H, hm };
+  }
+
+  function malla(f, raster, flat = true, alisado = 0) {
+    const { Hp, ins, s, W, H } = f;
+    const { ox, oy, res } = raster;
+    const I = [];
+    const P = [];
+    const nids = new Int32Array(W * H).fill(-1);
+    const eids = new Int32Array(2 * W * H).fill(-1);
+
+    const T = (j) => {
+      let id = nids[j];
+      if (id < 0) {
+        id = (P.length / 3) | 0;
+        nids[j] = id;
+        const x = ox + (j % W) * res;
+        const y = oy - ((j / W) | 0) * res;
+        P.push(x, y, Hp[j]);
+      }
+      return id;
+    };
+
+    const B = (j) => {
+      const x = ox + (j % W) * res;
+      const y = oy - ((j / W) | 0) * res;
+      const id = (P.length / 3) | 0;
+      P.push(x, y, 0);
+      return id;
+    };
+
+    const E = (a, b, k) => {
+      let id = eids[k];
+      if (id < 0) {
+        id = (P.length / 3) | 0;
+        eids[k] = id;
+        const sa = Math.abs(s[a]), sb = Math.abs(s[b]);
+        const ta = sb / (sa + sb), tb = sa / (sa + sb);
+        const xa = ox + (a % W) * res, ya = oy - ((a / W) | 0) * res;
+        const xb = ox + (b % W) * res, yb = oy - ((b / W) | 0) * res;
+        P.push(xa * ta + xb * tb, ya * ta + yb * tb, 0);
+      }
+      return id;
+    };
+
+    const emit = (tp, bp) => {
+      for (let k = 1; k + 1 < tp.length; k++) I.push(tp[0], tp[k], tp[k + 1]);
+      const m = tp.length;
+      for (let k = 0; k < m; k++) {
+        const kn = (k + 1) % m;
+        if (tp[k] !== bp[k] || tp[kn] !== bp[kn]) {
+          I.push(tp[k], tp[kn], bp[kn]);
+          I.push(tp[k], bp[kn], bp[k]);
+        }
+      }
+      if (flat) {
+        for (let k = 1; k + 1 < bp.length; k++) I.push(bp[0], bp[k + 1], bp[k]);
+      }
+    };
+
+    for (let y = 0; y < H - 1; y++) {
+      for (let x = 0; x < W - 1; x++) {
+        const n0 = y * W + x, n1 = n0 + 1, n2 = n0 + W + 1, n3 = n0 + W;
+        const c = ins[n0] | (ins[n1] << 1) | (ins[n2] << 2) | (ins[n3] << 3);
+        if (!c) continue;
+        if (c === 15) {
+          emit([T(n0), T(n1), T(n2), T(n3)], [B(n0), B(n1), B(n2), B(n3)]);
+          continue;
+        }
+        const C = [n0, n1, n2, n3];
+        const K = [2 * n0, 2 * n1 + 1, 2 * n3, 2 * n0 + 1];
+        if ((c === 5 || c === 10) && s[n0] + s[n1] + s[n2] + s[n3] < 0) {
+          for (let q = 0; q < 4; q++) {
+            if (!ins[C[q]]) continue;
+            const pq = (q + 3) % 4;
+            const ep = E(C[pq], C[q], K[pq]);
+            const en = E(C[q], C[(q + 1) % 4], K[q]);
+            emit([ep, T(C[q]), en], [ep, B(C[q]), en]);
+          }
+          continue;
+        }
+        const tp = [], bp = [];
+        for (let q = 0; q < 4; q++) {
+          const a = C[q], b = C[(q + 1) % 4];
+          if (ins[a]) { tp.push(T(a)); bp.push(B(a)); }
+          if (ins[a] !== ins[b]) {
+            const e = E(a, b, K[q]);
+            tp.push(e); bp.push(e);
+          }
+        }
+        emit(tp, bp);
+      }
+    }
+
+    const i0 = I.length;
+    const Q = Float64Array.from(P);
+    const nv = (Q.length / 3) | 0;
+    const fix = new Uint8Array(nv);
+    for (let k = i0; k < I.length; k++) fix[I[k]] = 1;
+    if (flat) {
+      for (let v = 0; v < nv; v++) {
+        if (Q[3 * v + 2] === 0) fix[v] = 1;
+      }
+    }
+
+    alisar(Q, I, fix, f.alisado ?? 8);
+    return { pos: new Float32Array(Q), idx: new Uint32Array(I) };
+  }
+
+  function alisar(Q, I, fix, it) {
+    if (!it) return;
+    const nv = (Q.length / 3) | 0;
+    const st = new Int32Array(nv + 1);
+    for (let k = 0; k < I.length; k++) st[I[k] + 1] += 2;
+    for (let v = 0; v < nv; v++) st[v + 1] += st[v];
+
+    const nb = new Int32Array(st[nv]);
+    const pt = st.slice(0, nv);
+    for (let t = 0; t < I.length; t += 3) {
+      for (let e = 0; e < 3; e++) {
+        const a = I[t + e], b = I[t + ((e + 1) % 3)];
+        nb[pt[a]++] = b;
+        nb[pt[b]++] = a;
+      }
+    }
+
+    const D = new Float64Array(Q.length);
+    for (let k = 0; k < 2 * it; k++) {
+      const w = (k & 1) ? -0.53 : 0.5;
+      for (let v = 0; v < nv; v++) {
+        if (fix[v]) continue;
+        const c = st[v + 1] - st[v];
+        if (c === 0) continue;
+        let sx = 0, sy = 0, sz = 0;
+        for (let e = st[v]; e < st[v + 1]; e++) {
+          const u = 3 * nb[e];
+          sx += Q[u]; sy += Q[u + 1]; sz += Q[u + 2];
+        }
+        D[3 * v] = sx / c - Q[3 * v];
+        D[3 * v + 1] = sy / c - Q[3 * v + 1];
+        D[3 * v + 2] = sz / c - Q[3 * v + 2];
+      }
+      for (let v = 0; v < nv; v++) {
+        if (!fix[v]) {
+          Q[3 * v] += w * D[3 * v];
+          Q[3 * v + 1] += w * D[3 * v + 1];
+          Q[3 * v + 2] += w * D[3 * v + 2];
+        }
+      }
+    }
+  }
+
+  // --- DIEPE 3D OPPERVLAKTE RELIEFFEN (POP EFFECT) ---
+  function applySurfaceRelief(f, raster, pattern) {
+    if (pattern === 'smooth') return;
+    const W = raster.W, H = raster.H, N = W * H;
+    const maxH = f.hm || 1;
+    const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
+    const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
+    const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
+
+    // motifSize blijft vast op de gekozen grootte; patternSpacing bepaalt enkel de onderlinge afstand
+    const motifSize = patternScale;
+    const cellSize = patternScale * patternSpacing;
+
+    function distToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const l2 = dx * dx + dy * dy;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    for (let j = 0; j < N; j++) {
+      if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+      const normH = f.Hp[j] / maxH;
+      // Hermite smoothstep edge fade
+      const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.16) / 0.28));
+      const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
+      if (pWeight <= 0) continue;
+
+      const px = j % W, py = (j / W) | 0;
+      const xMM = raster.ox + px * raster.res;
+      const yMM = raster.oy - py * raster.res;
+
+      if (pattern === 'custom_svg' && customSvgPatternData) {
+        // Herhalend custom SVG icoon met vaste grootte en variabele afstand
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const u = (cellX / motifSize) + 0.5;
+        const v = (cellY / motifSize) + 0.5;
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+          const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
+          const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
+          const idx = (imgY * 128 + imgX) * 4;
+          const alpha = customSvgPatternData[idx + 3];
+          if (alpha > 35) {
+            const intensity = alpha / 255.0;
+            f.Hp[j] += (intensity * 1.8 + 0.5) * depthMultiplier * pWeight;
+          }
+        }
+      } else if (pattern === 'stars' || pattern === 'stars_crescent') {
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const r = Math.sqrt(cellX * cellX + cellY * cellY);
+        // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
+        let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
+        angle = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const segment = (Math.PI * 2) / 4; // 4 punten
+        const halfSeg = segment / 2;
+        const localAngle = Math.abs((angle % segment) - halfSeg);
+        const rOuter = motifSize * 0.44;
+        const rInner = motifSize * 0.13;
+        // Cosinus interpolatie tussen punt en inham voor strakke 4-punts diamantster
+        const t = Math.cos(localAngle * (Math.PI / halfSeg)) * 0.5 + 0.5;
+        const starR = rInner + (rOuter - rInner) * t;
+        if (r < starR) {
+          const starDome = Math.cos((r / starR) * Math.PI * 0.5);
+          f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'daisies') {
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const r = Math.sqrt(cellX * cellX + cellY * cellY);
+        const angle = Math.atan2(cellY, cellX);
+        const petals = Math.sin(angle * 6);
+        if (r < motifSize * 0.14) {
+          // Bol hart van madeliefje
+          const centerDome = Math.cos((r / (motifSize * 0.14)) * Math.PI * 0.5);
+          f.Hp[j] += (1.6 + centerDome * 0.9) * depthMultiplier * pWeight;
+        } else if (r < motifSize * 0.44 && petals > 0.15) {
+          // Bloemblaadjes
+          const petalShape = Math.sin((r / (motifSize * 0.44)) * Math.PI) * petals;
+          f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'hearts') {
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const hx = cellX / (motifSize * 0.38);
+        const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
+        // Impliciete hartvergelijking met duidelijke V-inham bovenaan
+        const heartEq = Math.pow(hx * hx + hy * hy - 1, 3) - Math.pow(hx, 2) * Math.pow(hy, 3);
+        if (heartEq <= 0.05) {
+          // Bol kussen-hartje met geprononceerde boogjes en diepe cleft
+          const distFromCenter = Math.sqrt(hx * hx + hy * hy);
+          const dome = Math.max(0, Math.cos(Math.min(1, distFromCenter / 1.15) * Math.PI * 0.5));
+          f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'fishermans_rib') {
+        // Knitted Cactus: chunky, rounded yarn loops arranged in staggered knit rows.
+        // The loop is modeled as a soft raised yarn cord, not as a flat engraved line.
+        // Each alternate row is shifted by half a stitch so the loops interlock visually.
+        const stitchW = motifSize * 0.70;
+        const stitchH = motifSize * 0.88;
+        const pitchX = stitchW * Math.max(0.92, patternSpacing);
+        const pitchY = stitchH * 0.62 * Math.max(0.88, patternSpacing);
+        const row = Math.floor(yMM / pitchY);
+        const rowOffset = (Math.abs(row) % 2) * pitchX * 0.5;
+        const localX = ((xMM - rowOffset + pitchX * 0.5) % pitchX + pitchX) % pitchX - pitchX * 0.5;
+        const localY = ((yMM + pitchY * 0.5) % pitchY + pitchY) % pitchY - pitchY * 0.5;
+
+        // Slightly tapered oval stitch: fuller at the bottom, narrower at the crown.
+        const nx = localX / (stitchW * 0.37);
+        const ny = localY / (stitchH * 0.48);
+        const angle = Math.atan2(ny, nx);
+        const taper = 1.0 - 0.075 * Math.cos(angle);
+        const radius = Math.hypot(nx, ny / taper);
+        const yarnWidth = 0.24;
+        const cord = Math.exp(-Math.pow((radius - 0.82) / yarnWidth, 2));
+
+        // A narrow inner valley separates neighboring strands and gives the loop depth.
+        const inner = Math.exp(-Math.pow(radius / 0.43, 2));
+        const outerFalloff = Math.exp(-Math.pow(Math.max(0, radius - 1.0) / 0.24, 2));
+
+        // Fine strand ribbing adds a subtle filament-like highlight along the yarn.
+        const strand = 0.94 + 0.06 * Math.cos(angle * 10 + radius * 8);
+        const stitchRelief = Math.max(0, cord * strand * 0.92 + outerFalloff * 0.06 - inner * 0.08);
+
+        // Raised cord height is deliberately limited to keep small text printable.
+        if (stitchRelief > 0.018) {
+          f.Hp[j] += stitchRelief * 1.35 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'knit') {
+        // Authentieke Rib Knit textuur (zoals in de referentiefoto: verticale ribben met blad-achtige V-steken en fijne groefjes)
+        const ribW = motifSize * 0.75;
+        const pitchX = ribW * patternSpacing;
+        const stitchH = ribW * 0.38; // fijne compacte stekenhoogte
+
+        const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
+        const cv = ((yMM % stitchH) + stitchH) % stitchH - stitchH * 0.5;
+
+        const halfRib = ribW * 0.5;
+        if (Math.abs(cu) <= halfRib) {
+          // Bepaal de linker of rechter 'wale' (2 kolommen per rib, zoals echte 2x2 rib knit)
+          const isRight = cu > 0;
+          const waleCenter = (isRight ? 1 : -1) * (ribW * 0.25);
+          const uWale = cu - waleCenter;
+          const normUWale = uWale / (ribW * 0.25);
+
+          // Blad-effect (chevron / V-vormige steek zoals de nerven van een blad)
+          const vLeaf = cv - Math.abs(uWale) * 0.55;
+          const leafWave = Math.cos((vLeaf / stitchH) * Math.PI * 2);
+
+          // Fijne groefjes (micro-groeven langs de garenvezels)
+          const microGrooves = Math.sin((vLeaf * 3 + uWale * 2) * (Math.PI * 2 / stitchH)) * 0.18;
+
+          // Ronde bolling per bladkolom
+          const waleDome = Math.cos(Math.max(-1, Math.min(1, normUWale)) * Math.PI * 0.5);
+
+          // Midden-gleufje tussen de twee blad-helften van de steek
+          const leafSpine = Math.min(1.0, Math.abs(uWale) / (ribW * 0.05));
+
+          // Verhoogd rib-plateau met steile randen naar de diepe tussen-groeven
+          const ribEdge = Math.pow(Math.max(0, 1 - Math.pow(cu / halfRib, 6)), 0.35);
+
+          const leafDetail = (waleDome * (0.85 + 0.35 * leafWave) + microGrooves) * (0.8 + 0.2 * leafSpine);
+          const totalKnit = ribEdge * (leafDetail * 1.6 + 0.25);
+
+          if (totalKnit > 0.04) {
+            f.Hp[j] += totalKnit * depthMultiplier * pWeight;
+          }
+        }
+      } else if (pattern === 'dots') {
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const dist = Math.sqrt(cellX * cellX + cellY * cellY);
+        const dotRadius = motifSize * 0.32;
+        if (dist < dotRadius) {
+          // Halve bol (knoop)
+          const sphereHeight = Math.cos((dist / dotRadius) * Math.PI * 0.5);
+          f.Hp[j] += (1.4 + sphereHeight * 1.2) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'fuzzy') {
+        const freq = 3.8 / (patternScale / 10);
+        const noise = Math.sin(xMM * freq * 1.3) * Math.cos(yMM * freq * 1.7) +
+                      Math.sin((xMM + yMM) * freq * 0.8) * 0.7 +
+                      Math.cos((xMM - yMM) * freq * 1.1) * 0.5;
+        f.Hp[j] += (Math.abs(noise) * 0.8) * depthMultiplier * pWeight;
+      } else if (pattern === 'swirl') {
+        const r = Math.sqrt(xMM * xMM + yMM * yMM);
+        const theta = Math.atan2(yMM, xMM);
+        const swirl = Math.sin(theta * 5 + r * (0.28 / (patternScale / 10)));
+        if (swirl > 0.1) {
+          f.Hp[j] += (swirl * 1.5 + 0.5) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'lines') {
+        const freq = 6.28 / (patternScale * 0.7);
+        const line = Math.sin((xMM + yMM * 0.6) * freq);
+        if (line > -0.2) {
+          f.Hp[j] += ((line + 0.2) * 1.3) * depthMultiplier * pWeight;
+        }
+      }
+    }
+  }
+
+  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern) {
+    if (!shapes || shapes.length === 0) return null;
+
+    // Hogere rasterresolutie voor scherpere reliëfs en gladdere contouren.
+    // De resolutie wordt adaptief begrensd zodat grote teksten niet onwerkbaar zwaar worden.
+    const bounds = computeShapesBounds(shapes);
+    const strokePad = Math.max(0, (inflate - 2) * 0.30 + (density || 0)) + 4;
+    const pad = strokePad + 4 * 0.24 + 2;
+    const spanX = Math.max(1, bounds.maxX - bounds.minX + 2 * pad);
+    const spanY = Math.max(1, bounds.maxY - bounds.minY + 2 * pad);
+    let res = Math.max(0.20, Math.min(0.28, size / 400));
+    const maxRasterPixels = 1800000;
+    const estimatedPixels = (spanX / res) * (spanY / res);
+    if (estimatedPixels > maxRasterPixels) {
+      res *= Math.sqrt(estimatedPixels / maxRasterPixels);
+    }
+    res = Math.min(0.42, res);
+
+    // Ruim bereik voor puffyness / dichtheid: kan nu letters dunner maken (negatief) of juist flink dikker maken (tot +20)
+    const strokeWidth = Math.max(0.05, (inflate - 2) * 0.30 + (density || 0));
+
+    const raster = rasterFromShapes(shapes, res, strokeWidth, 4);
+    if (!raster) return null;
+
+    const infl = Math.max(0.4, (domeHeight / 8.0) * 1.3);
+    const f = inflar(raster.a, raster.W, raster.H, infl);
+    if (!f) return null;
+
+    applySurfaceRelief(f, raster, pattern);
+
+    const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
+    const alisadoValue = isExtraRound ? 16 : 0;
+    const meshData = malla(f, raster, true, alisadoValue);
+    const pos = meshData.pos;
+
+    let maxZ = 0;
+    for (let i = 2; i < pos.length; i += 3) {
+      if (pos[i] > maxZ) maxZ = pos[i];
+    }
+    if (maxZ > 0.001) {
+      const scaleZ = targetHeight / maxZ;
+      for (let i = 2; i < pos.length; i += 3) {
+        pos[i] *= scaleZ;
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(meshData.idx, 1));
+    // Normals opnieuw opbouwen na de fijnere triangulatie voor een vloeiender lichtverloop.
+    geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+    return geo;
+  }
+
+  // --- HOOFD MODEL UPDATE ---
+  function updateModel() {
+    if (!loadedFont && !customSvgShapes) return;
+
+    disposeHierarchy(modelGroup);
+    while (modelGroup.children.length > 0) {
+      modelGroup.remove(modelGroup.children[0]);
+    }
+    modelGroup.position.set(0, 0, 0);
+    modelGroup.rotation.set(0, 0, 0);
+
+    const text = document.getElementById('textInput').value || ' ';
+    const size = parseFloat(document.getElementById('sizeInput').value);
+    const totalHeight = parseFloat(document.getElementById('heightInput').value);
+    const inflate = parseFloat(document.getElementById('inflateInput').value);
+    const density = parseFloat(document.getElementById('densityInput').value || 3.5);
+    const domeHeight = parseFloat(document.getElementById('domeInput').value);
+    const spacing = parseFloat(document.getElementById('spacingInput').value);
+    const pattern = document.getElementById('patternInput').value;
+
+    const roughness = 0.35;
+    const metalness = 0.05;
+
+    // Als custom SVG geüpload is, blaas de SVG direct op
+    if (customSvgShapes && customSvgShapes.length > 0) {
+      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern);
+      if (balloonGeo) {
+        balloonGeo.computeBoundingBox();
+        const mat = new THREE.MeshStandardMaterial({
+          color: letterColors[0] || jannahPalette[0],
+          roughness: roughness,
+          metalness: metalness
+        });
+        const mesh = new THREE.Mesh(balloonGeo, mat);
+        modelGroup.add(mesh);
+      }
+    } else {
+      let currentX = 0;
+      let currentY = 0;
+
+      const isArabic = isArabicText(text);
+      let chars = [];
+      if (isArabic) {
+        const reshaped = reshapeArabic(text);
+        if (currentLayout === 'vertical') {
+          chars = [...reshaped].map((char, originalIdx) => ({ char, originalIdx }));
+        } else {
+          chars = [...reshaped].map((char, originalIdx) => ({ char, originalIdx })).reverse();
+        }
+      } else {
+        chars = [...text].map((char, originalIdx) => ({ char, originalIdx }));
+      }
+
+      // Update de UI bewerkingslijst
+      updateCharAdjustList(chars);
+
+      const isDiacritic = (c) => (c >= '\uFE70' && c <= '\uFE7F') || (c >= '\u064B' && c <= '\u065F') || c === '\u0670';
+
+      let lastBaseCharX = 0;
+      let lastBaseCharWidth = size * 0.5;
+      let lastBaseCharHeight = size * 0.7;
+
+      chars.forEach(({ char, originalIdx }, idx) => {
+        if (char === ' ') {
+          if (currentLayout === 'vertical') {
+            currentY -= size * 0.45;
+          } else {
+            currentX += size * 0.35 + spacing;
+          }
+          return;
+        }
+
+        const key = `${idx}_${char}`;
+        const adj = charAdjustments[key] || { offsetX: 0, offsetY: 0, deleted: false };
+        if (adj.deleted) return; // Onderdeel verwijderd door gebruiker!
+
+        let shapes = null;
+        try {
+          shapes = loadedFont.generateShapes(char, size);
+        } catch (e) {
+          shapes = null;
+        }
+        if (!shapes || shapes.length === 0) return;
+
+        if (char !== '?' && loadedFont.data && loadedFont.data.glyphs && loadedFont.data.glyphs['?']) {
+          const qGlyph = loadedFont.data.glyphs['?'];
+          const curGlyph = loadedFont.data.glyphs[char];
+          if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
+        }
+
+        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern);
+        if (!balloonGeo) return;
+
+        balloonGeo.computeBoundingBox();
+        const charWidth = balloonGeo.boundingBox.max.x - balloonGeo.boundingBox.min.x;
+        const charHeight = balloonGeo.boundingBox.max.y - balloonGeo.boundingBox.min.y;
+
+        const colorIdx = originalIdx;
+        const mat = new THREE.MeshStandardMaterial({
+          color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length],
+          roughness: roughness,
+          metalness: metalness
+        });
+
+        const letterGroup = new THREE.Group();
+        letterGroup.name = `letter_${idx}_${char}`;
+        letterGroup.userData = { charKey: key, idx: idx, char: char };
+
+        const mesh = new THREE.Mesh(balloonGeo, mat);
+
+        if (currentLayout === 'vertical') {
+          mesh.position.x = -balloonGeo.boundingBox.min.x - (charWidth / 2);
+          mesh.position.y = -balloonGeo.boundingBox.min.y;
+          letterGroup.add(mesh);
+
+          letterGroup.position.set(adj.offsetX, currentY - charHeight + adj.offsetY, 0);
+          modelGroup.add(letterGroup);
+          currentY -= (charHeight + (isArabic ? spacing * 0.4 : spacing));
+        } else {
+          mesh.position.x = -balloonGeo.boundingBox.min.x;
+          mesh.position.y = -balloonGeo.boundingBox.min.y;
+          letterGroup.add(mesh);
+
+          if (isArabic && isDiacritic(char)) {
+            // Leesteken (Tashkeel) verticaal verankeren inclusief letter-afstand invloed
+            const isKasra = char === '\uFE7A' || char === '\uFE74' || char === '\u0650' || char === '\u064D';
+            const markX = lastBaseCharX + (lastBaseCharWidth * 0.5) - (charWidth * 0.5) + adj.offsetX;
+            const verticalClearance = Math.max(2, spacing * 0.35);
+            const markY = isKasra
+              ? -charHeight * 0.85 - verticalClearance + adj.offsetY
+              : lastBaseCharHeight * 0.95 + verticalClearance + adj.offsetY;
+            letterGroup.position.set(markX, markY, 0);
+          } else {
+            letterGroup.position.set(currentX + adj.offsetX, adj.offsetY, 0);
+            lastBaseCharX = currentX + adj.offsetX;
+            lastBaseCharWidth = charWidth;
+            lastBaseCharHeight = charHeight;
+          }
+
+          modelGroup.add(letterGroup);
+
+          if (isArabic) {
+            if (!isDiacritic(char)) {
+              currentX += Math.max(charWidth * 0.82, charWidth - inflate * 0.4) + (spacing > 0 ? spacing * 0.5 : spacing);
+            }
+          } else {
+            currentX += charWidth + spacing;
+          }
+        }
+      });
+    }
+
+    modelGroup.updateMatrixWorld(true);
+    const finalBox = new THREE.Box3().setFromObject(modelGroup);
+    const center = new THREE.Vector3();
+    finalBox.getCenter(center);
+
+    modelGroup.position.x = -center.x;
+    modelGroup.position.y = -center.y;
+    modelGroup.position.z = -finalBox.min.z;
+    modelGroup.updateMatrixWorld(true);
+
+    const w = Math.round(finalBox.max.x - finalBox.min.x);
+    const h = Math.round(finalBox.max.y - finalBox.min.y);
+    const d = Math.round(finalBox.max.z - finalBox.min.z);
+    document.getElementById('dimBadge').textContent = `Afmetingen: ${w} × ${h} × ${d} mm | Vlakke achterkant (Geen supports)`;
+
+    fitCameraToModel();
+  }
+
+  // Event listeners
+  document.getElementById('textInput').addEventListener('input', () => {
+    customSvgShapes = null;
+    renderFontGrid();
+    syncColorPickers();
+    scheduleUpdateModel(false);
+  });
+
+  const sliders = [
+    { id: 'sizeInput', valId: 'sizeVal' },
+    { id: 'heightInput', valId: 'heightVal' },
+    { id: 'inflateInput', valId: 'inflateVal' },
+    { id: 'densityInput', valId: 'densityVal' },
+    { id: 'domeInput', valId: 'domeVal' },
+    { id: 'spacingInput', valId: 'spacingVal' },
+    { id: 'patternScale', valId: 'patternScaleVal' },
+    { id: 'patternDepth', valId: 'patternDepthVal' },
+    { id: 'patternSpacing', valId: 'patternSpacingVal' }
+  ];
+
+  sliders.forEach(({ id, valId }) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener('input', (e) => {
+      const valEl = document.getElementById(valId);
+      if (valEl) valEl.textContent = e.target.value;
+      scheduleUpdateModel(false);
+    });
+  });
+
+  let customSvgPatternData = null;
+  const patternInput = document.getElementById('patternInput');
+  const svgPatternGroup = document.getElementById('svgPatternGroup');
+  const svgPatternUpload = document.getElementById('svgPatternUpload');
+
+  if (patternInput) {
+    patternInput.addEventListener('change', () => {
+      if (svgPatternGroup) {
+        svgPatternGroup.style.display = (patternInput.value === 'custom_svg') ? 'block' : 'none';
+      }
+      scheduleUpdateModel(true);
+    });
+  }
+
+  function prepareSvgPattern(svgStr, isUserAction = false) {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+      const svgEl = doc.querySelector('svg');
+      if (svgEl) {
+        if (!svgEl.getAttribute('width')) svgEl.setAttribute('width', '128');
+        if (!svgEl.getAttribute('height')) svgEl.setAttribute('height', '128');
+        svgEl.querySelectorAll('path, circle, rect, polygon').forEach((el) => {
+          const fill = el.getAttribute('fill');
+          if (!fill || fill === 'none' || fill === 'currentColor') {
+            el.setAttribute('fill', '#000000');
+          }
+        });
+        svgStr = new XMLSerializer().serializeToString(doc);
+      }
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 128, 128);
+        ctx.drawImage(img, 14, 14, 100, 100);
+        URL.revokeObjectURL(url);
+        customSvgPatternData = ctx.getImageData(0, 0, 128, 128).data;
+        if (isUserAction) {
+          if (patternInput) patternInput.value = 'custom_svg';
+          if (svgPatternGroup) svgPatternGroup.style.display = 'block';
+          showToast('🎨 SVG patroon toegepast op reliëf!');
+          scheduleUpdateModel(true);
+        }
+      };
+      img.onerror = () => {
+        if (isUserAction) showToast('⚠️ Fout bij verwerken van SVG patroon');
+      };
+      img.src = url;
+    } catch (e) {
+      console.error(e);
+      if (isUserAction) showToast('⚠️ Fout bij inlezen SVG');
+    }
+  }
+
+  if (svgPatternUpload) {
+    svgPatternUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        prepareSvgPattern(evt.target.result, true);
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // Standaard SVG bloem/ster patroon voor custom_svg (op de achtergrond klaargezet)
+  prepareSvgPattern('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><path fill="#000" d="M12 2l2.8 6.6L22 9.2l-5.3 4.6 1.6 7.2L12 17.3 5.7 21l1.6-7.2L2 9.2l7.2-.6L12 2z"/></svg>', false);
+
+  // STL Export
+  function downloadSTL(object3D, filename) {
+    const exporter = new STLExporter();
+    const stlData = exporter.parse(object3D, { binary: true });
+    const blob = new Blob([stlData], { type: 'application/octet-stream' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  document.getElementById('exportAllBtn').addEventListener('click', () => {
+    const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const safeName = rawName || 'muse_model';
+    downloadSTL(modelGroup, `${safeName}.stl`);
+  });
+
+  document.getElementById('exportSeparateBtn').addEventListener('click', () => {
+    const rawName = (document.getElementById('textInput').value || 'muse').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const baseName = rawName || 'muse';
+    let count = 0;
+    modelGroup.children.forEach((child) => {
+      if (child.name && child.name.startsWith('letter_')) {
+        count++;
+        const char = child.name.split('_')[2];
+        downloadSTL(child, `${baseName}_${count}_${char}.stl`);
+      }
+    });
+  });
+
+  // --- STEP (.step) CAD EXPORTER (ISO 10303-21 Faceted B-Rep Solid) ---
+  function exportSTEPFile(object3D, filename) {
+    showToast('⏳ STEP CAD bestand genereren...', 2500);
+    const triangles = [];
+
+    object3D.updateMatrixWorld(true);
+    object3D.traverse((child) => {
+      if (child.isMesh && child.geometry) {
+        const geo = child.geometry;
+        const pos = geo.attributes.position;
+        const idx = geo.index;
+        const matrix = child.matrixWorld;
+
+        if (idx) {
+          for (let i = 0; i < idx.count; i += 3) {
+            const i1 = idx.getX(i);
+            const i2 = idx.getX(i + 1);
+            const i3 = idx.getX(i + 2);
+            const v1 = new THREE.Vector3(pos.getX(i1), pos.getY(i1), pos.getZ(i1)).applyMatrix4(matrix);
+            const v2 = new THREE.Vector3(pos.getX(i2), pos.getY(i2), pos.getZ(i2)).applyMatrix4(matrix);
+            const v3 = new THREE.Vector3(pos.getX(i3), pos.getY(i3), pos.getZ(i3)).applyMatrix4(matrix);
+            triangles.push([v1, v2, v3]);
+          }
+        } else {
+          for (let i = 0; i < pos.count; i += 3) {
+            const v1 = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(matrix);
+            const v2 = new THREE.Vector3(pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1)).applyMatrix4(matrix);
+            const v3 = new THREE.Vector3(pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2)).applyMatrix4(matrix);
+            triangles.push([v1, v2, v3]);
+          }
+        }
+      }
+    });
+
+    if (triangles.length === 0) {
+      showToast('⚠️ Geen 3D geometrie om te exporteren');
+      return;
+    }
+
+    const dateStr = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    let step = `ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('MUSE Atelier Factory 3D STEP Model','Faceted B-Rep Solid'),'2;1');
+FILE_NAME('${filename}','${dateStr}',('MUSE Atelier'),('MUSE Atelier Factory'),'MUSE CAD Exporter','MUSE Studio','');
+FILE_SCHEMA(('CONFIG_CONTROL_DESIGN','AP214'));
+ENDSEC;
+DATA;
+#1=APPLICATION_CONTEXT('core data for automotive mechanical design processes');
+#2=APPLICATION_PROTOCOL_DEFINITION('international standard','config_control_design',1994,#1);
+#3=PRODUCT_CONTEXT('',#1,'mechanical');
+#4=PRODUCT('MUSE_OBJECT','MUSE_OBJECT','MUSE Atelier 3D Design',(#3));
+#5=PRODUCT_DEFINITION_FORMATION('','',#4);
+#6=PRODUCT_DEFINITION('design','',#5,#3);
+#7=PRODUCT_DEFINITION_SHAPE('','',#6);
+#8=CARTESIAN_POINT('',(0.,0.,0.));
+#9=DIRECTION('',(0.,0.,1.));
+#10=DIRECTION('',(1.,0.,0.));
+#11=AXIS2_PLACEMENT_3D('',#8,#9,#10);
+#12=MANIFOLD_SURFACE_SHAPE_REPRESENTATION('MUSE_SURFACE',(#11,#20),#13);
+#13=(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#14)) GLOBAL_UNIT_ASSIGNED_CONTEXT((#15,#16,#17)) REPRESENTATION_CONTEXT('','3D'));
+#14=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-04),#15,'distance_accuracy_value','confusion accuracy');
+#15=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));
+#16=(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));
+#17=(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT());
+#18=SHAPE_DEFINITION_REPRESENTATION(#7,#12);
+#20=SHELL_BASED_SURFACE_MODEL('SHELL_MODEL',(#21));
+`;
+
+    let entityId = 30;
+    const faceIds = [];
+
+    triangles.forEach(([v1, v2, v3]) => {
+      const p1 = entityId++;
+      const p2 = entityId++;
+      const p3 = entityId++;
+      const polyId = entityId++;
+      const loopId = entityId++;
+      const faceId = entityId++;
+
+      step += `#${p1}=CARTESIAN_POINT('',(${v1.x.toFixed(4)},${v1.y.toFixed(4)},${v1.z.toFixed(4)}));\n`;
+      step += `#${p2}=CARTESIAN_POINT('',(${v2.x.toFixed(4)},${v2.y.toFixed(4)},${v2.z.toFixed(4)}));\n`;
+      step += `#${p3}=CARTESIAN_POINT('',(${v3.x.toFixed(4)},${v3.y.toFixed(4)},${v3.z.toFixed(4)}));\n`;
+      step += `#${polyId}=POLY_LOOP('',(#${p1},#${p2},#${p3}));\n`;
+      step += `#${loopId}=FACE_OUTER_BOUND('',#${polyId},.T.);\n`;
+      step += `#${faceId}=FACE_SURFACE('',(#${loopId}),#11,.T.);\n`;
+      faceIds.push(`#${faceId}`);
+    });
+
+    step += `#21=OPEN_SHELL('MUSE_FACETED_SHELL',(${faceIds.join(',')}));\n`;
+    step += `ENDSEC;\nEND-ISO-10303-21;\n`;
+
+    const blob = new Blob([step], { type: 'application/step' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast(`📐 STEP CAD opgeslagen als ${filename}!`);
+  }
+
+  document.getElementById('exportStepBtn').addEventListener('click', () => {
+    const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const safeName = rawName || 'muse_model';
+    exportSTEPFile(modelGroup, `${safeName}.step`);
+  });
+
+  // Snelle Voorinstellingen (Quick Presets)
+  const QUICK_PRESETS = {
+    'classic_puffy': {
+      font: 'titan_one',
+      pattern: 'smooth',
+      size: 80,
+      height: 14,
+      inflate: 6.0,
+      density: 3.0,
+      dome: 8.0,
+      spacing: 4
+    },
+    'mega_fluffy': {
+      font: 'sniglet',
+      pattern: 'smooth',
+      size: 85,
+      height: 16,
+      inflate: 7.5,
+      density: 4.0,
+      dome: 10.0,
+      spacing: 5
+    },
+    'round_dynapuff': {
+      font: 'dynapuff',
+      pattern: 'smooth',
+      size: 82,
+      height: 15,
+      inflate: 6.5,
+      density: 3.2,
+      dome: 8.5,
+      spacing: 4
+    },
+    'bubbly_rubik': {
+      font: 'rubik_bubbles',
+      pattern: 'smooth',
+      size: 80,
+      height: 14,
+      inflate: 6.0,
+      density: 3.0,
+      dome: 8.0,
+      spacing: 4
+    },
+    'chunky_retro': {
+      font: 'alfa_slab_one',
+      pattern: 'knit',
+      size: 80,
+      height: 15,
+      inflate: 6.0,
+      density: 2.5,
+      dome: 7.5,
+      spacing: 6
+    },
+    'arabic_jannah': {
+      text: 'جنة',
+      font: 'amiri_bold',
+      pattern: 'smooth',
+      size: 90,
+      height: 15,
+      inflate: 6.5,
+      density: 3.5,
+      dome: 9.0,
+      spacing: 4
+    },
+    'arabic_noto': {
+      text: 'مُحَمَّد',
+      font: 'noto_naskh',
+      pattern: 'stars',
+      size: 90,
+      height: 15,
+      inflate: 6.5,
+      density: 3.5,
+      dome: 9.0,
+      spacing: 4
+    }
+  };
+
+  function applyPresetData(data) {
+    if (!data) return;
+
+    if (data.text !== undefined && data.text !== null) {
+      document.getElementById('textInput').value = data.text;
+    }
+    if (data.name) {
+      document.getElementById('presetNameInput').value = data.name;
+    }
+    if (data.layout) {
+      currentLayout = data.layout;
+      document.querySelectorAll('#layoutSelector .pill').forEach((p) => {
+        p.classList.toggle('active', p.getAttribute('data-layout') === currentLayout);
+      });
+    }
+    if (data.pattern) {
+      const patternEl = document.getElementById('patternInput');
+      if (patternEl) patternEl.value = data.pattern;
+    }
+    if (data.size !== undefined) {
+      document.getElementById('sizeInput').value = data.size;
+      document.getElementById('sizeVal').textContent = data.size;
+    }
+    if (data.height !== undefined) {
+      document.getElementById('heightInput').value = data.height;
+      document.getElementById('heightVal').textContent = data.height;
+    }
+    if (data.inflate !== undefined) {
+      document.getElementById('inflateInput').value = data.inflate;
+      document.getElementById('inflateVal').textContent = data.inflate;
+    }
+    if (data.density !== undefined) {
+      document.getElementById('densityInput').value = data.density;
+      document.getElementById('densityVal').textContent = data.density;
+    }
+    if (data.dome !== undefined) {
+      document.getElementById('domeInput').value = data.dome;
+      document.getElementById('domeVal').textContent = data.dome;
+    }
+    if (data.spacing !== undefined) {
+      document.getElementById('spacingInput').value = data.spacing;
+      document.getElementById('spacingVal').textContent = data.spacing;
+    }
+    if (data.colors) {
+      let parsedColors = null;
+      if (Array.isArray(data.colors)) {
+        parsedColors = data.colors;
+      } else if (typeof data.colors === 'string') {
+        try {
+          parsedColors = JSON.parse(data.colors);
+        } catch (e) {
+          parsedColors = data.colors.split(',').map((s) => s.trim().replace(/['"]/g, ''));
+        }
+      }
+      if (Array.isArray(parsedColors) && parsedColors.length > 0) {
+        letterColors = parsedColors;
+      }
+    }
+
+    if (data.font) {
+      const fontSelect = document.getElementById('fontSelect');
+      fontSelect.value = data.font;
+      setFontByKey(data.font);
+      renderFontGrid();
+    } else {
+      syncColorPickers();
+      scheduleUpdateModel(true);
+    }
+  }
+
+  document.getElementById('quickPresetSelect').addEventListener('change', (e) => {
+    const presetKey = e.target.value;
+    const preset = QUICK_PRESETS[presetKey];
+    if (preset) {
+      applyPresetData(preset);
+      showToast('✨ Voorinstelling geactiveerd!');
+    }
+  });
+
+  // SQL Preset Export & Import
+  function generatePresetSQL() {
+    const rawName = document.getElementById('presetNameInput').value.trim() || 'MUSE_Model';
+    const safeName = rawName.replace(/'/g, "''");
+    const text = document.getElementById('textInput').value.trim() || 'MUSE';
+    const safeText = text.replace(/'/g, "''");
+    const layout = currentLayout;
+    const font = document.getElementById('fontSelect').value;
+    const pattern = document.getElementById('patternInput').value;
+    const size = parseFloat(document.getElementById('sizeInput').value);
+    const height = parseFloat(document.getElementById('heightInput').value);
+    const inflate = parseFloat(document.getElementById('inflateInput').value);
+    const density = parseFloat(document.getElementById('densityInput').value || 3.5);
+    const dome = parseFloat(document.getElementById('domeInput').value);
+    const spacing = parseFloat(document.getElementById('spacingInput').value);
+    const colorsJson = JSON.stringify(letterColors).replace(/'/g, "''");
+    const dateStr = new Date().toISOString();
+
+    return `-- MUSE atelier factory Preset SQL Dump
+CREATE TABLE IF NOT EXISTS bubble_presets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    text TEXT NOT NULL,
+    layout TEXT NOT NULL,
+    font TEXT NOT NULL,
+    pattern TEXT NOT NULL,
+    size REAL NOT NULL,
+    height REAL NOT NULL,
+    inflate REAL NOT NULL,
+    density REAL NOT NULL,
+    dome REAL NOT NULL,
+    spacing REAL NOT NULL,
+    colors TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+INSERT INTO bubble_presets (
+    name, text, layout, font, pattern,
+    size, height, inflate, density, dome, spacing,
+    colors, created_at
+) VALUES (
+    '${safeName}',
+    '${safeText}',
+    '${layout}',
+    '${font}',
+    '${pattern}',
+    ${size.toFixed(2)},
+    ${height.toFixed(2)},
+    ${inflate.toFixed(2)},
+    ${density.toFixed(2)},
+    ${dome.toFixed(2)},
+    ${spacing.toFixed(2)},
+    '${colorsJson}',
+    '${dateStr}'
+);
+`;
+  }
+
+  function parsePresetSQL(sqlText) {
+    const insertMatch = sqlText.match(/INSERT\s+INTO\s+[\w`"]+\s*\(([^)]+)\)\s*VALUES\s*\(([\s\S]+?)\);?/i);
+    if (insertMatch) {
+      const cols = insertMatch[1].split(',').map((c) => c.trim().replace(/[`"'[\]]/g, ''));
+      const raw = insertMatch[2].trim();
+      const vals = [];
+      let cur = '';
+      let inQuote = false;
+      let quoteChar = '';
+      let i = 0;
+      while (i < raw.length) {
+        const ch = raw[i];
+        if (inQuote) {
+          if (ch === quoteChar && (i === 0 || raw[i - 1] !== '\\')) {
+            if (i + 1 < raw.length && raw[i + 1] === quoteChar) {
+              cur += quoteChar;
+              i++;
+            } else {
+              inQuote = false;
+            }
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === "'" || ch === '"') {
+            inQuote = true;
+            quoteChar = ch;
+          } else if (ch === ',') {
+            vals.push(cur.trim());
+            cur = '';
+          } else {
+            cur += ch;
+          }
+        }
+        i++;
+      }
+      vals.push(cur.trim());
+
+      const result = {};
+      cols.forEach((col, idx) => {
+        let v = vals[idx] !== undefined ? vals[idx] : '';
+        if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) {
+          v = v.slice(1, -1).replace(/''/g, "'");
+        }
+        result[col] = v;
+      });
+      return result;
+    }
+    return null;
+  }
+
+  document.getElementById('exportSqlBtn').addEventListener('click', () => {
+    const sql = generatePresetSQL();
+    const rawName = document.getElementById('presetNameInput').value.trim() || 'muse_preset';
+    const filename = `${rawName.toLowerCase().replace(/[^a-z0-9]/g, '_')}.sql`;
+    const blob = new Blob([sql], { type: 'application/sql;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast(`💾 Preset opgeslagen als ${filename}!`);
+  });
+
+  const sqlFileInput = document.getElementById('sqlFileInput');
+  document.getElementById('importSqlBtn').addEventListener('click', () => {
+    sqlFileInput.value = '';
+    sqlFileInput.click();
+  });
+
+  sqlFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const sqlText = evt.target.result;
+        const data = parsePresetSQL(sqlText);
+        if (!data || Object.keys(data).length === 0) {
+          throw new Error('Geen geldige SQL preset');
+        }
+        applyPresetData(data);
+        showToast(`✨ Preset "${data.name || file.name}" succesvol geïmporteerd!`);
+      } catch (err) {
+        console.error('Fout bij importeren SQL:', err);
+        alert('Kon het SQL-bestand niet inlezen.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('copySqlBtn').addEventListener('click', () => {
+    const sql = generatePresetSQL();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(sql).then(() => {
+        showToast('📋 SQL gekopieerd naar klembord!');
+      });
+    }
+  });
+
+  // Mobiel paneel toggle
+  const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  mobileToggleBtn.addEventListener('click', () => {
+    const isHidden = sidebar.classList.toggle('hidden');
+    mobileToggleBtn.textContent = isHidden ? '⚙️ Toon Instellingen' : '🔽 Verberg Instellingen';
+    setTimeout(() => {
+      camera.aspect = container.clientWidth / (container.clientHeight || 1);
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    }, 50);
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = container.clientWidth / (container.clientHeight || 1);
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // Initialisatie
+  renderFontGrid();
+  setFontByKey('titan_one');
+  animate();
+</script>
+</body>
+</html>
