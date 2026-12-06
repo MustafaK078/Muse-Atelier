@@ -2141,35 +2141,41 @@
           f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
-        // MakerWorld-stijl 3D chunky braided knit (gebreide V-steken in verticale banen met staggered lussen)
-        const colW = motifSize * 0.70;
-        const pitchX = colW * patternSpacing;
-        const pitchY = colW * 1.35;
-        const colIdx = Math.floor(xMM / pitchX);
-        const stagY = yMM + ((Math.abs(colIdx) % 2) ? (pitchY * 0.5) : 0);
+        // Authentieke 3D gebreide ribbel-/kabeltextuur (zoals op 3D geprinte knit cactussen en potjes)
+        const ribW = motifSize * 0.72;
+        const pitchX = ribW * patternSpacing;
+        const stitchL = ribW * 0.58; // strakke, compacte gebreide steken
 
         const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
-        const cv = ((stagY % pitchY) + pitchY) % pitchY - pitchY * 0.5;
+        const cv = ((yMM % stitchL) + stitchL) % stitchL - stitchL * 0.5;
 
-        // Binnen de steek: twee overlappende ronde garen-strengen die een V vormen (V-loop stitch)
-        const yarnR = colW * 0.21;
-        const dLeft = distToSeg(cu, cv, -colW * 0.24, pitchY * 0.34, -colW * 0.03, -pitchY * 0.36);
-        const dRight = distToSeg(cu, cv, colW * 0.24, pitchY * 0.34, colW * 0.03, -pitchY * 0.36);
-        const dTop = distToSeg(cu, cv, -colW * 0.24, pitchY * 0.34, colW * 0.24, pitchY * 0.34);
+        const halfRib = ribW * 0.5;
+        if (Math.abs(cu) <= halfRib) {
+          // Basis ronde ribbel-kabel (cilindrisch verhoogde streng)
+          const normU = cu / halfRib;
+          const cordBase = Math.cos(normU * Math.PI * 0.5);
 
-        let hStrand = 0;
-        if (dLeft < yarnR) {
-          hStrand = Math.max(hStrand, Math.sqrt(yarnR * yarnR - dLeft * dLeft) / yarnR);
-        }
-        if (dRight < yarnR) {
-          hStrand = Math.max(hStrand, Math.sqrt(yarnR * yarnR - dRight * dRight) / yarnR);
-        }
-        if (dTop < yarnR && cv > 0) {
-          hStrand = Math.max(hStrand, (Math.sqrt(yarnR * yarnR - dTop * dTop) / yarnR) * 0.85);
-        }
+          // Twee diagonale vlecht-strengen die elkaar ontmoeten in een V / chevron (zoals op de foto)
+          const yarnR = ribW * 0.22;
+          const dLeft = distToSeg(cu, cv, -ribW * 0.26, -stitchL * 0.26, -ribW * 0.02, stitchL * 0.26);
+          const dRight = distToSeg(cu, cv, ribW * 0.26, -stitchL * 0.26, ribW * 0.02, stitchL * 0.26);
 
-        if (hStrand > 0.05) {
-          f.Hp[j] += (hStrand * 2.2 + 0.3) * depthMultiplier * pWeight;
+          let strandH = 0;
+          if (dLeft < yarnR) {
+            strandH = Math.max(strandH, Math.sqrt(yarnR * yarnR - dLeft * dLeft) / yarnR);
+          }
+          if (dRight < yarnR) {
+            strandH = Math.max(strandH, Math.sqrt(yarnR * yarnR - dRight * dRight) / yarnR);
+          }
+
+          // Steek-indrukkingen (transverse dip en gaatjes tussen steken zoals op het cactus-model)
+          const stitchPulse = 0.60 + 0.40 * Math.cos((cv / stitchL) * Math.PI * 2);
+          const centerCleft = Math.min(1.0, Math.abs(cu) / (ribW * 0.07));
+
+          const totalKnit = (cordBase * 0.75 + strandH * 1.35) * stitchPulse * (0.85 + 0.15 * centerCleft);
+          if (totalKnit > 0.04) {
+            f.Hp[j] += totalKnit * depthMultiplier * pWeight;
+          }
         }
       } else if (pattern === 'dots') {
         const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
