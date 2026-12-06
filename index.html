@@ -571,11 +571,17 @@
       <!-- Live preview cards worden dynamisch gegenereerd -->
     </div>
     <select id="fontSelect" style="display: none;">
-      <option value="titan_one" selected>Titan One</option>
+      <option value="titan_one" selected>Titan One (Rond & Bold)</option>
+      <option value="baloo_2">Baloo 2 (Bubbly Rond)</option>
+      <option value="comfortaa">Comfortaa (Ultra Rond & Zacht)</option>
+      <option value="fredoka">Fredoka (Modern Rond Ballon)</option>
+      <option value="modak">Modak (Super Dik & Bol)</option>
+      <option value="chango">Chango (Speels & Bubbly)</option>
+      <option value="shrikhand">Shrikhand (Retro Bol)</option>
       <option value="lilita_one">Lilita One</option>
+      <option value="sniglet">Sniglet</option>
       <option value="chewy">Chewy</option>
       <option value="luckiest_guy">Luckiest Guy</option>
-      <option value="sniglet">Sniglet</option>
       <option value="bungee">Bungee</option>
       <option value="righteous">Righteous</option>
       <option value="alfa_slab_one">Alfa Slab One</option>
@@ -596,16 +602,6 @@
     <input type="file" id="fontUpload" accept=".ttf,.otf" />
   </div>
 
-  <div class="control-group">
-    <label>Ballonstijl</label>
-    <div class="style-pills" id="styleSelector">
-      <div class="pill" data-style="ceramic">Ceramic</div>
-      <div class="pill" data-style="bubble">Bubble</div>
-      <div class="pill active" data-style="puffy">Puffy</div>
-      <div class="pill" data-style="foil">Foil</div>
-    </div>
-  </div>
-
   <!-- Onderdelen & Letters Handmatig Verplaatsen / Verwijderen -->
   <div class="section-title">
     <span>✏️ Onderdelen Verplaatsen & Verwijderen</span>
@@ -615,7 +611,7 @@
       <!-- Wordt automatisch gevuld met letters & leestekens -->
     </div>
     <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;">
-      Verschuif (X / Y) individuele letters of leestekens om overlappingen op te lossen, of klik op 🗑️ om een letter/teken te verbergen.
+      💡 Tip: Je kunt letters nu ook <b>direct verslepen met de muis in het 3D scherm</b>! Of gebruik de pijltjes hierboven om overlappingen op te lossen.
     </div>
   </div>
 
@@ -624,7 +620,7 @@
     <label for="patternInput">Reliëf Patroon</label>
     <select id="patternInput">
       <option value="smooth">✨ Glad (Standaard)</option>
-      <option value="stars_crescent">🌙 Sterren met Halve Maan (Crescent)</option>
+      <option value="stars">⭐ 3D Vijfpuntige Sterren</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
       <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
@@ -687,29 +683,16 @@
     <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
   </div>
 
-  <div class="section-title">4. Bevestiging (Vlakke achterkant)</div>
-  <div class="control-group">
-    <label for="mountInput">Type bevestiging</label>
-    <select id="mountInput">
-      <option value="none">Geen (alleen vlakke achterkant)</option>
-      <option value="keychain">Sleutelhanger-oogje</option>
-      <option value="hanging">Ophang-oogjes (voor slinger / wand)</option>
-      <option value="magnet">Magneet-houder (10x2mm achterkant)</option>
-      <option value="keyhole">Schroefgat / Keyhole (muurmontage)</option>
-    </select>
-  </div>
-
-  <div class="section-title">5. Voorinstellingen & Back-up</div>
+  <div class="section-title">4. Voorinstellingen & Back-up</div>
   <div class="control-group">
     <label for="quickPresetSelect">Snelle Stijl Voorinstelling</label>
     <select id="quickPresetSelect">
       <option value="" disabled selected>— Kies een stijl preset —</option>
       <option value="classic_puffy">🎈 Klassiek Puffy (Titan One)</option>
       <option value="mega_fluffy">☁️ Mega Fluffy Cloud (Sniglet)</option>
-      <option value="foil_party">💎 Shiny Foil Balloon (Righteous)</option>
-      <option value="ceramic_deco">🏺 Mat Keramisch Luxe (Lilita One)</option>
+      <option value="round_baloo">🫧 Bubbly Rond (Baloo 2)</option>
+      <option value="soft_comfortaa">🌸 Soft & Rond (Comfortaa)</option>
       <option value="chunky_retro">🎸 Retro Chunky Blok (Alfa Slab)</option>
-      <option value="keychain_compact">🔑 Mini Sleutelhanger (Compact)</option>
       <option value="arabic_jannah">🌙 Arabische Kalligrafie — Jannah (Amiri)</option>
       <option value="arabic_noto">🌙 Arabische Kalligrafie — Noto Naskh</option>
     </select>
@@ -752,7 +735,7 @@
     <button class="view-btn" id="viewTop">Top</button>
   </div>
   <div class="dimensions-badge" id="dimBadge">Afmetingen: 0 × 0 × 0 mm | Geen supports</div>
-  <div class="hint">Linkermuisknop: draaien | Scroll: zoomen | Rechtermuisknop: verplaatsen</div>
+  <div class="hint">Linkermuisknop: draaien of letters verslepen | Scroll: zoomen | Rechtermuisknop: camera verschuiven</div>
 </div>
 
 <script type="module">
@@ -814,7 +797,6 @@
   // Kleurenpalet
   const jannahPalette = ['#b38b47', '#1f4e3f', '#d4a373', '#2d6a57', '#dfcaa2', '#587a6d', '#bf6b7b', '#4a7c99'];
   let letterColors = [];
-  let currentStyle = 'puffy';
   let currentLayout = 'horizontal';
   let customSvgShapes = null;
   let loadedFont = null;
@@ -825,6 +807,12 @@
 
   const FONT_PRESETS = {
     'titan_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/titanone/TitanOne-Regular.ttf',
+    'baloo_2': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/baloo2/Baloo2%5Bwght%5D.ttf',
+    'comfortaa': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf',
+    'fredoka': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf',
+    'modak': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/modak/Modak-Regular.ttf',
+    'chango': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/chango/Chango-Regular.ttf',
+    'shrikhand': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/shrikhand/Shrikhand-Regular.ttf',
     'lilita_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lilitaone/LilitaOne-Regular.ttf',
     'chewy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/chewy/Chewy-Regular.ttf',
     'luckiest_guy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/luckiestguy/LuckiestGuy-Regular.ttf',
@@ -844,6 +832,12 @@
 
   const FONT_METADATA = [
     { key: 'titan_one', name: 'Titan One', style: 'font-weight:900;' },
+    { key: 'baloo_2', name: 'Baloo 2 (Rond)', style: 'font-weight:800; border-radius:4px;' },
+    { key: 'comfortaa', name: 'Comfortaa', style: 'font-weight:700;' },
+    { key: 'fredoka', name: 'Fredoka', style: 'font-weight:700;' },
+    { key: 'modak', name: 'Modak (Bol)', style: 'font-weight:900;' },
+    { key: 'chango', name: 'Chango', style: 'font-weight:900;' },
+    { key: 'shrikhand', name: 'Shrikhand', style: 'font-weight:800;' },
     { key: 'lilita_one', name: 'Lilita One', style: 'font-weight:800;' },
     { key: 'sniglet', name: 'Sniglet', style: 'font-weight:800;' },
     { key: 'chewy', name: 'Chewy', style: 'font-style:italic; font-weight:700;' },
@@ -1046,6 +1040,113 @@
       toast.classList.remove('show');
     }, duration);
   }
+
+  // --- INTERACTIEF SLEPEN VAN LETTERS IN HET 3D SCHERM ---
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  const dragPlane = new THREE.Plane();
+  const planeIntersect = new THREE.Vector3();
+  let draggedObject = null;
+  let dragOffset = new THREE.Vector3();
+  let isDraggingLetter = false;
+
+  function getPointerPos(e) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * 2 - 1,
+      y: -((clientY - rect.top) / rect.height) * 2 + 1
+    };
+  }
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    // Alleen linkermuisknop of primaire aanraking
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+    const pos = getPointerPos(e);
+    mouse.x = pos.x;
+    mouse.y = pos.y;
+    raycaster.setFromCamera(mouse, camera);
+
+    // Zoek naar geraakte letter meshes binnen modelGroup
+    const intersects = raycaster.intersectObjects(modelGroup.children, true);
+    if (intersects.length > 0) {
+      let hitLetter = intersects[0].object;
+      while (hitLetter && hitLetter.parent && hitLetter.parent !== modelGroup) {
+        hitLetter = hitLetter.parent;
+      }
+
+      if (hitLetter && hitLetter.userData && hitLetter.userData.charKey) {
+        draggedObject = hitLetter;
+        isDraggingLetter = true;
+        controls.enabled = false; // Tijdelijk OrbitControls uitschakelen zodat we de letter slepen
+
+        // Sleep-vlak opzetten parallel aan de camera-kijkhoek of XY-vlak
+        const normal = new THREE.Vector3();
+        camera.getWorldDirection(normal).negate();
+        dragPlane.setFromNormalAndCoplanarPoint(normal, draggedObject.position);
+
+        if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+          dragOffset.copy(draggedObject.position).sub(planeIntersect);
+        }
+        renderer.domElement.style.cursor = 'grabbing';
+      }
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDraggingLetter || !draggedObject) return;
+
+    const pos = getPointerPos(e);
+    mouse.x = pos.x;
+    mouse.y = pos.y;
+    raycaster.setFromCamera(mouse, camera);
+
+    if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+      const targetPos = planeIntersect.clone().add(dragOffset);
+      const deltaX = targetPos.x - draggedObject.position.x;
+      const deltaY = targetPos.y - draggedObject.position.y;
+
+      draggedObject.position.x = targetPos.x;
+      draggedObject.position.y = targetPos.y;
+
+      // Werk realtime de charAdjustments offset bij
+      const key = draggedObject.userData.charKey;
+      if (charAdjustments[key]) {
+        charAdjustments[key].offsetX = Math.round(charAdjustments[key].offsetX + deltaX);
+        charAdjustments[key].offsetY = Math.round(charAdjustments[key].offsetY + deltaY);
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (isDraggingLetter && draggedObject) {
+      isDraggingLetter = false;
+      draggedObject = null;
+      controls.enabled = true; // OrbitControls weer herstellen
+      renderer.domElement.style.cursor = 'default';
+
+      // Werk afmetingen en sidebar UI overzichtelijk bij
+      const text = document.getElementById('textInput').value || ' ';
+      const isArabic = isArabicText(text);
+      let chars = [];
+      if (isArabic) {
+        const reshaped = reshapeArabic(text);
+        chars = (currentLayout === 'vertical' ? [...reshaped] : [...reshaped].reverse()).map((char, originalIdx) => ({ char, originalIdx }));
+      } else {
+        chars = [...text].map((char, originalIdx) => ({ char, originalIdx }));
+      }
+      updateCharAdjustList(chars);
+
+      modelGroup.updateMatrixWorld(true);
+      const finalBox = new THREE.Box3().setFromObject(modelGroup);
+      const w = Math.round(finalBox.max.x - finalBox.min.x);
+      const h = Math.round(finalBox.max.y - finalBox.min.y);
+      const d = Math.round(finalBox.max.z - finalBox.min.z);
+      document.getElementById('dimBadge').textContent = `Afmetingen: ${w} × ${h} × ${d} mm | Vlakke achterkant (Geen supports)`;
+    }
+  });
 
   const fontLoader = new FontLoader();
   function setFontByKey(fontKey) {
@@ -1885,8 +1986,8 @@
   }
 
   // --- DIEPE 3D OPPERVLAKTE RELIEFFEN (POP EFFECT) ---
-  function applySurfaceRelief(f, raster, pattern, style) {
-    if (pattern === 'smooth' && style !== 'foil') return;
+  function applySurfaceRelief(f, raster, pattern) {
+    if (pattern === 'smooth') return;
     const W = raster.W, H = raster.H, N = W * H;
     const maxH = f.hm || 1;
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
@@ -1907,26 +2008,24 @@
       const xMM = raster.ox + px * raster.res;
       const yMM = raster.oy - py * raster.res;
 
-      if (style === 'foil') {
-        const foilWrinkle = Math.sin(xMM * 0.45) * Math.cos(yMM * 0.45) * 0.25;
-        f.Hp[j] = Math.max(0.1, f.Hp[j] + foilWrinkle * pWeight);
-      }
-
-      if (pattern === 'stars_crescent') {
+      if (pattern === 'stars' || pattern === 'stars_crescent') {
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
         const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
-        // Crescent Halve Maan
-        const rCrescentOuter = Math.sqrt(cellX * cellX + cellY * cellY);
-        const rCrescentInner = Math.sqrt((cellX - sc * 0.18) * (cellX - sc * 0.18) + cellY * cellY);
-        const isCrescent = (rCrescentOuter < sc * 0.38) && (rCrescentInner > sc * 0.20);
-        // Ster
-        const starDist = Math.abs(cellX + sc * 0.22) + Math.abs(cellY - sc * 0.22);
-        const isStar = starDist < sc * 0.16;
-        if (isCrescent) {
-          const relief = Math.sin((rCrescentOuter / (sc * 0.38)) * Math.PI);
-          f.Hp[j] += (1.4 + relief * 0.8) * depthMultiplier * pWeight;
-        } else if (isStar) {
-          f.Hp[j] += 1.8 * depthMultiplier * pWeight;
+        const r = Math.sqrt(cellX * cellX + cellY * cellY);
+        // Hoek omrekenen naar [0, 2*PI] en 5-punts symmetrie
+        let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
+        angle = (angle % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const segment = (Math.PI * 2) / 5;
+        const halfSeg = segment / 2;
+        const localAngle = Math.abs((angle % segment) - halfSeg);
+        const rOuter = sc * 0.38;
+        const rInner = sc * 0.16;
+        // Cosinus interpolatie tussen punt en inham voor scherpe 5-punts ster
+        const t = Math.cos(localAngle * (Math.PI / halfSeg)) * 0.5 + 0.5;
+        const starR = rInner + (rOuter - rInner) * t;
+        if (r < starR) {
+          const starDome = Math.cos((r / starR) * Math.PI * 0.5);
+          f.Hp[j] += (1.5 + starDome * 1.4) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
@@ -1989,7 +2088,7 @@
     }
   }
 
-  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, style, pattern) {
+  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern) {
     if (!shapes || shapes.length === 0) return null;
 
     const res = Math.max(0.36, Math.min(0.55, size / 150));
@@ -1998,16 +2097,11 @@
     const raster = rasterFromShapes(shapes, res, strokeWidth, 4);
     if (!raster) return null;
 
-    let styleMultiplier = 1.0;
-    if (style === 'ceramic') styleMultiplier = 0.65;
-    else if (style === 'puffy') styleMultiplier = 1.35;
-    else if (style === 'foil') styleMultiplier = 1.1;
-
-    const infl = Math.max(0.4, (domeHeight / 8.0) * styleMultiplier);
+    const infl = Math.max(0.4, (domeHeight / 8.0) * 1.3);
     const f = inflar(raster.a, raster.W, raster.H, infl);
     if (!f) return null;
 
-    applySurfaceRelief(f, raster, pattern, style);
+    applySurfaceRelief(f, raster, pattern);
 
     const meshData = malla(f, raster, true, 0);
     const pos = meshData.pos;
@@ -2030,25 +2124,6 @@
     return geo;
   }
 
-  function createLoop(outerR, innerR, thickness) {
-    const shape = new THREE.Shape();
-    shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
-    shape.holes.push(hole);
-
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: thickness,
-      bevelEnabled: true,
-      bevelSegments: 4,
-      steps: 1,
-      bevelSize: 0.5,
-      bevelThickness: 0.5
-    });
-    geo.center();
-    return geo;
-  }
-
   // --- HOOFD MODEL UPDATE ---
   function updateModel() {
     if (!loadedFont && !customSvgShapes) return;
@@ -2067,29 +2142,14 @@
     const density = parseFloat(document.getElementById('densityInput').value || 3.5);
     const domeHeight = parseFloat(document.getElementById('domeInput').value);
     const spacing = parseFloat(document.getElementById('spacingInput').value);
-    const mountType = document.getElementById('mountInput').value;
     const pattern = document.getElementById('patternInput').value;
 
-    let roughness = 0.35;
-    let metalness = 0.05;
-
-    if (currentStyle === 'ceramic') {
-      roughness = 0.12;
-      metalness = 0.04;
-    } else if (currentStyle === 'bubble') {
-      roughness = 0.08;
-      metalness = 0.10;
-    } else if (currentStyle === 'puffy') {
-      roughness = 0.42;
-      metalness = 0.02;
-    } else if (currentStyle === 'foil') {
-      roughness = 0.16;
-      metalness = 0.85;
-    }
+    const roughness = 0.35;
+    const metalness = 0.05;
 
     // Als custom SVG geüpload is, blaas de SVG direct op
     if (customSvgShapes && customSvgShapes.length > 0) {
-      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
+      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern);
       if (balloonGeo) {
         balloonGeo.computeBoundingBox();
         const mat = new THREE.MeshStandardMaterial({
@@ -2154,7 +2214,7 @@
           if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
         }
 
-        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
+        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern);
         if (!balloonGeo) return;
 
         balloonGeo.computeBoundingBox();
@@ -2170,6 +2230,7 @@
 
         const letterGroup = new THREE.Group();
         letterGroup.name = `letter_${idx}_${char}`;
+        letterGroup.userData = { charKey: key, idx: idx, char: char };
 
         const mesh = new THREE.Mesh(balloonGeo, mat);
 
@@ -2178,22 +2239,6 @@
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
 
-          if (mountType === 'hanging') {
-            const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
-            const loopMesh = new THREE.Mesh(loop, mat);
-            loopMesh.position.set(0, charHeight + 1.5, 0);
-            letterGroup.add(loopMesh);
-          }
-
-          if (mountType === 'magnet' || mountType === 'keyhole') {
-            const outer = mountType === 'magnet' ? 7 : 5.5;
-            const inner = mountType === 'magnet' ? 5.1 : 2.5;
-            const mountRing = createLoop(outer, inner, 2.4);
-            const mountMesh = new THREE.Mesh(mountRing, mat);
-            mountMesh.position.set(0, charHeight / 2, 0);
-            letterGroup.add(mountMesh);
-          }
-
           letterGroup.position.set(adj.offsetX, currentY - charHeight + adj.offsetY, 0);
           modelGroup.add(letterGroup);
           currentY -= (charHeight + (isArabic ? spacing * 0.4 : spacing));
@@ -2201,22 +2246,6 @@
           mesh.position.x = -balloonGeo.boundingBox.min.x;
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
-
-          if (mountType === 'hanging') {
-            const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
-            const loopMesh = new THREE.Mesh(loop, mat);
-            loopMesh.position.set(charWidth / 2, charHeight + 1.5, 0);
-            letterGroup.add(loopMesh);
-          }
-
-          if (mountType === 'magnet' || mountType === 'keyhole') {
-            const outer = mountType === 'magnet' ? 7 : 5.5;
-            const inner = mountType === 'magnet' ? 5.1 : 2.5;
-            const mountRing = createLoop(outer, inner, 2.4);
-            const mountMesh = new THREE.Mesh(mountRing, mat);
-            mountMesh.position.set(charWidth / 2, charHeight / 2, 0);
-            letterGroup.add(mountMesh);
-          }
 
           if (isArabic && isDiacritic(char)) {
             // Leesteken (Tashkeel) verticaal verankeren inclusief letter-afstand invloed
@@ -2245,24 +2274,6 @@
           }
         }
       });
-    }
-
-    if (mountType === 'keychain' && modelGroup.children.length > 0) {
-      const boxNow = new THREE.Box3().setFromObject(modelGroup);
-      const firstMat = new THREE.MeshStandardMaterial({
-        color: letterColors[0] || jannahPalette[0],
-        roughness: roughness,
-        metalness: metalness
-      });
-      const ringGeo = createLoop(5.5, 2.8, Math.min(5, totalHeight * 0.5));
-      const ringMesh = new THREE.Mesh(ringGeo, firstMat);
-
-      if (currentLayout === 'vertical') {
-        ringMesh.position.set(0, boxNow.max.y + 2.5, 0);
-      } else {
-        ringMesh.position.set(boxNow.min.x - 3, (boxNow.max.y + boxNow.min.y) / 2, 0);
-      }
-      modelGroup.add(ringMesh);
     }
 
     modelGroup.updateMatrixWorld(true);
@@ -2313,10 +2324,8 @@
     });
   });
 
-  ['mountInput', 'patternInput'].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('change', () => scheduleUpdateModel(true));
-  });
+  const patternInput = document.getElementById('patternInput');
+  if (patternInput) patternInput.addEventListener('change', () => scheduleUpdateModel(true));
 
   // STL Export
   function downloadSTL(object3D, filename) {
@@ -2333,7 +2342,7 @@
   document.getElementById('exportAllBtn').addEventListener('click', () => {
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
-    downloadSTL(modelGroup, `${safeName}_${currentStyle}.stl`);
+    downloadSTL(modelGroup, `${safeName}.stl`);
   });
 
   document.getElementById('exportSeparateBtn').addEventListener('click', () => {
@@ -2452,108 +2461,82 @@ DATA;
   document.getElementById('exportStepBtn').addEventListener('click', () => {
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
-    exportSTEPFile(modelGroup, `${safeName}_${currentStyle}.step`);
+    exportSTEPFile(modelGroup, `${safeName}.step`);
   });
 
   // Snelle Voorinstellingen (Quick Presets)
   const QUICK_PRESETS = {
     'classic_puffy': {
       font: 'titan_one',
-      style: 'puffy',
       pattern: 'smooth',
       size: 80,
       height: 14,
       inflate: 6.0,
       density: 3.0,
       dome: 8.0,
-      spacing: 4,
-      mount: 'none'
+      spacing: 4
     },
     'mega_fluffy': {
       font: 'sniglet',
-      style: 'puffy',
       pattern: 'smooth',
       size: 85,
       height: 16,
       inflate: 7.5,
       density: 4.0,
       dome: 10.0,
-      spacing: 5,
-      mount: 'none'
+      spacing: 5
     },
-    'foil_party': {
-      font: 'righteous',
-      style: 'foil',
+    'round_baloo': {
+      font: 'baloo_2',
       pattern: 'smooth',
-      size: 75,
-      height: 12,
-      inflate: 5.0,
-      density: 2.0,
-      dome: 6.0,
-      spacing: 4,
-      mount: 'hanging'
-    },
-    'ceramic_deco': {
-      font: 'lilita_one',
-      style: 'ceramic',
-      pattern: 'smooth',
-      size: 85,
+      size: 82,
       height: 15,
       inflate: 6.5,
-      density: 2.5,
+      density: 3.2,
       dome: 8.5,
-      spacing: 4,
-      mount: 'none'
+      spacing: 4
+    },
+    'soft_comfortaa': {
+      font: 'comfortaa',
+      pattern: 'smooth',
+      size: 80,
+      height: 14,
+      inflate: 6.0,
+      density: 3.0,
+      dome: 8.0,
+      spacing: 4
     },
     'chunky_retro': {
       font: 'alfa_slab_one',
-      style: 'puffy',
       pattern: 'knit',
       size: 80,
       height: 15,
       inflate: 6.0,
       density: 2.5,
       dome: 7.5,
-      spacing: 6,
-      mount: 'magnet'
-    },
-    'keychain_compact': {
-      font: 'titan_one',
-      style: 'puffy',
-      pattern: 'smooth',
-      size: 45,
-      height: 10,
-      inflate: 4.5,
-      density: 2.0,
-      dome: 5.0,
-      spacing: 3,
-      mount: 'keychain'
+      spacing: 6
     },
     'arabic_jannah': {
       text: 'جنة',
       font: 'amiri_bold',
-      style: 'puffy',
       pattern: 'smooth',
       size: 90,
       height: 15,
       inflate: 6.5,
       density: 3.5,
       dome: 9.0,
-      spacing: 4,
-      mount: 'none'
+      spacing: 4
     },
     'arabic_noto': {
       text: 'مُحَمَّد',
       font: 'noto_naskh',
-      style: 'puffy',
-      pattern: 'stars_crescent',
+      pattern: 'stars',
       size: 90,
       height: 15,
       inflate: 6.5,
       density: 3.5,
       dome: 9.0,
-      spacing: 4,
-      mount: 'none'
+      spacing: 4
     }
   };
 
@@ -2570,12 +2553,6 @@ DATA;
       currentLayout = data.layout;
       document.querySelectorAll('#layoutSelector .pill').forEach((p) => {
         p.classList.toggle('active', p.getAttribute('data-layout') === currentLayout);
-      });
-    }
-    if (data.style) {
-      currentStyle = data.style;
-      document.querySelectorAll('#styleSelector .pill').forEach((p) => {
-        p.classList.toggle('active', p.getAttribute('data-style') === currentStyle);
       });
     }
     if (data.pattern) {
@@ -2605,10 +2582,6 @@ DATA;
     if (data.spacing !== undefined) {
       document.getElementById('spacingInput').value = data.spacing;
       document.getElementById('spacingVal').textContent = data.spacing;
-    }
-    if (data.mount) {
-      const mountEl = document.getElementById('mountInput');
-      if (mountEl) mountEl.value = data.mount;
     }
     if (data.colors) {
       let parsedColors = null;
@@ -2654,7 +2627,6 @@ DATA;
     const safeText = text.replace(/'/g, "''");
     const layout = currentLayout;
     const font = document.getElementById('fontSelect').value;
-    const style = currentStyle;
     const pattern = document.getElementById('patternInput').value;
     const size = parseFloat(document.getElementById('sizeInput').value);
     const height = parseFloat(document.getElementById('heightInput').value);
@@ -2662,7 +2634,6 @@ DATA;
     const density = parseFloat(document.getElementById('densityInput').value || 3.5);
     const dome = parseFloat(document.getElementById('domeInput').value);
     const spacing = parseFloat(document.getElementById('spacingInput').value);
-    const mount = document.getElementById('mountInput').value;
     const colorsJson = JSON.stringify(letterColors).replace(/'/g, "''");
     const dateStr = new Date().toISOString();
 
@@ -2673,7 +2644,6 @@ CREATE TABLE IF NOT EXISTS bubble_presets (
     text TEXT NOT NULL,
     layout TEXT NOT NULL,
     font TEXT NOT NULL,
-    style TEXT NOT NULL,
     pattern TEXT NOT NULL,
     size REAL NOT NULL,
     height REAL NOT NULL,
@@ -2681,21 +2651,19 @@ CREATE TABLE IF NOT EXISTS bubble_presets (
     density REAL NOT NULL,
     dome REAL NOT NULL,
     spacing REAL NOT NULL,
-    mount TEXT NOT NULL,
     colors TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
 
 INSERT INTO bubble_presets (
-    name, text, layout, font, style, pattern,
+    name, text, layout, font, pattern,
     size, height, inflate, density, dome, spacing,
-    mount, colors, created_at
+    colors, created_at
 ) VALUES (
     '${safeName}',
     '${safeText}',
     '${layout}',
     '${font}',
-    '${style}',
     '${pattern}',
     ${size.toFixed(2)},
     ${height.toFixed(2)},
@@ -2703,7 +2671,6 @@ INSERT INTO bubble_presets (
     ${density.toFixed(2)},
     ${dome.toFixed(2)},
     ${spacing.toFixed(2)},
-    '${mount}',
     '${colorsJson}',
     '${dateStr}'
 );
