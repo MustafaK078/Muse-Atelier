@@ -7,26 +7,29 @@
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
   <style>
     :root {
-      --green: #173d32;
-      --green2: #245646;
-      --gold: #c4a66a;
-      --gold-light: #d8c99e;
-      --cream: #f6f2e8;
-      --paper: #fffdf8;
-      --ink: #1f2c26;
-      --muted: #8a9c92;
-      --dark-bg: #101915;
-      --sidebar-bg: #16241e;
-      --card-bg: #1f332a;
-      --border: #2c4238;
-      --border-focus: #c4a66a;
+      /* Frisse, lichte & elegante studio-stijl met Jannah gouden en saliegroene accenten */
+      --green: #1f4e3f;
+      --green2: #2d6a57;
+      --gold: #b38b47;
+      --gold-light: #dfcaa2;
+      --cream: #faf8f5;
+      --paper: #ffffff;
+      --ink: #1b2621;
+      --muted: #6b7c74;
+      --light-bg: #f4f6f4;
+      --sidebar-bg: #ffffff;
+      --card-bg: #f7faf8;
+      --card-border: #e1e8e4;
+      --border: #d4ded8;
+      --border-focus: #b38b47;
+      --accent-active: #eaf3ee;
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; display: flex; height: 100vh; background: var(--dark-bg); color: #f2f7f4; overflow: hidden; }
+    body { margin: 0; display: flex; height: 100vh; background: var(--light-bg); color: var(--ink); overflow: hidden; }
 
     #sidebar {
-      width: 410px;
+      width: 420px;
       padding: 18px 20px;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
@@ -38,6 +41,7 @@
       scrollbar-width: thin;
       scrollbar-color: var(--border) transparent;
       transition: transform 0.25s ease, max-height 0.25s ease;
+      box-shadow: 2px 0 16px rgba(0,0,0,0.04);
     }
 
     #sidebar::-webkit-scrollbar { width: 6px; }
@@ -47,14 +51,14 @@
     .brand-header {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
     }
     h1 {
       font-size: 1.18rem;
       margin: 0;
-      color: var(--gold);
+      color: var(--green);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -63,51 +67,18 @@
     }
     .brand-subtitle {
       font-size: 0.72rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
+      color: var(--gold);
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-    }
-
-    /* Studio Switcher Tabs */
-    .studio-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-      margin-top: 2px;
-      margin-bottom: 4px;
-    }
-    .studio-tab {
-      padding: 7px 4px;
-      text-align: center;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.73rem;
       font-weight: 700;
-      color: #b5c7bd;
-      transition: all 0.18s ease;
-      user-select: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-    .studio-tab span.tab-icon { font-size: 1.1rem; }
-    .studio-tab:hover { border-color: var(--gold-light); color: #fff; }
-    .studio-tab.active {
-      background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
-      border-color: var(--gold);
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(23, 61, 50, 0.6);
     }
 
     .section-title {
       font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--gold-light);
-      border-bottom: 1px solid var(--border);
+      color: var(--green);
+      border-bottom: 2px solid #e7efe9;
       padding-bottom: 5px;
       margin-top: 4px;
       font-weight: 700;
@@ -117,22 +88,22 @@
     }
 
     .control-group { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: 0.82rem; color: #d0ded6; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
-    label span { color: var(--gold); font-weight: 700; }
+    label { font-size: 0.82rem; color: #2e3e36; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+    label span { color: var(--green); font-weight: 700; }
 
     input[type="text"], select {
       padding: 8px 10px;
       border-radius: 7px;
       border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: #fff;
+      background: #ffffff;
+      color: var(--ink);
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     input[type="text"]:focus, select:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 2px rgba(196, 166, 106, 0.25);
+      box-shadow: 0 0 0 2px rgba(179, 139, 71, 0.25);
     }
 
     input[type="file"] { font-size: 0.78rem; color: var(--muted); }
@@ -141,21 +112,21 @@
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--card-bg);
-      color: var(--gold-light);
+      color: var(--green);
       cursor: pointer;
       margin-right: 8px;
       font-size: 0.8rem;
       font-weight: 600;
-      transition: background 0.15s, border-color 0.15s;
+      transition: all 0.15s;
     }
     input[type="file"]::file-selector-button:hover {
-      background: var(--green2);
-      border-color: var(--gold);
+      background: var(--green);
       color: #fff;
+      border-color: var(--green);
     }
 
     input[type="range"] {
-      accent-color: var(--gold);
+      accent-color: var(--green);
       cursor: pointer;
       height: 6px;
       border-radius: 4px;
@@ -171,16 +142,17 @@
       cursor: pointer;
       font-size: 0.8rem;
       transition: all 0.15s ease;
-      color: #d8e5de;
+      color: #3b4e45;
+      font-weight: 600;
       user-select: none;
     }
-    .pill:hover { border-color: var(--gold-light); color: #fff; }
+    .pill:hover { border-color: var(--green); color: var(--green); }
     .pill.active {
       background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
-      border-color: var(--gold);
+      border-color: var(--green);
       color: #ffffff;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(23, 61, 50, 0.6);
+      box-shadow: 0 2px 8px rgba(31, 78, 63, 0.25);
     }
 
     /* Visual Font Selector Cards */
@@ -188,36 +160,41 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      max-height: 180px;
+      max-height: 200px;
       overflow-y: auto;
-      padding-right: 2px;
+      padding: 3px;
       scrollbar-width: thin;
       scrollbar-color: var(--border) transparent;
-    }
-    .font-card {
-      padding: 7px 8px;
-      border-radius: 7px;
       background: var(--card-bg);
       border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .font-card {
+      padding: 8px 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       transition: all 0.15s ease;
+      min-height: 52px;
+      justify-content: center;
     }
-    .font-card:hover { border-color: var(--gold-light); background: #263e34; }
+    .font-card:hover { border-color: var(--green); background: #fdfefe; transform: translateY(-1px); }
     .font-card.active {
-      border-color: var(--gold);
-      background: rgba(196, 166, 106, 0.16);
-      box-shadow: 0 0 0 1px var(--gold);
+      border-color: var(--green);
+      background: var(--accent-active);
+      box-shadow: 0 0 0 1.5px var(--green);
     }
     .font-card-preview {
-      font-size: 0.95rem;
-      font-weight: bold;
-      color: var(--gold-light);
+      font-size: 1.02rem;
+      color: var(--green);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      line-height: 1.3;
     }
     .font-card-name {
       font-size: 0.68rem;
@@ -225,6 +202,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-weight: 600;
     }
 
     .color-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
@@ -238,7 +216,7 @@
       border-radius: 6px;
       border: 1px solid var(--border);
     }
-    .letter-color-box span { font-size: 0.74rem; font-weight: 700; color: var(--gold-light); }
+    .letter-color-box span { font-size: 0.74rem; font-weight: 700; color: var(--green); }
     input[type="color"] {
       width: 28px;
       height: 24px;
@@ -250,13 +228,13 @@
     }
 
     .theme-preset-btn {
-      padding: 5px 10px;
-      background: transparent;
-      border: 1px dashed var(--gold);
+      padding: 6px 12px;
+      background: #ffffff;
+      border: 1px solid var(--gold);
       border-radius: 6px;
       color: var(--gold);
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
@@ -266,10 +244,71 @@
       width: fit-content;
     }
     .theme-preset-btn:hover {
-      background: rgba(196, 166, 106, 0.15);
-      border-style: solid;
+      background: var(--gold);
       color: #fff;
     }
+
+    /* Letter inspectie & handmatige offset lijst */
+    .char-adjust-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .char-adjust-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .char-adjust-item.deleted {
+      opacity: 0.45;
+      background: #fdf0f0;
+      border-color: #f5c2c2;
+    }
+    .char-badge {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--green);
+      width: 28px;
+      text-align: center;
+    }
+    .char-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .offset-btn {
+      padding: 3px 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .offset-btn:hover { background: var(--green); color: #fff; }
+    .del-btn {
+      padding: 3px 8px;
+      background: #ffebeb;
+      border: 1px solid #f0aaaa;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #c0392b;
+    }
+    .del-btn:hover { background: #c0392b; color: #fff; }
 
     .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 12px; }
     button {
@@ -287,27 +326,26 @@
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
-      border: 1px solid var(--gold);
+      border: 1px solid var(--green);
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(23, 61, 50, 0.5);
+      box-shadow: 0 4px 12px rgba(31, 78, 63, 0.25);
     }
     .btn-primary:hover {
-      background: linear-gradient(135deg, #1d4d3f 0%, #2e6a57 100%);
-      box-shadow: 0 6px 18px rgba(196, 166, 106, 0.35);
+      background: linear-gradient(135deg, #183e32 0%, #245747 100%);
+      box-shadow: 0 6px 16px rgba(31, 78, 63, 0.35);
       transform: translateY(-1px);
     }
     .btn-secondary {
-      background: var(--card-bg);
-      color: var(--gold-light);
+      background: #ffffff;
+      color: var(--green);
       border: 1px solid var(--border);
     }
     .btn-secondary:hover {
-      background: #274035;
-      border-color: var(--gold);
-      color: #fff;
+      background: #f0f5f2;
+      border-color: var(--green);
     }
 
-    #canvas-container { flex: 1; position: relative; width: 100%; height: 100%; }
+    #canvas-container { flex: 1; position: relative; width: 100%; height: 100%; background: #eef2ef; }
 
     .view-bar {
       position: absolute;
@@ -315,40 +353,41 @@
       right: 16px;
       display: flex;
       gap: 6px;
-      background: rgba(22, 36, 30, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
       padding: 5px;
       border-radius: 8px;
       border: 1px solid var(--border);
       z-index: 5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
     }
     .view-btn {
       padding: 6px 12px;
       font-size: 0.8rem;
       background: transparent;
-      color: var(--gold-light);
+      color: var(--green);
       border-radius: 6px;
       border: 1px solid transparent;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       transition: all 0.15s;
     }
-    .view-btn:hover { background: var(--green2); color: #fff; border-color: var(--border); }
+    .view-btn:hover { background: var(--green); color: #fff; }
 
     .dimensions-badge {
       position: absolute;
       bottom: 16px;
       left: 16px;
       font-size: 0.8rem;
-      color: var(--gold-light);
-      background: rgba(22, 36, 30, 0.92);
+      color: var(--green);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
       padding: 8px 14px;
       border-radius: 7px;
       border: 1px solid var(--border);
       z-index: 5;
-      font-weight: 600;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
 
     .hint {
@@ -357,12 +396,13 @@
       right: 16px;
       font-size: 0.78rem;
       color: var(--muted);
-      background: rgba(16, 25, 21, 0.85);
+      background: rgba(255, 255, 255, 0.90);
       backdrop-filter: blur(6px);
       padding: 6px 12px;
       border-radius: 6px;
       border: 1px solid var(--border);
       z-index: 5;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
 
     .toast-notification {
@@ -370,14 +410,14 @@
       top: 24px;
       left: 50%;
       transform: translateX(-50%) translateY(-24px);
-      background: rgba(18, 48, 38, 0.95);
-      border: 1px solid var(--gold);
-      color: #ffffff;
+      background: #ffffff;
+      border: 1px solid var(--green);
+      color: var(--green);
       padding: 10px 20px;
       border-radius: 8px;
       font-size: 0.86rem;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       z-index: 99;
       pointer-events: none;
       opacity: 0;
@@ -389,13 +429,13 @@
     }
 
     optgroup {
-      background: var(--card-bg);
-      color: var(--gold);
+      background: #ffffff;
+      color: var(--green);
       font-weight: 700;
     }
     option {
-      background: var(--card-bg);
-      color: #fff;
+      background: #ffffff;
+      color: var(--ink);
       font-weight: 400;
     }
 
@@ -405,10 +445,10 @@
       top: 14px;
       left: 14px;
       z-index: 20;
-      background: rgba(22, 36, 30, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
-      color: var(--gold);
-      border: 1px solid var(--gold);
+      color: var(--green);
+      border: 1px solid var(--green);
       border-radius: 7px;
       padding: 7px 12px;
       font-size: 0.82rem;
@@ -469,259 +509,197 @@
 
 <div id="sidebar">
   <div class="brand-header">
-    <h1>✨ MUSE atelier factory</h1>
-    <div class="brand-subtitle">Creative 3D Objects, Organoids & Letter Studio</div>
+    <h1>🎈 MUSE atelier factory</h1>
+    <div class="brand-subtitle">Creative 3D Objects & Puffy Letter Studio</div>
   </div>
 
-  <!-- Studio Switcher Tabs -->
-  <div class="studio-tabs">
-    <div class="studio-tab active" data-studio="bubble">
-      <span class="tab-icon">🎈</span>
-      <span>Bubble Letters</span>
-    </div>
-    <div class="studio-tab" data-studio="organoid">
-      <span class="tab-icon">🕸️</span>
-      <span>Organoid Voxel</span>
-    </div>
-    <div class="studio-tab" data-studio="pattern">
-      <span class="tab-icon">🎨</span>
-      <span>Surface Relief</span>
-    </div>
+  <div class="section-title">1. Tekst, Kalligrafie & SVG</div>
+  
+  <div class="control-group">
+    <label for="islamicPhraseSelect">🌙 Arabische & Islamitische Voorkeuren</label>
+    <select id="islamicPhraseSelect">
+      <option value="" disabled selected>— Kies Arabische Kalligrafie / Woord —</option>
+      <optgroup label="Heilige Namen & Eretitels">
+        <option value="الله">الله (Allah)</option>
+        <option value="مُحَمَّد">مُحَمَّد (Muhammed ﷺ)</option>
+        <option value="مُحَمَّدٌ رَسُولُ اللَّهِ">مُحَمَّدٌ رَسُولُ اللَّهِ</option>
+        <option value="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (Bismillah)</option>
+      </optgroup>
+      <optgroup label="Dhikr & Bekende Zinnen">
+        <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ (Alhamdulillah)</option>
+        <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ (SubhanAllah)</option>
+        <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ (Allahu Akbar)</option>
+        <option value="لَا إِلَٰهَ إِلَّا اللَّهُ">لَا إِلَٰهَ إِلَّا اللَّهُ (La ilaha illallah)</option>
+        <option value="مَا شَاءَ اللَّهُ">مَا شَاءَ اللَّهُ (MashaAllah)</option>
+        <option value="جَزَاكَ اللَّهُ خَيْرًا">جَزَاكَ اللَّهُ خَيْرًا (JazakAllahu Khayran)</option>
+        <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ (Astaghfirullah)</option>
+        <option value="سَلَام">سَلَام (Salaam)</option>
+      </optgroup>
+      <optgroup label="Schone Namen van Allah (Asma-ul Husna)">
+        <option value="الرَّحْمَٰن">الرَّحْمَٰن (Ar-Rahman)</option>
+        <option value="الرَّحِيم">الرَّحِيم (Ar-Raheem)</option>
+        <option value="الْمَلِك">الْمَلِك (Al-Malik)</option>
+        <option value="الْقُدُّوس">الْقُدُّوس (Al-Quddus)</option>
+        <option value="السَّلَام">السَّلَام (As-Salam)</option>
+        <option value="الْخَالِق">الْخَالِق (Al-Khaliq)</option>
+        <option value="النُّور">النُّور (An-Nur)</option>
+      </optgroup>
+    </select>
   </div>
 
-  <!-- Bubble Letter & Common Studio Section -->
-  <div id="bubbleStudioSection">
-    <div class="section-title">1. Tekst, Kalligrafie & SVG</div>
-    
-    <div class="control-group">
-      <label for="islamicPhraseSelect">🌙 Arabische & Islamitische Voorkeuren</label>
-      <select id="islamicPhraseSelect">
-        <option value="" disabled selected>— Kies Arabische Kalligrafie / Woord —</option>
-        <optgroup label="Heilige Namen & Eretitels">
-          <option value="الله">الله (Allah)</option>
-          <option value="مُحَمَّد">مُحَمَّد (Muhammed ﷺ)</option>
-          <option value="مُحَمَّدٌ رَسُولُ اللَّهِ">مُحَمَّدٌ رَسُولُ اللَّهِ</option>
-          <option value="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (Bismillah)</option>
-        </optgroup>
-        <optgroup label="Dhikr & Bekende Zinnen">
-          <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ (Alhamdulillah)</option>
-          <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ (SubhanAllah)</option>
-          <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ (Allahu Akbar)</option>
-          <option value="لَا إِلَٰهَ إِلَّا اللَّهُ">لَا إِلَٰهَ إِلَّا اللَّهُ (La ilaha illallah)</option>
-          <option value="مَا شَاءَ اللَّهُ">مَا شَاءَ اللَّهُ (MashaAllah)</option>
-          <option value="جَزَاكَ اللَّهُ خَيْرًا">جَزَاكَ اللَّهُ خَيْرًا (JazakAllahu Khayran)</option>
-          <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ (Astaghfirullah)</option>
-          <option value="سَلَام">سَلَام (Salaam)</option>
-        </optgroup>
-        <optgroup label="Schone Namen van Allah (Asma-ul Husna)">
-          <option value="الرَّحْمَٰن">الرَّحْمَٰن (Ar-Rahman)</option>
-          <option value="الرَّحِيم">الرَّحِيم (Ar-Raheem)</option>
-          <option value="الْمَلِك">الْمَلِك (Al-Malik)</option>
-          <option value="الْقُدُّوس">الْقُدُّوس (Al-Quddus)</option>
-          <option value="السَّلَام">السَّلَام (As-Salam)</option>
-          <option value="الْخَالِق">الْخَالِق (Al-Khaliq)</option>
-          <option value="النُّور">النُّور (An-Nur)</option>
-        </optgroup>
-      </select>
-    </div>
+  <div class="control-group">
+    <label for="textInput">Tekst / Woord</label>
+    <input type="text" id="textInput" value="MUSE" maxlength="40" placeholder="Typ je tekst..." />
+  </div>
 
-    <div class="control-group">
-      <label for="textInput">Tekst / Woord</label>
-      <input type="text" id="textInput" value="MUSE" maxlength="40" placeholder="Typ je tekst..." />
-    </div>
-
-    <div class="control-group">
-      <label>Tekstrichting</label>
-      <div class="style-pills" id="layoutSelector" style="grid-template-columns: 1fr 1fr;">
-        <div class="pill active" data-layout="horizontal">↔️ Horizontaal</div>
-        <div class="pill" data-layout="vertical">↕️ Verticaal</div>
-      </div>
-    </div>
-
-    <div class="control-group">
-      <label>📐 SVG Bestand Importeren (3D Opblazen)</label>
-      <input type="file" id="svgUpload" accept=".svg" />
-    </div>
-
-    <div class="control-group">
-      <label for="fontSelect">Visuele Lettertype Keuze</label>
-      <div class="font-grid" id="fontPickerGrid">
-        <!-- Wordt dynamisch gevuld met visuele cards -->
-      </div>
-      <select id="fontSelect" style="display: none;">
-        <optgroup label="🎈 Ballon & Display">
-          <option value="titan_one" selected>Titan One</option>
-          <option value="lilita_one">Lilita One</option>
-          <option value="chewy">Chewy</option>
-          <option value="luckiest_guy">Luckiest Guy</option>
-          <option value="sniglet">Sniglet</option>
-          <option value="bungee">Bungee</option>
-          <option value="righteous">Righteous</option>
-          <option value="alfa_slab_one">Alfa Slab One</option>
-          <option value="pacifico">Pacifico</option>
-        </optgroup>
-        <optgroup label="🔤 Standaard">
-          <option value="helvetiker_bold">Helvetiker Bold</option>
-          <option value="helvetiker_regular">Helvetiker Regular</option>
-          <option value="optimer_bold">Optimer Bold</option>
-          <option value="gentilis_bold">Gentilis Bold</option>
-          <option value="droid_sans_bold">Droid Sans Bold</option>
-        </optgroup>
-        <optgroup label="🌙 Arabische Lettertypes">
-          <option value="amiri_bold">Amiri Bold</option>
-          <option value="noto_naskh">Noto Naskh Arabic SemiBold</option>
-        </optgroup>
-        <optgroup label="📁 Aangepast">
-          <option value="custom" disabled id="customFontOption">Eigen lettertype (.ttf / .otf)</option>
-        </optgroup>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label>Eigen lettertype (.ttf / .otf)</label>
-      <input type="file" id="fontUpload" accept=".ttf,.otf" />
-    </div>
-
-    <div class="control-group">
-      <label>Ballonstijl</label>
-      <div class="style-pills" id="styleSelector">
-        <div class="pill" data-style="ceramic">Ceramic</div>
-        <div class="pill" data-style="bubble">Bubble</div>
-        <div class="pill active" data-style="puffy">Puffy</div>
-        <div class="pill" data-style="foil">Foil</div>
-      </div>
-    </div>
-
-    <div class="control-group">
-      <label for="patternInput">Oppervlakte-reliëf (3D Diep Reliëf)</label>
-      <select id="patternInput">
-        <option value="smooth">✨ Glad (Standaard)</option>
-        <option value="stars_crescent">🌙 Sterren met Halve Maan (Crescent)</option>
-        <option value="daisies">🌼 Daisies / Madeliefjes</option>
-        <option value="hearts">💖 Hartjes-reliëf</option>
-        <option value="knit">🧶 Gebreid / Knit Stitch</option>
-        <option value="dots">⚪ Elegante Stippen (Polka Dots)</option>
-        <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Effect</option>
-        <option value="swirl">🌀 Swirl Vortex Effect</option>
-        <option value="lines">📐 3D Lijnen & Strepen Effect</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <label>Kleuren per letter</label>
-      <div class="color-row" id="letterColors"></div>
-      <button type="button" class="theme-preset-btn" id="applyJannahTheme">✨ Jannah Goud & Groen Palette</button>
-    </div>
-
-    <div class="section-title">2. Afmetingen & Hoogte-bolling</div>
-    <div class="control-group">
-      <label>Hoogte letters (mm) <span id="sizeVal">80</span></label>
-      <input type="range" id="sizeInput" min="20" max="150" step="2" value="80" />
-    </div>
-
-    <div class="control-group">
-      <label>Basisdikte (mm) <span id="heightVal">14</span></label>
-      <input type="range" id="heightInput" min="4" max="30" step="1" value="14" />
-    </div>
-
-    <div class="control-group">
-      <label>Rand-afronding (zijbolling) <span id="inflateVal">6.5</span></label>
-      <input type="range" id="inflateInput" min="1" max="12" step="0.5" value="6.5" />
-    </div>
-
-    <div class="control-group">
-      <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
-      <input type="range" id="densityInput" min="0" max="10" step="0.5" value="3.5" />
-    </div>
-
-    <div class="control-group">
-      <label>Kussen-bolling omhoog (Z-bolling) <span id="domeVal">8.0</span></label>
-      <input type="range" id="domeInput" min="0" max="20" step="0.5" value="8.0" />
-    </div>
-
-    <div class="control-group">
-      <label>Letter-afstand <span id="spacingVal">4</span></label>
-      <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
-    </div>
-
-    <div class="section-title">3. Bevestiging (Vlakke achterkant)</div>
-    <div class="control-group">
-      <label for="mountInput">Type bevestiging</label>
-      <select id="mountInput">
-        <option value="none">Geen (alleen vlakke achterkant)</option>
-        <option value="keychain">Sleutelhanger-oogje</option>
-        <option value="hanging">Ophang-oogjes (voor slinger / wand)</option>
-        <option value="magnet">Magneet-houder (10x2mm achterkant)</option>
-        <option value="keyhole">Schroefgat / Keyhole (muurmontage)</option>
-      </select>
+  <div class="control-group">
+    <label>Tekstrichting</label>
+    <div class="style-pills" id="layoutSelector" style="grid-template-columns: 1fr 1fr;">
+      <div class="pill active" data-layout="horizontal">↔️ Horizontaal</div>
+      <div class="pill" data-layout="vertical">↕️ Verticaal</div>
     </div>
   </div>
 
-  <!-- Organoid / Voronoi Studio Controls -->
-  <div id="organoidStudioSection" style="display: none;">
-    <div class="section-title">🕸️ Organoid & Voronoi Cel Generator</div>
-    <div class="control-group">
-      <label for="organoidCellType">Vorm van de Cellen</label>
-      <select id="organoidCellType">
-        <option value="round">🟢 Ronde Organoids (Organic Spheres)</option>
-        <option value="triangle">🔺 Driehoekige Organoids (Triangles)</option>
-        <option value="hexagon">⬡ Hexagons (Honingraat / Honeycomb)</option>
-        <option value="random">🎲 Random Voronoi Cellulaire Structuur</option>
-      </select>
+  <div class="control-group">
+    <label>📐 SVG Bestand Importeren (3D Opblazen)</label>
+    <input type="file" id="svgUpload" accept=".svg" />
+  </div>
+
+  <div class="control-group">
+    <label for="fontSelect">Visuele Lettertype Keuze (Live Preview)</label>
+    <div class="font-grid" id="fontPickerGrid">
+      <!-- Live preview cards worden dynamisch gegenereerd -->
     </div>
-    <div class="control-group">
-      <label>Cel-dichtheid (aantal cellen) <span id="organoidCountVal">28</span></label>
-      <input type="range" id="organoidCount" min="8" max="70" step="2" value="28" />
-    </div>
-    <div class="control-group">
-      <label>Strut / Wanddikte (mm) <span id="organoidThicknessVal">2.8</span></label>
-      <input type="range" id="organoidThickness" min="1.0" max="6.0" step="0.2" value="2.8" />
-    </div>
-    <div class="control-group">
-      <label>Randafwerking / Buitenrand (Normaal & Glad) <span id="organoidRimVal">5.0</span> mm</label>
-      <input type="range" id="organoidRim" min="1.5" max="12.0" step="0.5" value="5.0" />
-      <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
-        Houdt de buitenrand strak, massief en 100% glad voor een professionele 3D-print finish.
-      </div>
-    </div>
-    <div class="control-group">
-      <label>Vorm Basis</label>
-      <select id="organoidBaseShape">
-        <option value="current">Huidige Tekst / SVG Vorm</option>
-        <option value="shield">Schild / Plaque</option>
-        <option value="arch">Oosterse Boog (Islamic Arch)</option>
-        <option value="circle">Ronde Schijf</option>
-      </select>
+    <select id="fontSelect" style="display: none;">
+      <option value="titan_one" selected>Titan One</option>
+      <option value="lilita_one">Lilita One</option>
+      <option value="chewy">Chewy</option>
+      <option value="luckiest_guy">Luckiest Guy</option>
+      <option value="sniglet">Sniglet</option>
+      <option value="bungee">Bungee</option>
+      <option value="righteous">Righteous</option>
+      <option value="alfa_slab_one">Alfa Slab One</option>
+      <option value="pacifico">Pacifico</option>
+      <option value="helvetiker_bold">Helvetiker Bold</option>
+      <option value="helvetiker_regular">Helvetiker Regular</option>
+      <option value="optimer_bold">Optimer Bold</option>
+      <option value="gentilis_bold">Gentilis Bold</option>
+      <option value="droid_sans_bold">Droid Sans Bold</option>
+      <option value="amiri_bold">Amiri Bold</option>
+      <option value="noto_naskh">Noto Naskh Arabic SemiBold</option>
+      <option value="custom" disabled id="customFontOption">Eigen lettertype</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Eigen lettertype (.ttf / .otf)</label>
+    <input type="file" id="fontUpload" accept=".ttf,.otf" />
+  </div>
+
+  <div class="control-group">
+    <label>Ballonstijl</label>
+    <div class="style-pills" id="styleSelector">
+      <div class="pill" data-style="ceramic">Ceramic</div>
+      <div class="pill" data-style="bubble">Bubble</div>
+      <div class="pill active" data-style="puffy">Puffy</div>
+      <div class="pill" data-style="foil">Foil</div>
     </div>
   </div>
 
-  <!-- Surface Relief Pattern Controls -->
-  <div id="patternStudioSection" style="display: none;">
-    <div class="section-title">✨ Surface Pattern Designer</div>
-    <div class="control-group">
-      <label for="patternPresetSelect">Patroon Selectie</label>
-      <select id="patternPresetSelect">
-        <option value="stars_crescent">🌙 Sterren & Halve Maantjes (Crescent)</option>
-        <option value="daisies">🌼 Daisies / Madeliefjes Reliëf</option>
-        <option value="hearts">💖 3D Hartjes-textuur</option>
-        <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
-        <option value="dots">⚪ Polka Dots (Ronde Bollen)</option>
-        <option value="fuzzy">🪨 Fuzzy / Pebble Structuur</option>
-        <option value="swirl">🌀 3D Swirl Draaikolk</option>
-        <option value="lines">📐 3D Dynamische Lijnen</option>
-      </select>
+  <!-- Onderdelen & Letters Handmatig Verplaatsen / Verwijderen -->
+  <div class="section-title">
+    <span>✏️ Onderdelen Verplaatsen & Verwijderen</span>
+  </div>
+  <div class="control-group">
+    <div class="char-adjust-list" id="charAdjustList">
+      <!-- Wordt automatisch gevuld met letters & leestekens -->
     </div>
-    <div class="control-group">
-      <label>Schaal van het Patroon <span id="patternScaleVal">10</span> mm</label>
-      <input type="range" id="patternScale" min="4" max="25" step="1" value="10" />
-    </div>
-    <div class="control-group">
-      <label>3D Reliëf Diepte (Hoogte van het effect) <span id="patternDepthVal">1.6</span> mm</label>
-      <input type="range" id="patternDepth" min="0.4" max="3.5" step="0.1" value="1.6" />
+    <div style="font-size:0.71rem; color:var(--muted); margin-top:2px;">
+      Verschuif (X / Y) individuele letters of leestekens om overlappingen op te lossen, of klik op 🗑️ om een letter/teken te verbergen.
     </div>
   </div>
 
-  <div class="section-title">4. Voorinstellingen & SQL Back-up</div>
+  <div class="section-title">2. Oppervlakte-Reliëf (Poppend 3D Effect)</div>
+  <div class="control-group">
+    <label for="patternInput">Reliëf Patroon</label>
+    <select id="patternInput">
+      <option value="smooth">✨ Glad (Standaard)</option>
+      <option value="stars_crescent">🌙 Sterren met Halve Maan (Crescent)</option>
+      <option value="daisies">🌼 Daisies / Madeliefjes</option>
+      <option value="hearts">💖 3D Bolle Hartjes</option>
+      <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
+      <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
+      <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
+      <option value="swirl">🌀 3D Swirl Vortex</option>
+      <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Patroongrootte / Dichtheid <span id="patternScaleVal">10</span> mm</label>
+    <input type="range" id="patternScale" min="3" max="25" step="1" value="10" />
+  </div>
+
+  <div class="control-group">
+    <label>Reliëf Hoogte / Pop (3D Diepte) <span id="patternDepthVal">2.2</span> mm</label>
+    <input type="range" id="patternDepth" min="0.5" max="5.0" step="0.1" value="2.2" />
+  </div>
+
+  <div class="control-group">
+    <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
+    <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
+  </div>
+
+  <div class="control-group">
+    <label>Kleuren per letter</label>
+    <div class="color-row" id="letterColors"></div>
+    <button type="button" class="theme-preset-btn" id="applyJannahTheme">✨ Jannah Goud & Groen Palette</button>
+  </div>
+
+  <div class="section-title">3. Afmetingen & Vorm</div>
+  <div class="control-group">
+    <label>Hoogte letters (mm) <span id="sizeVal">80</span></label>
+    <input type="range" id="sizeInput" min="20" max="150" step="2" value="80" />
+  </div>
+
+  <div class="control-group">
+    <label>Basisdikte (mm) <span id="heightVal">14</span></label>
+    <input type="range" id="heightInput" min="4" max="30" step="1" value="14" />
+  </div>
+
+  <div class="control-group">
+    <label>Rand-afronding (zijbolling) <span id="inflateVal">6.5</span></label>
+    <input type="range" id="inflateInput" min="1" max="12" step="0.5" value="6.5" />
+  </div>
+
+  <div class="control-group">
+    <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
+    <input type="range" id="densityInput" min="0" max="10" step="0.5" value="3.5" />
+  </div>
+
+  <div class="control-group">
+    <label>Kussen-bolling omhoog (Z-bolling) <span id="domeVal">8.0</span></label>
+    <input type="range" id="domeInput" min="0" max="20" step="0.5" value="8.0" />
+  </div>
+
+  <div class="control-group">
+    <label>Letter- & Leesteken-afstand <span id="spacingVal">4</span></label>
+    <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
+  </div>
+
+  <div class="section-title">4. Bevestiging (Vlakke achterkant)</div>
+  <div class="control-group">
+    <label for="mountInput">Type bevestiging</label>
+    <select id="mountInput">
+      <option value="none">Geen (alleen vlakke achterkant)</option>
+      <option value="keychain">Sleutelhanger-oogje</option>
+      <option value="hanging">Ophang-oogjes (voor slinger / wand)</option>
+      <option value="magnet">Magneet-houder (10x2mm achterkant)</option>
+      <option value="keyhole">Schroefgat / Keyhole (muurmontage)</option>
+    </select>
+  </div>
+
+  <div class="section-title">5. Voorinstellingen & Back-up</div>
   <div class="control-group">
     <label for="quickPresetSelect">Snelle Stijl Voorinstelling</label>
     <select id="quickPresetSelect">
@@ -784,15 +762,21 @@
   import { Font } from 'three/addons/loaders/FontLoader.js';
   import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 
-  // Scene & Renderer
+  // Scene & Renderer met lichte, rustige studio-omgeving
   const container = document.getElementById('canvas-container');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x101915); // Jannah Dark
+  scene.background = new THREE.Color(0xf0f4f1); // Frisse, lichte achtergrond
 
-  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / (container.clientHeight || 1), 0.1, 4000);
+  // Camera met veilige near/far clipping om zoom-glitches op hoge-resolutie monitoren te voorkomen
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / (container.clientHeight || 1), 0.5, 8000);
   camera.position.set(0, -220, 200);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // WebGL Renderer met logarithmicDepthBuffer en 32-bit diepte precisie tegen Z-fighting
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+    logarithmicDepthBuffer: true
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement);
@@ -800,43 +784,46 @@
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
+  controls.minDistance = 5;
+  controls.maxDistance = 1500;
 
-  // Verlichting
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.80);
+  // Heldere, studio-kwaliteit verlichting met zacht contrast
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.95);
   scene.add(ambientLight);
 
-  const dirLight1 = new THREE.DirectionalLight(0xfffaf0, 1.8);
-  dirLight1.position.set(120, -110, 210);
+  const dirLight1 = new THREE.DirectionalLight(0xfff8ee, 1.6);
+  dirLight1.position.set(120, -110, 240);
   scene.add(dirLight1);
 
-  const dirLight2 = new THREE.DirectionalLight(0xc4a66a, 0.7);
-  dirLight2.position.set(-140, 120, 150);
+  const dirLight2 = new THREE.DirectionalLight(0xd9ebe2, 0.9);
+  dirLight2.position.set(-140, 120, 160);
   scene.add(dirLight2);
 
-  const dirLight3 = new THREE.DirectionalLight(0x6d8a7e, 0.6);
-  dirLight3.position.set(0, 150, -50);
+  const dirLight3 = new THREE.DirectionalLight(0xffffff, 0.7);
+  dirLight3.position.set(0, -150, -60);
   scene.add(dirLight3);
 
-  // Printbed raster (Z = 0)
-  const grid = new THREE.GridHelper(500, 50, 0x3d5a4c, 0x1a2e24);
+  // Printbed raster met zachte lijnen
+  const grid = new THREE.GridHelper(500, 50, 0x9fb6ab, 0xd5e2dc);
   grid.rotation.x = Math.PI / 2;
   scene.add(grid);
 
   const modelGroup = new THREE.Group();
   scene.add(modelGroup);
 
-  // Kleurenpalet geïnspireerd op Jannah
-  const jannahPalette = ['#c4a66a', '#173d32', '#d8c99e', '#245646', '#d4a373', '#6d8a7e', '#c87d8a', '#6593b5'];
+  // Kleurenpalet
+  const jannahPalette = ['#b38b47', '#1f4e3f', '#d4a373', '#2d6a57', '#dfcaa2', '#587a6d', '#bf6b7b', '#4a7c99'];
   let letterColors = [];
   let currentStyle = 'puffy';
   let currentLayout = 'horizontal';
-  let currentStudio = 'bubble';
   let customSvgShapes = null;
   let loadedFont = null;
   const fontCache = {};
 
+  // Handmatige letteraanpassingen (offset X, offset Y, deleted)
+  const charAdjustments = {};
+
   const FONT_PRESETS = {
-    // 🎈 Ballon & Display Google Fonts (.ttf)
     'titan_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/titanone/TitanOne-Regular.ttf',
     'lilita_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lilitaone/LilitaOne-Regular.ttf',
     'chewy': 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/chewy/Chewy-Regular.ttf',
@@ -846,42 +833,53 @@
     'righteous': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/righteous/Righteous-Regular.ttf',
     'alfa_slab_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/alfaslabone/AlfaSlabOne-Regular.ttf',
     'pacifico': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pacifico/Pacifico-Regular.ttf',
-    // 🔤 Standaard Three.js Typeface Fonts (.json)
     'helvetiker_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',
     'helvetiker_regular': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_regular.typeface.json',
     'optimer_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/optimer_bold.typeface.json',
     'gentilis_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/gentilis_bold.typeface.json',
     'droid_sans_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/droid/droid_sans_bold.typeface.json',
-    // 🌙 Arabische Lettertypes (.ttf)
     'amiri_bold': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/amiri/Amiri-Bold.ttf',
     'noto_naskh': 'https://cdn.jsdelivr.net/gh/MustafaK078/Muse-Atelier@main/NotoNaskhArabic-SemiBold.ttf'
   };
 
   const FONT_METADATA = [
-    { key: 'titan_one', name: 'Titan One', preview: 'Titan 3D', style: 'font-weight:900;' },
-    { key: 'lilita_one', name: 'Lilita One', preview: 'Lilita Puffy', style: 'font-weight:800; border-radius:4px;' },
-    { key: 'sniglet', name: 'Sniglet', preview: 'Sniglet Bol', style: 'font-weight:800;' },
-    { key: 'chewy', name: 'Chewy', preview: 'Chewy Speels', style: 'font-style:italic;' },
-    { key: 'luckiest_guy', name: 'Luckiest Guy', preview: 'LUCKIEST', style: 'font-weight:900;' },
-    { key: 'righteous', name: 'Righteous', preview: 'Righteous', style: 'letter-spacing:1px;' },
-    { key: 'bungee', name: 'Bungee', preview: 'BUNGEE', style: 'font-weight:900;' },
-    { key: 'alfa_slab_one', name: 'Alfa Slab', preview: 'ALFA SLAB', style: 'font-weight:900;' },
-    { key: 'pacifico', name: 'Pacifico', preview: 'Pacifico', style: 'font-style:italic;' },
-    { key: 'noto_naskh', name: 'Noto Naskh Arabic', preview: 'نستعليق مُحَمَّد', style: 'font-size:1.05rem; font-family:serif;' },
-    { key: 'amiri_bold', name: 'Amiri Bold', preview: 'اللهِ جَنَّة', style: 'font-size:1.1rem; font-family:serif;' },
-    { key: 'helvetiker_bold', name: 'Helvetiker Bold', preview: 'Helvetiker', style: 'font-weight:bold;' }
+    { key: 'titan_one', name: 'Titan One', style: 'font-weight:900;' },
+    { key: 'lilita_one', name: 'Lilita One', style: 'font-weight:800;' },
+    { key: 'sniglet', name: 'Sniglet', style: 'font-weight:800;' },
+    { key: 'chewy', name: 'Chewy', style: 'font-style:italic; font-weight:700;' },
+    { key: 'luckiest_guy', name: 'Luckiest Guy', style: 'font-weight:900;' },
+    { key: 'righteous', name: 'Righteous', style: 'letter-spacing:1px; font-weight:700;' },
+    { key: 'bungee', name: 'Bungee', style: 'font-weight:900;' },
+    { key: 'alfa_slab_one', name: 'Alfa Slab', style: 'font-weight:900;' },
+    { key: 'pacifico', name: 'Pacifico', style: 'font-style:italic;' },
+    { key: 'noto_naskh', name: 'Noto Naskh Arabic', style: 'font-family:serif; font-size:1.1rem;' },
+    { key: 'amiri_bold', name: 'Amiri Bold', style: 'font-family:serif; font-size:1.15rem; font-weight:bold;' },
+    { key: 'helvetiker_bold', name: 'Helvetiker Bold', style: 'font-weight:bold;' }
   ];
 
+  // Live letterlijke preview van het ingevulde woord in elke font card
   function renderFontGrid() {
     const gridEl = document.getElementById('fontPickerGrid');
+    if (!gridEl) return;
     gridEl.innerHTML = '';
     const currentSelected = document.getElementById('fontSelect').value;
+    const currentText = (document.getElementById('textInput').value || 'MUSE').trim();
+    const isArabic = isArabicText(currentText);
 
     FONT_METADATA.forEach((meta) => {
       const card = document.createElement('div');
       card.className = `font-card ${meta.key === currentSelected ? 'active' : ''}`;
+
+      // Gebruik letterlijk het getypte woord voor de preview!
+      let previewText = currentText;
+      if (isArabic && !meta.key.includes('amiri') && !meta.key.includes('noto')) {
+        previewText = `${currentText.slice(0, 8)} (${meta.name.split(' ')[0]})`;
+      } else if (previewText.length > 12) {
+        previewText = previewText.slice(0, 12) + '…';
+      }
+
       card.innerHTML = `
-        <div class="font-card-preview" style="${meta.style || ''}">${meta.preview}</div>
+        <div class="font-card-preview" style="${meta.style || ''}">${previewText}</div>
         <div class="font-card-name">${meta.name}</div>
       `;
       card.addEventListener('click', () => {
@@ -891,6 +889,63 @@
         setFontByKey(meta.key);
       });
       gridEl.appendChild(card);
+    });
+  }
+
+  // Update lijst van letters & leestekens voor handmatige offset en verwijdering
+  function updateCharAdjustList(chars) {
+    const listEl = document.getElementById('charAdjustList');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    chars.forEach(({ char, originalIdx }, idx) => {
+      if (char === ' ') return;
+      const key = `${idx}_${char}`;
+      if (!charAdjustments[key]) {
+        charAdjustments[key] = { offsetX: 0, offsetY: 0, deleted: false };
+      }
+      const adj = charAdjustments[key];
+
+      const item = document.createElement('div');
+      item.className = `char-adjust-item ${adj.deleted ? 'deleted' : ''}`;
+      item.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="char-badge">${char}</span>
+          <span style="font-size:0.72rem; color:var(--muted);">${adj.deleted ? '(verborgen)' : `X:${adj.offsetX} Y:${adj.offsetY}`}</span>
+        </div>
+        <div class="char-controls">
+          <button type="button" class="offset-btn" title="Naar links">←</button>
+          <button type="button" class="offset-btn" title="Naar rechts">→</button>
+          <button type="button" class="offset-btn" title="Omhoog">↑</button>
+          <button type="button" class="offset-btn" title="Omlaag">↓</button>
+          <button type="button" class="del-btn" title="Verwijderen / Herstellen">${adj.deleted ? '↺' : '🗑️'}</button>
+        </div>
+      `;
+
+      const [btnLeft, btnRight, btnUp, btnDown, btnDel] = item.querySelectorAll('button');
+
+      btnLeft.addEventListener('click', () => {
+        adj.offsetX -= 2;
+        scheduleUpdateModel(true);
+      });
+      btnRight.addEventListener('click', () => {
+        adj.offsetX += 2;
+        scheduleUpdateModel(true);
+      });
+      btnUp.addEventListener('click', () => {
+        adj.offsetY += 2;
+        scheduleUpdateModel(true);
+      });
+      btnDown.addEventListener('click', () => {
+        adj.offsetY -= 2;
+        scheduleUpdateModel(true);
+      });
+      btnDel.addEventListener('click', () => {
+        adj.deleted = !adj.deleted;
+        scheduleUpdateModel(true);
+      });
+
+      listEl.appendChild(item);
     });
   }
 
@@ -949,8 +1004,8 @@
 
     controls.target.copy(center);
     camera.position.copy(center).add(currentOffset);
-    camera.near = Math.max(0.1, neededDistance / 100);
-    camera.far = Math.max(3500, neededDistance * 8);
+    camera.near = 0.5;
+    camera.far = 8000;
     camera.updateProjectionMatrix();
     controls.update();
   }
@@ -1043,9 +1098,9 @@
 
   document.getElementById('fontSelect').addEventListener('change', (e) => {
     setFontByKey(e.target.value);
+    renderFontGrid();
   });
 
-  // Eigen .ttf / .otf lettertype uploaden
   document.getElementById('fontUpload').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1067,6 +1122,7 @@
         showToast('✨ Eigen lettertype succesvol geladen!');
         syncColorPickers();
         scheduleUpdateModel(true);
+        renderFontGrid();
       } catch (err) {
         console.error('Fout bij verwerken eigen font:', err);
         alert('Kon dit lettertype niet inladen. Kies een geldig .ttf- of .otf-bestand.');
@@ -1128,7 +1184,7 @@
     return result;
   }
 
-  // --- ARABIC RESHAPING & TASHKEEL ANCHORING ---
+  // --- ARABISCHE VERWERKING & LIGATUREN ---
   const ARABIC_FORMS = {
     0x0621: [0xFE80, 0, 0, 0],
     0x0622: [0xFE81, 0, 0, 0xFE82],
@@ -1282,34 +1338,6 @@
     return String.fromCharCode(...shaped);
   }
 
-  // Studio tabs handling
-  document.querySelectorAll('.studio-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.studio-tab').forEach((t) => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentStudio = tab.dataset.studio;
-
-      const bubbleSection = document.getElementById('bubbleStudioSection');
-      const organoidSection = document.getElementById('organoidStudioSection');
-      const patternSection = document.getElementById('patternStudioSection');
-
-      if (currentStudio === 'bubble') {
-        bubbleSection.style.display = 'block';
-        organoidSection.style.display = 'none';
-        patternSection.style.display = 'none';
-      } else if (currentStudio === 'organoid') {
-        bubbleSection.style.display = 'block'; // parameters size/height remain active
-        organoidSection.style.display = 'block';
-        patternSection.style.display = 'none';
-      } else if (currentStudio === 'pattern') {
-        bubbleSection.style.display = 'block';
-        organoidSection.style.display = 'none';
-        patternSection.style.display = 'block';
-      }
-      scheduleUpdateModel(true);
-    });
-  });
-
   // Stijl-knoppen
   document.querySelectorAll('#styleSelector .pill').forEach((pill) => {
     pill.addEventListener('click', () => {
@@ -1335,20 +1363,19 @@
     const phrase = e.target.value;
     if (phrase) {
       document.getElementById('textInput').value = phrase;
-      // Switch automatsch naar Noto Naskh of Amiri als het nog een westers font is
       const currentF = document.getElementById('fontSelect').value;
       if (currentF !== 'amiri_bold' && currentF !== 'noto_naskh') {
         document.getElementById('fontSelect').value = 'noto_naskh';
         setFontByKey('noto_naskh');
-        renderFontGrid();
       }
+      renderFontGrid();
       syncColorPickers();
       scheduleUpdateModel(true);
       showToast(`🌙 "${phrase}" geladen!`);
     }
   });
 
-  // SVG Bestanden uploaden & verwerken naar 3D ballon
+  // SVG upload
   document.getElementById('svgUpload').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1488,13 +1515,13 @@
 
   // Jannah Goud & Groen Palette snelknop
   document.getElementById('applyJannahTheme').addEventListener('click', () => {
-    const themeSequence = ['#c4a66a', '#173d32', '#d8c99e', '#245646'];
+    const themeSequence = ['#b38b47', '#1f4e3f', '#d4a373', '#2d6a57'];
     letterColors = letterColors.map((_, idx) => themeSequence[idx % themeSequence.length]);
     syncColorPickers();
     scheduleUpdateModel(true);
   });
 
-  // --- BALLOON GEOMETRY GENERATOR (Poisson Inflatie + Hermite Smoothstep Relief) ---
+  // --- BALLOON GEOMETRY GENERATOR (Poisson Inflatie) ---
   function drawPathCurves(ctx, pathObj, toX, toY) {
     if (!pathObj.curves || pathObj.curves.length === 0) {
       const pts = pathObj.getPoints ? pathObj.getPoints(96) : [];
@@ -1857,18 +1884,22 @@
     }
   }
 
+  // --- DIEPE 3D OPPERVLAKTE RELIEFFEN (POP EFFECT) ---
   function applySurfaceRelief(f, raster, pattern, style) {
     if (pattern === 'smooth' && style !== 'foil') return;
     const W = raster.W, H = raster.H, N = W * H;
     const maxH = f.hm || 1;
-    const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 1.6);
+    const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
+    const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
+
+    const sc = patternScale * patternSpacing;
 
     for (let j = 0; j < N; j++) {
       if (!f.ins[j] || f.Hp[j] < 0.05) continue;
       const normH = f.Hp[j] / maxH;
       // Hermite smoothstep edge fade
-      const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.22) / 0.35));
+      const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.16) / 0.28));
       const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
       if (pWeight <= 0) continue;
 
@@ -1877,153 +1908,83 @@
       const yMM = raster.oy - py * raster.res;
 
       if (style === 'foil') {
-        const foilWrinkle = Math.sin(xMM * 0.45) * Math.cos(yMM * 0.45) * 0.20;
+        const foilWrinkle = Math.sin(xMM * 0.45) * Math.cos(yMM * 0.45) * 0.25;
         f.Hp[j] = Math.max(0.1, f.Hp[j] + foilWrinkle * pWeight);
       }
 
-      if (pattern === 'stars_crescent' || pattern === 'stars') {
-        const sc = patternScale;
+      if (pattern === 'stars_crescent') {
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
         const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
-        // Crescent Halve Maantje + Sterretje
+        // Crescent Halve Maan
         const rCrescentOuter = Math.sqrt(cellX * cellX + cellY * cellY);
         const rCrescentInner = Math.sqrt((cellX - sc * 0.18) * (cellX - sc * 0.18) + cellY * cellY);
-        const isCrescent = (rCrescentOuter < sc * 0.35) && (rCrescentInner > sc * 0.22);
-        const starDist = Math.abs(cellX + sc * 0.2) + Math.abs(cellY - sc * 0.2);
-        const isStar = starDist < sc * 0.14;
-        if (isCrescent || isStar) {
-          f.Hp[j] += 0.75 * depthMultiplier * pWeight;
+        const isCrescent = (rCrescentOuter < sc * 0.38) && (rCrescentInner > sc * 0.20);
+        // Ster
+        const starDist = Math.abs(cellX + sc * 0.22) + Math.abs(cellY - sc * 0.22);
+        const isStar = starDist < sc * 0.16;
+        if (isCrescent) {
+          const relief = Math.sin((rCrescentOuter / (sc * 0.38)) * Math.PI);
+          f.Hp[j] += (1.4 + relief * 0.8) * depthMultiplier * pWeight;
+        } else if (isStar) {
+          f.Hp[j] += 1.8 * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const sc = patternScale;
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
         const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
-        if (r < sc * 0.12 || (r < sc * 0.38 && petals > 0.3)) {
-          f.Hp[j] += 0.8 * depthMultiplier * pWeight;
+        if (r < sc * 0.14) {
+          // Bol hart van madeliefje
+          const centerDome = Math.cos((r / (sc * 0.14)) * Math.PI * 0.5);
+          f.Hp[j] += (1.6 + centerDome * 0.9) * depthMultiplier * pWeight;
+        } else if (r < sc * 0.44 && petals > 0.15) {
+          // Bloemblaadjes
+          const petalShape = Math.sin((r / (sc * 0.44)) * Math.PI) * petals;
+          f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const sc = patternScale;
-        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.45);
-        const hy = (((yMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.45);
+        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.42);
+        const hy = (((yMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.42);
         const heartEq = Math.pow(hx, 2) + Math.pow(hy - Math.sqrt(Math.abs(hx)), 2);
-        if (heartEq < 0.65) {
-          f.Hp[j] += 0.85 * depthMultiplier * pWeight;
+        if (heartEq < 0.75) {
+          // Bol kussen-hartje dat echt POPPING 3D is
+          const dome = Math.sqrt(Math.max(0, 0.75 - heartEq)) / Math.sqrt(0.75);
+          f.Hp[j] += (1.5 + dome * 1.3) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
         const freq = 6.28 / patternScale;
         const knit = Math.sin((xMM + yMM) * freq) * Math.cos((xMM - yMM) * freq);
-        f.Hp[j] += knit * 0.55 * depthMultiplier * pWeight;
+        f.Hp[j] += (knit * 1.2 + 0.6) * depthMultiplier * pWeight;
       } else if (pattern === 'dots') {
-        const sc = patternScale;
         const dx = ((xMM % sc) + sc) % sc - sc * 0.5;
         const dy = ((yMM % sc) + sc) % sc - sc * 0.5;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < sc * 0.28) {
-          const bump = Math.cos((dist / (sc * 0.28)) * Math.PI * 0.5);
-          f.Hp[j] += bump * 0.85 * depthMultiplier * pWeight;
+        const dotRadius = sc * 0.32;
+        if (dist < dotRadius) {
+          // Halve bol (knoop)
+          const sphereHeight = Math.cos((dist / dotRadius) * Math.PI * 0.5);
+          f.Hp[j] += (1.4 + sphereHeight * 1.2) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'fuzzy') {
-        const freq = 3.5;
+        const freq = 3.8 / (patternScale / 10);
         const noise = Math.sin(xMM * freq * 1.3) * Math.cos(yMM * freq * 1.7) +
-                      Math.sin((xMM + yMM) * freq * 0.8) * 0.5;
-        f.Hp[j] += noise * 0.45 * depthMultiplier * pWeight;
+                      Math.sin((xMM + yMM) * freq * 0.8) * 0.7 +
+                      Math.cos((xMM - yMM) * freq * 1.1) * 0.5;
+        f.Hp[j] += (Math.abs(noise) * 0.8) * depthMultiplier * pWeight;
       } else if (pattern === 'swirl') {
         const r = Math.sqrt(xMM * xMM + yMM * yMM);
         const theta = Math.atan2(yMM, xMM);
-        const swirl = Math.sin(theta * 4 + r * 0.25);
-        if (swirl > 0.2) {
-          f.Hp[j] += swirl * 0.65 * depthMultiplier * pWeight;
+        const swirl = Math.sin(theta * 5 + r * (0.28 / (patternScale / 10)));
+        if (swirl > 0.1) {
+          f.Hp[j] += (swirl * 1.5 + 0.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'lines') {
-        const freq = 6.28 / (patternScale * 0.65);
-        const line = Math.sin((xMM + yMM * 0.5) * freq);
-        if (line > 0.15) {
-          f.Hp[j] += line * 0.75 * depthMultiplier * pWeight;
+        const freq = 6.28 / (patternScale * 0.7);
+        const line = Math.sin((xMM + yMM * 0.6) * freq);
+        if (line > -0.2) {
+          f.Hp[j] += ((line + 0.2) * 1.3) * depthMultiplier * pWeight;
         }
-      }
-    }
-  }
-
-  function applyOrganoidVoxelFilter(f, raster) {
-    const W = raster.W, H = raster.H, N = W * H;
-    const cellType = document.getElementById('organoidCellType')?.value || 'round';
-    const cellCount = parseInt(document.getElementById('organoidCount')?.value || 28);
-    const strutThickness = parseFloat(document.getElementById('organoidThickness')?.value || 2.8);
-    const rimWidth = parseFloat(document.getElementById('organoidRim')?.value || 5.0);
-
-    const boundsWidth = W * raster.res;
-    const boundsHeight = H * raster.res;
-    const centers = [];
-    const seed = 12345;
-    for (let i = 0; i < cellCount; i++) {
-      const rx = (Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
-      const ry = (Math.cos(i * 78.233 + seed) * 43758.5453) % 1;
-      centers.push({
-        x: raster.ox + Math.abs(rx) * boundsWidth,
-        y: raster.oy - Math.abs(ry) * boundsHeight
-      });
-    }
-
-    const rimPixels = Math.ceil(rimWidth / raster.res);
-
-    for (let j = 0; j < N; j++) {
-      if (!f.ins[j]) continue;
-      const px = j % W, py = (j / W) | 0;
-
-      // Randafwerking: behoud een zuivere, massieve en gladde wand rond de omtrek
-      let isRim = false;
-      if (px < rimPixels || px >= W - rimPixels || py < rimPixels || py >= H - rimPixels) {
-        isRim = true;
-      } else {
-        for (let dy = -rimPixels; dy <= rimPixels; dy += 2) {
-          for (let dx = -rimPixels; dx <= rimPixels; dx += 2) {
-            const nj = (py + dy) * W + (px + dx);
-            if (!f.ins[nj]) { isRim = true; break; }
-          }
-          if (isRim) break;
-        }
-      }
-
-      if (isRim) {
-        // Buitenrand blijft 100% behouden en glad
-        continue;
-      }
-
-      const xMM = raster.ox + px * raster.res;
-      const yMM = raster.oy - py * raster.res;
-
-      let d1 = Infinity, d2 = Infinity;
-      for (let c = 0; c < centers.length; c++) {
-        const dx = xMM - centers[c].x;
-        const dy = yMM - centers[c].y;
-        let dist = 0;
-        if (cellType === 'round' || cellType === 'random') {
-          dist = Math.sqrt(dx * dx + dy * dy);
-        } else if (cellType === 'triangle') {
-          dist = Math.max(Math.abs(dx) * 0.866 + dy * 0.5, -dy);
-        } else if (cellType === 'hexagon') {
-          dist = Math.max(Math.abs(dx), Math.abs(dx) * 0.5 + Math.abs(dy) * 0.866);
-        }
-
-        if (dist < d1) {
-          d2 = d1;
-          d1 = dist;
-        } else if (dist < d2) {
-          d2 = dist;
-        }
-      }
-
-      const voronoiWall = d2 - d1;
-      if (voronoiWall < strutThickness * 0.5) {
-        // Wand / strut van de organoid
-        f.Hp[j] = Math.max(f.Hp[j], 4.0);
-      } else {
-        // Holte in organoid cel
-        f.Hp[j] = 0;
-        f.ins[j] = 0;
       }
     }
   }
@@ -2046,11 +2007,7 @@
     const f = inflar(raster.a, raster.W, raster.H, infl);
     if (!f) return null;
 
-    if (currentStudio === 'organoid') {
-      applyOrganoidVoxelFilter(f, raster);
-    } else {
-      applySurfaceRelief(f, raster, pattern, style);
-    }
+    applySurfaceRelief(f, raster, pattern, style);
 
     const meshData = malla(f, raster, true, 0);
     const pos = meshData.pos;
@@ -2111,9 +2068,7 @@
     const domeHeight = parseFloat(document.getElementById('domeInput').value);
     const spacing = parseFloat(document.getElementById('spacingInput').value);
     const mountType = document.getElementById('mountInput').value;
-    const pattern = (currentStudio === 'pattern')
-      ? document.getElementById('patternPresetSelect').value
-      : document.getElementById('patternInput').value;
+    const pattern = document.getElementById('patternInput').value;
 
     let roughness = 0.35;
     let metalness = 0.05;
@@ -2132,7 +2087,7 @@
       metalness = 0.85;
     }
 
-    // Als custom SVG geüpload is, extrudeer/blaas de SVG direct op
+    // Als custom SVG geüpload is, blaas de SVG direct op
     if (customSvgShapes && customSvgShapes.length > 0) {
       const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
       if (balloonGeo) {
@@ -2154,13 +2109,16 @@
       if (isArabic) {
         const reshaped = reshapeArabic(text);
         if (currentLayout === 'vertical') {
-          chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
+          chars = [...reshaped].map((char, originalIdx) => ({ char, originalIdx }));
         } else {
-          chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx })).reverse();
+          chars = [...reshaped].map((char, originalIdx) => ({ char, originalIdx })).reverse();
         }
       } else {
-        chars = [...text].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
+        chars = [...text].map((char, originalIdx) => ({ char, originalIdx }));
       }
+
+      // Update de UI bewerkingslijst
+      updateCharAdjustList(chars);
 
       const isDiacritic = (c) => (c >= '\uFE70' && c <= '\uFE7F') || (c >= '\u064B' && c <= '\u065F') || c === '\u0670';
 
@@ -2168,7 +2126,7 @@
       let lastBaseCharWidth = size * 0.5;
       let lastBaseCharHeight = size * 0.7;
 
-      chars.forEach(({ char, colorIdx }, idx) => {
+      chars.forEach(({ char, originalIdx }, idx) => {
         if (char === ' ') {
           if (currentLayout === 'vertical') {
             currentY -= size * 0.45;
@@ -2177,6 +2135,10 @@
           }
           return;
         }
+
+        const key = `${idx}_${char}`;
+        const adj = charAdjustments[key] || { offsetX: 0, offsetY: 0, deleted: false };
+        if (adj.deleted) return; // Onderdeel verwijderd door gebruiker!
 
         let shapes = null;
         try {
@@ -2199,6 +2161,7 @@
         const charWidth = balloonGeo.boundingBox.max.x - balloonGeo.boundingBox.min.x;
         const charHeight = balloonGeo.boundingBox.max.y - balloonGeo.boundingBox.min.y;
 
+        const colorIdx = originalIdx;
         const mat = new THREE.MeshStandardMaterial({
           color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length],
           roughness: roughness,
@@ -2231,9 +2194,9 @@
             letterGroup.add(mountMesh);
           }
 
-          letterGroup.position.set(0, currentY - charHeight, 0);
+          letterGroup.position.set(adj.offsetX, currentY - charHeight + adj.offsetY, 0);
           modelGroup.add(letterGroup);
-          currentY -= (charHeight + (isArabic ? spacing * 0.2 : spacing));
+          currentY -= (charHeight + (isArabic ? spacing * 0.4 : spacing));
         } else {
           mesh.position.x = -balloonGeo.boundingBox.min.x;
           mesh.position.y = -balloonGeo.boundingBox.min.y;
@@ -2256,14 +2219,17 @@
           }
 
           if (isArabic && isDiacritic(char)) {
-            // Leesteken (Tashkeel) verticaal verankeren boven of onder de voorgaande letter
+            // Leesteken (Tashkeel) verticaal verankeren inclusief letter-afstand invloed
             const isKasra = char === '\uFE7A' || char === '\uFE74' || char === '\u0650' || char === '\u064D';
-            const markX = lastBaseCharX + (lastBaseCharWidth * 0.5) - (charWidth * 0.5);
-            const markY = isKasra ? -charHeight * 0.8 : lastBaseCharHeight * 0.95;
+            const markX = lastBaseCharX + (lastBaseCharWidth * 0.5) - (charWidth * 0.5) + adj.offsetX;
+            const verticalClearance = Math.max(2, spacing * 0.35);
+            const markY = isKasra
+              ? -charHeight * 0.85 - verticalClearance + adj.offsetY
+              : lastBaseCharHeight * 0.95 + verticalClearance + adj.offsetY;
             letterGroup.position.set(markX, markY, 0);
           } else {
-            letterGroup.position.set(currentX, 0, 0);
-            lastBaseCharX = currentX;
+            letterGroup.position.set(currentX + adj.offsetX, adj.offsetY, 0);
+            lastBaseCharX = currentX + adj.offsetX;
             lastBaseCharWidth = charWidth;
             lastBaseCharHeight = charHeight;
           }
@@ -2272,7 +2238,7 @@
 
           if (isArabic) {
             if (!isDiacritic(char)) {
-              currentX += Math.max(charWidth * 0.82, charWidth - inflate * 0.4);
+              currentX += Math.max(charWidth * 0.82, charWidth - inflate * 0.4) + (spacing > 0 ? spacing * 0.5 : spacing);
             }
           } else {
             currentX += charWidth + spacing;
@@ -2320,6 +2286,7 @@
   // Event listeners
   document.getElementById('textInput').addEventListener('input', () => {
     customSvgShapes = null;
+    renderFontGrid();
     syncColorPickers();
     scheduleUpdateModel(false);
   });
@@ -2331,11 +2298,9 @@
     { id: 'densityInput', valId: 'densityVal' },
     { id: 'domeInput', valId: 'domeVal' },
     { id: 'spacingInput', valId: 'spacingVal' },
-    { id: 'organoidCount', valId: 'organoidCountVal' },
-    { id: 'organoidThickness', valId: 'organoidThicknessVal' },
-    { id: 'organoidRim', valId: 'organoidRimVal' },
     { id: 'patternScale', valId: 'patternScaleVal' },
-    { id: 'patternDepth', valId: 'patternDepthVal' }
+    { id: 'patternDepth', valId: 'patternDepthVal' },
+    { id: 'patternSpacing', valId: 'patternSpacingVal' }
   ];
 
   sliders.forEach(({ id, valId }) => {
@@ -2348,7 +2313,7 @@
     });
   });
 
-  ['mountInput', 'patternInput', 'patternPresetSelect', 'organoidCellType', 'organoidBaseShape'].forEach((id) => {
+  ['mountInput', 'patternInput'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', () => scheduleUpdateModel(true));
   });
