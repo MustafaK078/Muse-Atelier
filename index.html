@@ -2053,7 +2053,17 @@
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
 
-    const sc = patternScale * patternSpacing;
+    // motifSize blijft vast op de gekozen grootte; patternSpacing bepaalt enkel de onderlinge afstand
+    const motifSize = patternScale;
+    const cellSize = patternScale * patternSpacing;
+
+    function distToSeg(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const l2 = dx * dx + dy * dy;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+      return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
 
     for (let j = 0; j < N; j++) {
       if (!f.ins[j] || f.Hp[j] < 0.05) continue;
@@ -2068,20 +2078,24 @@
       const yMM = raster.oy - py * raster.res;
 
       if (pattern === 'custom_svg' && customSvgPatternData) {
-        // Herhalend custom SVG icoon (bijv. van Google Icons)
-        const u = (((xMM % sc) + sc) % sc) / sc;
-        const v = (((yMM % sc) + sc) % sc) / sc;
-        const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
-        const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
-        const idx = (imgY * 128 + imgX) * 4;
-        const alpha = customSvgPatternData[idx + 3];
-        if (alpha > 35) {
-          const intensity = alpha / 255.0;
-          f.Hp[j] += (intensity * 1.8 + 0.5) * depthMultiplier * pWeight;
+        // Herhalend custom SVG icoon met vaste grootte en variabele afstand
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const u = (cellX / motifSize) + 0.5;
+        const v = (cellY / motifSize) + 0.5;
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+          const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
+          const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
+          const idx = (imgY * 128 + imgX) * 4;
+          const alpha = customSvgPatternData[idx + 3];
+          if (alpha > 35) {
+            const intensity = alpha / 255.0;
+            f.Hp[j] += (intensity * 1.8 + 0.5) * depthMultiplier * pWeight;
+          }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {
-        const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
-        const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
@@ -2089,8 +2103,8 @@
         const segment = (Math.PI * 2) / 4; // 4 punten
         const halfSeg = segment / 2;
         const localAngle = Math.abs((angle % segment) - halfSeg);
-        const rOuter = sc * 0.40;
-        const rInner = sc * 0.12;
+        const rOuter = motifSize * 0.44;
+        const rInner = motifSize * 0.13;
         // Cosinus interpolatie tussen punt en inham voor strakke 4-punts diamantster
         const t = Math.cos(localAngle * (Math.PI / halfSeg)) * 0.5 + 0.5;
         const starR = rInner + (rOuter - rInner) * t;
@@ -2099,24 +2113,25 @@
           f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
-        const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
-        if (r < sc * 0.14) {
+        if (r < motifSize * 0.14) {
           // Bol hart van madeliefje
-          const centerDome = Math.cos((r / (sc * 0.14)) * Math.PI * 0.5);
+          const centerDome = Math.cos((r / (motifSize * 0.14)) * Math.PI * 0.5);
           f.Hp[j] += (1.6 + centerDome * 0.9) * depthMultiplier * pWeight;
-        } else if (r < sc * 0.44 && petals > 0.15) {
+        } else if (r < motifSize * 0.44 && petals > 0.15) {
           // Bloemblaadjes
-          const petalShape = Math.sin((r / (sc * 0.44)) * Math.PI) * petals;
+          const petalShape = Math.sin((r / (motifSize * 0.44)) * Math.PI) * petals;
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        // Duidelijke hartvorm met diepe inham aan de bovenkant
-        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.38);
-        const hy = -(((yMM % sc) + sc) % sc - sc * 0.5 - sc * 0.04) / (sc * 0.38);
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const hx = cellX / (motifSize * 0.38);
+        const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
         // Impliciete hartvergelijking met duidelijke V-inham bovenaan
         const heartEq = Math.pow(hx * hx + hy * hy - 1, 3) - Math.pow(hx, 2) * Math.pow(hy, 3);
         if (heartEq <= 0.05) {
@@ -2126,14 +2141,41 @@
           f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
-        const freq = 6.28 / patternScale;
-        const knit = Math.sin((xMM + yMM) * freq) * Math.cos((xMM - yMM) * freq);
-        f.Hp[j] += (knit * 1.2 + 0.6) * depthMultiplier * pWeight;
+        // MakerWorld-stijl 3D chunky braided knit (gebreide V-steken in verticale banen met staggered lussen)
+        const colW = motifSize * 0.70;
+        const pitchX = colW * patternSpacing;
+        const pitchY = colW * 1.35;
+        const colIdx = Math.floor(xMM / pitchX);
+        const stagY = yMM + ((Math.abs(colIdx) % 2) ? (pitchY * 0.5) : 0);
+
+        const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
+        const cv = ((stagY % pitchY) + pitchY) % pitchY - pitchY * 0.5;
+
+        // Binnen de steek: twee overlappende ronde garen-strengen die een V vormen (V-loop stitch)
+        const yarnR = colW * 0.21;
+        const dLeft = distToSeg(cu, cv, -colW * 0.24, pitchY * 0.34, -colW * 0.03, -pitchY * 0.36);
+        const dRight = distToSeg(cu, cv, colW * 0.24, pitchY * 0.34, colW * 0.03, -pitchY * 0.36);
+        const dTop = distToSeg(cu, cv, -colW * 0.24, pitchY * 0.34, colW * 0.24, pitchY * 0.34);
+
+        let hStrand = 0;
+        if (dLeft < yarnR) {
+          hStrand = Math.max(hStrand, Math.sqrt(yarnR * yarnR - dLeft * dLeft) / yarnR);
+        }
+        if (dRight < yarnR) {
+          hStrand = Math.max(hStrand, Math.sqrt(yarnR * yarnR - dRight * dRight) / yarnR);
+        }
+        if (dTop < yarnR && cv > 0) {
+          hStrand = Math.max(hStrand, (Math.sqrt(yarnR * yarnR - dTop * dTop) / yarnR) * 0.85);
+        }
+
+        if (hStrand > 0.05) {
+          f.Hp[j] += (hStrand * 2.2 + 0.3) * depthMultiplier * pWeight;
+        }
       } else if (pattern === 'dots') {
-        const dx = ((xMM % sc) + sc) % sc - sc * 0.5;
-        const dy = ((yMM % sc) + sc) % sc - sc * 0.5;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const dotRadius = sc * 0.32;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const dist = Math.sqrt(cellX * cellX + cellY * cellY);
+        const dotRadius = motifSize * 0.32;
         if (dist < dotRadius) {
           // Halve bol (knoop)
           const sphereHeight = Math.cos((dist / dotRadius) * Math.PI * 0.5);
