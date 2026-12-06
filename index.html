@@ -642,7 +642,7 @@
       <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
-      <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
+      <option value="knit">🧶 Rib Knit (Bladeren & Fijne Groefjes)</option>
       <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
       <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
       <option value="swirl">🌀 3D Swirl Vortex</option>
@@ -2141,38 +2141,41 @@
           f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
-        // Authentieke 3D gebreide ribbel-/kabeltextuur (zoals op 3D geprinte knit cactussen en potjes)
-        const ribW = motifSize * 0.72;
+        // Authentieke Rib Knit textuur (zoals in de referentiefoto: verticale ribben met blad-achtige V-steken en fijne groefjes)
+        const ribW = motifSize * 0.75;
         const pitchX = ribW * patternSpacing;
-        const stitchL = ribW * 0.58; // strakke, compacte gebreide steken
+        const stitchH = ribW * 0.38; // fijne compacte stekenhoogte
 
         const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
-        const cv = ((yMM % stitchL) + stitchL) % stitchL - stitchL * 0.5;
+        const cv = ((yMM % stitchH) + stitchH) % stitchH - stitchH * 0.5;
 
         const halfRib = ribW * 0.5;
         if (Math.abs(cu) <= halfRib) {
-          // Basis ronde ribbel-kabel (cilindrisch verhoogde streng)
-          const normU = cu / halfRib;
-          const cordBase = Math.cos(normU * Math.PI * 0.5);
+          // Bepaal de linker of rechter 'wale' (2 kolommen per rib, zoals echte 2x2 rib knit)
+          const isRight = cu > 0;
+          const waleCenter = (isRight ? 1 : -1) * (ribW * 0.25);
+          const uWale = cu - waleCenter;
+          const normUWale = uWale / (ribW * 0.25);
 
-          // Twee diagonale vlecht-strengen die elkaar ontmoeten in een V / chevron (zoals op de foto)
-          const yarnR = ribW * 0.22;
-          const dLeft = distToSeg(cu, cv, -ribW * 0.26, -stitchL * 0.26, -ribW * 0.02, stitchL * 0.26);
-          const dRight = distToSeg(cu, cv, ribW * 0.26, -stitchL * 0.26, ribW * 0.02, stitchL * 0.26);
+          // Blad-effect (chevron / V-vormige steek zoals de nerven van een blad)
+          const vLeaf = cv - Math.abs(uWale) * 0.55;
+          const leafWave = Math.cos((vLeaf / stitchH) * Math.PI * 2);
 
-          let strandH = 0;
-          if (dLeft < yarnR) {
-            strandH = Math.max(strandH, Math.sqrt(yarnR * yarnR - dLeft * dLeft) / yarnR);
-          }
-          if (dRight < yarnR) {
-            strandH = Math.max(strandH, Math.sqrt(yarnR * yarnR - dRight * dRight) / yarnR);
-          }
+          // Fijne groefjes (micro-groeven langs de garenvezels)
+          const microGrooves = Math.sin((vLeaf * 3 + uWale * 2) * (Math.PI * 2 / stitchH)) * 0.18;
 
-          // Steek-indrukkingen (transverse dip en gaatjes tussen steken zoals op het cactus-model)
-          const stitchPulse = 0.60 + 0.40 * Math.cos((cv / stitchL) * Math.PI * 2);
-          const centerCleft = Math.min(1.0, Math.abs(cu) / (ribW * 0.07));
+          // Ronde bolling per bladkolom
+          const waleDome = Math.cos(Math.max(-1, Math.min(1, normUWale)) * Math.PI * 0.5);
 
-          const totalKnit = (cordBase * 0.75 + strandH * 1.35) * stitchPulse * (0.85 + 0.15 * centerCleft);
+          // Midden-gleufje tussen de twee blad-helften van de steek
+          const leafSpine = Math.min(1.0, Math.abs(uWale) / (ribW * 0.05));
+
+          // Verhoogd rib-plateau met steile randen naar de diepe tussen-groeven
+          const ribEdge = Math.pow(Math.max(0, 1 - Math.pow(cu / halfRib, 6)), 0.35);
+
+          const leafDetail = (waleDome * (0.85 + 0.35 * leafWave) + microGrooves) * (0.8 + 0.2 * leafSpine);
+          const totalKnit = ribEdge * (leafDetail * 1.6 + 0.25);
+
           if (totalKnit > 0.04) {
             f.Hp[j] += totalKnit * depthMultiplier * pWeight;
           }
