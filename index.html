@@ -6,6 +6,8 @@
   <title>MUSE atelier factory</title>
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Cherry+Bomb+One&family=Chicle&family=DynaPuff:wght@400..700&family=Modak&family=Rubik+Bubbles&display=swap');
+
     :root {
       /* Frisse, lichte & elegante studio-stijl met Jannah gouden en saliegroene accenten */
       --green: #1f4e3f;
@@ -572,10 +574,23 @@
     </div>
     <select id="fontSelect" style="display: none;">
       <option value="titan_one" selected>Titan One (Rond & Bold)</option>
-      <option value="baloo_2">Baloo 2 (Bubbly Rond)</option>
-      <option value="comfortaa">Comfortaa (Ultra Rond & Zacht)</option>
-      <option value="fredoka">Fredoka (Modern Rond Ballon)</option>
+      <option value="bagel_fat_one">Bagel Fat One (Ultra Chunky Bubbly)</option>
+      <option value="cherry_bomb_one">Cherry Bomb One (Bol & Speels)</option>
+      <option value="chicle">Chicle (Bubbly Retro Pop)</option>
+      <option value="rubik_bubbles">Rubik Bubbles (Zeepbellen)</option>
       <option value="modak">Modak (Super Dik & Bol)</option>
+      <option value="dynapuff">DynaPuff Regular (Puffy Bellen)</option>
+      <option value="dynapuff_med">DynaPuff Medium</option>
+      <option value="dynapuff_semi">DynaPuff SemiBold</option>
+      <option value="dynapuff_bold">DynaPuff Bold</option>
+      <option value="dynapuff_semicond_reg">DynaPuff SemiCondensed Regular</option>
+      <option value="dynapuff_semicond_med">DynaPuff SemiCondensed Medium</option>
+      <option value="dynapuff_semicond_semi">DynaPuff SemiCondensed SemiBold</option>
+      <option value="dynapuff_semicond_bold">DynaPuff SemiCondensed Bold</option>
+      <option value="dynapuff_cond_reg">DynaPuff Condensed Regular</option>
+      <option value="dynapuff_cond_med">DynaPuff Condensed Medium</option>
+      <option value="dynapuff_cond_semi">DynaPuff Condensed SemiBold</option>
+      <option value="dynapuff_cond_bold">DynaPuff Condensed Bold</option>
       <option value="chango">Chango (Speels & Bubbly)</option>
       <option value="shrikhand">Shrikhand (Retro Bol)</option>
       <option value="lilita_one">Lilita One</option>
@@ -587,7 +602,6 @@
       <option value="bungee">Bungee</option>
       <option value="righteous">Righteous</option>
       <option value="alfa_slab_one">Alfa Slab One</option>
-      <option value="pacifico">Pacifico</option>
       <option value="helvetiker_bold">Helvetiker Bold</option>
       <option value="helvetiker_regular">Helvetiker Regular</option>
       <option value="optimer_bold">Optimer Bold</option>
@@ -621,6 +635,26 @@
   <div class="control-group">
     <label for="patternInput">Reliëf Patroon</label>
     <select id="patternInput">
+      <option value="smooth">✨ Glad (Standaard)</option>
+      <option value="custom_svg">🎨 Eigen SVG Patroon (Google Icons / Upload)</option>
+      <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
+      <option value="daisies">🌼 Daisies / Madeliefjes</option>
+      <option value="hearts">💖 3D Bolle Hartjes</option>
+      <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
+      <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
+      <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
+      <option value="swirl">🌀 3D Swirl Vortex</option>
+      <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
+    </select>
+  </div>
+
+  <div class="control-group" id="svgPatternGroup" style="display: none; background: #eef5f1; border: 1px dashed var(--green2); border-radius: 8px; padding: 10px;">
+    <label style="font-weight: 700; color: var(--green);">📂 Upload SVG Reliëf (bv. van fonts.google.com/icons)</label>
+    <input type="file" id="svgPatternUpload" accept=".svg" />
+    <div id="svgPatternStatus" style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">
+      💡 Tip: Download een willekeurig icoon op <a href="https://fonts.google.com/icons" target="_blank" style="color:var(--gold); font-weight:600;">fonts.google.com/icons</a> als SVG en upload hem hier om hem als 3D reliëf op de letters te drukken!
+    </div>
+  </div>
       <option value="smooth">✨ Glad (Standaard)</option>
       <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
@@ -692,8 +726,8 @@
       <option value="" disabled selected>— Kies een stijl preset —</option>
       <option value="classic_puffy">🎈 Klassiek Puffy (Titan One)</option>
       <option value="mega_fluffy">☁️ Mega Fluffy Cloud (Sniglet)</option>
-      <option value="round_baloo">🫧 Bubbly Rond (Baloo 2)</option>
-      <option value="soft_comfortaa">🌸 Soft & Rond (Comfortaa)</option>
+      <option value="round_dynapuff">🫧 Bubbly Rond (DynaPuff)</option>
+      <option value="bubbly_rubik">🧼 Zeepbellen Pop (Rubik Bubbles)</option>
       <option value="chunky_retro">🎸 Retro Chunky Blok (Alfa Slab)</option>
       <option value="arabic_jannah">🌙 Arabische Kalligrafie — Jannah (Amiri)</option>
       <option value="arabic_noto">🌙 Arabische Kalligrafie — Noto Naskh</option>
@@ -809,10 +843,23 @@
 
   const FONT_PRESETS = {
     'titan_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/titanone/TitanOne-Regular.ttf',
-    'baloo_2': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/baloo2/Baloo2%5Bwght%5D.ttf',
-    'comfortaa': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf',
-    'fredoka': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf',
+    'bagel_fat_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bagelfatone/BagelFatOne-Regular.ttf',
+    'cherry_bomb_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/cherrybombone/CherryBombOne-Regular.ttf',
+    'chicle': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/chicle/Chicle-Regular.ttf',
+    'rubik_bubbles': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/rubikbubbles/RubikBubbles-Regular.ttf',
     'modak': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/modak/Modak-Regular.ttf',
+    'dynapuff': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Regular.ttf',
+    'dynapuff_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Medium.ttf',
+    'dynapuff_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-SemiBold.ttf',
+    'dynapuff_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff-Bold.ttf',
+    'dynapuff_semicond_reg': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Regular.ttf',
+    'dynapuff_semicond_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Medium.ttf',
+    'dynapuff_semicond_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-SemiBold.ttf',
+    'dynapuff_semicond_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_SemiCondensed-Bold.ttf',
+    'dynapuff_cond_reg': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Regular.ttf',
+    'dynapuff_cond_med': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Medium.ttf',
+    'dynapuff_cond_semi': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-SemiBold.ttf',
+    'dynapuff_cond_bold': 'https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/DynaPuff_Condensed-Bold.ttf',
     'chango': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/chango/Chango-Regular.ttf',
     'shrikhand': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/shrikhand/Shrikhand-Regular.ttf',
     'lilita_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lilitaone/LilitaOne-Regular.ttf',
@@ -824,7 +871,6 @@
     'bungee': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bungee/Bungee-Regular.ttf',
     'righteous': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/righteous/Righteous-Regular.ttf',
     'alfa_slab_one': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/alfaslabone/AlfaSlabOne-Regular.ttf',
-    'pacifico': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pacifico/Pacifico-Regular.ttf',
     'helvetiker_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',
     'helvetiker_regular': 'https://unpkg.com/three@0.160.0/examples/fonts/helvetiker_regular.typeface.json',
     'optimer_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/optimer_bold.typeface.json',
@@ -836,10 +882,23 @@
 
   const FONT_METADATA = [
     { key: 'titan_one', name: 'Titan One', style: 'font-weight:900;' },
-    { key: 'baloo_2', name: 'Baloo 2 (Rond)', style: 'font-weight:800; border-radius:4px;' },
-    { key: 'comfortaa', name: 'Comfortaa', style: 'font-weight:700;' },
-    { key: 'fredoka', name: 'Fredoka', style: 'font-weight:700;' },
-    { key: 'modak', name: 'Modak (Bol)', style: 'font-weight:900;' },
+    { key: 'bagel_fat_one', name: 'Bagel Fat One', style: "font-family:'Bagel Fat One', cursive; font-weight:900;" },
+    { key: 'cherry_bomb_one', name: 'Cherry Bomb One', style: "font-family:'Cherry Bomb One', cursive; font-weight:800;" },
+    { key: 'chicle', name: 'Chicle (Retro Pop)', style: "font-family:'Chicle', cursive; font-weight:700;" },
+    { key: 'rubik_bubbles', name: 'Rubik Bubbles', style: "font-family:'Rubik Bubbles', cursive; font-weight:800;" },
+    { key: 'modak', name: 'Modak (Bol)', style: "font-family:'Modak', cursive; font-weight:900;" },
+    { key: 'dynapuff', name: 'DynaPuff Regular', style: "font-family:'DynaPuff', cursive; font-weight:400;" },
+    { key: 'dynapuff_med', name: 'DynaPuff Medium', style: "font-family:'DynaPuff', cursive; font-weight:500;" },
+    { key: 'dynapuff_semi', name: 'DynaPuff SemiBold', style: "font-family:'DynaPuff', cursive; font-weight:600;" },
+    { key: 'dynapuff_bold', name: 'DynaPuff Bold', style: "font-family:'DynaPuff', cursive; font-weight:700;" },
+    { key: 'dynapuff_semicond_reg', name: 'DynaPuff SemiCond', style: "font-family:'DynaPuff', cursive; font-weight:400; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_med', name: 'DynaPuff SemiCond Med', style: "font-family:'DynaPuff', cursive; font-weight:500; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_semi', name: 'DynaPuff SemiCond Semi', style: "font-family:'DynaPuff', cursive; font-weight:600; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_semicond_bold', name: 'DynaPuff SemiCond Bold', style: "font-family:'DynaPuff', cursive; font-weight:700; font-stretch:semi-condensed;" },
+    { key: 'dynapuff_cond_reg', name: 'DynaPuff Cond', style: "font-family:'DynaPuff', cursive; font-weight:400; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_med', name: 'DynaPuff Cond Med', style: "font-family:'DynaPuff', cursive; font-weight:500; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_semi', name: 'DynaPuff Cond Semi', style: "font-family:'DynaPuff', cursive; font-weight:600; font-stretch:condensed;" },
+    { key: 'dynapuff_cond_bold', name: 'DynaPuff Cond Bold', style: "font-family:'DynaPuff', cursive; font-weight:700; font-stretch:condensed;" },
     { key: 'chango', name: 'Chango', style: 'font-weight:900;' },
     { key: 'shrikhand', name: 'Shrikhand', style: 'font-weight:800;' },
     { key: 'lilita_one', name: 'Lilita One', style: 'font-weight:800;' },
@@ -851,7 +910,6 @@
     { key: 'righteous', name: 'Righteous', style: 'letter-spacing:1px; font-weight:700;' },
     { key: 'bungee', name: 'Bungee', style: 'font-weight:900;' },
     { key: 'alfa_slab_one', name: 'Alfa Slab', style: 'font-weight:900;' },
-    { key: 'pacifico', name: 'Pacifico', style: 'font-style:italic;' },
     { key: 'noto_naskh', name: 'Noto Naskh Arabic', style: 'font-family:serif; font-size:1.1rem;' },
     { key: 'amiri_bold', name: 'Amiri Bold', style: 'font-family:serif; font-size:1.15rem; font-weight:bold;' },
     { key: 'helvetiker_bold', name: 'Helvetiker Bold', style: 'font-weight:bold;' }
@@ -1178,11 +1236,15 @@
         showToast('⚠️ Fout bij inladen lettertype');
       });
     } else {
-      fetch(url)
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.arrayBuffer();
-        })
+      const tryFetch = (targetUrl) => fetch(targetUrl).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      });
+
+      const fname = url.split('/').pop();
+      tryFetch(url)
+        .catch(() => tryFetch(`./fonts/${fname}`))
+        .catch(() => tryFetch(`https://raw.githubusercontent.com/MustafaK078/Muse-Atelier/main/fonts/${fname}`))
         .then((buf) => {
           const otFont = opentype.parse(buf);
           const typefaceData = convertOpenTypeToThreeFont(otFont);
@@ -2014,7 +2076,19 @@
       const xMM = raster.ox + px * raster.res;
       const yMM = raster.oy - py * raster.res;
 
-      if (pattern === 'stars' || pattern === 'stars_crescent') {
+      if (pattern === 'custom_svg' && customSvgPatternData) {
+        // Herhalend custom SVG icoon (bijv. van Google Icons)
+        const u = (((xMM % sc) + sc) % sc) / sc;
+        const v = (((yMM % sc) + sc) % sc) / sc;
+        const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
+        const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
+        const idx = (imgY * 128 + imgX) * 4;
+        const alpha = customSvgPatternData[idx + 3];
+        if (alpha > 35) {
+          const intensity = alpha / 255.0;
+          f.Hp[j] += (intensity * 1.8 + 0.5) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'stars' || pattern === 'stars_crescent') {
         const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
         const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
@@ -2336,8 +2410,77 @@
     });
   });
 
+  let customSvgPatternData = null;
   const patternInput = document.getElementById('patternInput');
-  if (patternInput) patternInput.addEventListener('change', () => scheduleUpdateModel(true));
+  const svgPatternGroup = document.getElementById('svgPatternGroup');
+  const svgPatternUpload = document.getElementById('svgPatternUpload');
+
+  if (patternInput) {
+    patternInput.addEventListener('change', () => {
+      if (svgPatternGroup) {
+        svgPatternGroup.style.display = (patternInput.value === 'custom_svg') ? 'block' : 'none';
+      }
+      scheduleUpdateModel(true);
+    });
+  }
+
+  function prepareSvgPattern(svgStr) {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+      const svgEl = doc.querySelector('svg');
+      if (svgEl) {
+        if (!svgEl.getAttribute('width')) svgEl.setAttribute('width', '128');
+        if (!svgEl.getAttribute('height')) svgEl.setAttribute('height', '128');
+        svgEl.querySelectorAll('path, circle, rect, polygon').forEach((el) => {
+          const fill = el.getAttribute('fill');
+          if (!fill || fill === 'none' || fill === 'currentColor') {
+            el.setAttribute('fill', '#000000');
+          }
+        });
+        svgStr = new XMLSerializer().serializeToString(doc);
+      }
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 128, 128);
+        ctx.drawImage(img, 14, 14, 100, 100);
+        URL.revokeObjectURL(url);
+        customSvgPatternData = ctx.getImageData(0, 0, 128, 128).data;
+        if (patternInput) patternInput.value = 'custom_svg';
+        if (svgPatternGroup) svgPatternGroup.style.display = 'block';
+        showToast('🎨 SVG patroon toegepast op reliëf!');
+        scheduleUpdateModel(true);
+      };
+      img.onerror = () => {
+        showToast('⚠️ Fout bij verwerken van SVG patroon');
+      };
+      img.src = url;
+    } catch (e) {
+      console.error(e);
+      showToast('⚠️ Fout bij inlezen SVG');
+    }
+  }
+
+  if (svgPatternUpload) {
+    svgPatternUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        prepareSvgPattern(evt.target.result);
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  // Standaard SVG bloem/ster patroon voor custom_svg
+  prepareSvgPattern('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><path fill="#000" d="M12 2l2.8 6.6L22 9.2l-5.3 4.6 1.6 7.2L12 17.3 5.7 21l1.6-7.2L2 9.2l7.2-.6L12 2z"/></svg>');
 
   // STL Export
   function downloadSTL(object3D, filename) {
@@ -2498,8 +2641,8 @@ DATA;
       dome: 10.0,
       spacing: 5
     },
-    'round_baloo': {
-      font: 'baloo_2',
+    'round_dynapuff': {
+      font: 'dynapuff',
       pattern: 'smooth',
       size: 82,
       height: 15,
@@ -2508,8 +2651,8 @@ DATA;
       dome: 8.5,
       spacing: 4
     },
-    'soft_comfortaa': {
-      font: 'comfortaa',
+    'bubbly_rubik': {
+      font: 'rubik_bubbles',
       pattern: 'smooth',
       size: 80,
       height: 14,
