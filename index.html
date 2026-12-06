@@ -643,6 +643,7 @@
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
       <option value="knit">🧶 Rib Knit (Bladeren & Fijne Groefjes)</option>
+      <option value="fishermans_rib">🧶 Fisherman's Rib (Gebreide Lussen)</option>
       <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
       <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
       <option value="swirl">🌀 3D Swirl Vortex</option>
@@ -2139,6 +2140,46 @@
           const distFromCenter = Math.sqrt(hx * hx + hy * hy);
           const dome = Math.max(0, Math.cos(Math.min(1, distFromCenter / 1.15) * Math.PI * 0.5));
           f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'fishermans_rib') {
+        // Fisherman's Rib: herhalende, in elkaar grijpende garenlussen.
+        // De rijen verspringen een halve steek; iedere lus krijgt een zachte,
+        // afgeronde garen-rug met een subtiele middenkuil.
+        const stitchW = motifSize * 0.72;
+        const stitchH = motifSize * 0.82;
+        const pitchX = stitchW * Math.max(0.78, patternSpacing);
+        const pitchY = stitchH * 0.72;
+
+        // Versprongen raster zodat opeenvolgende lussen in elkaar grijpen.
+        const row = Math.floor(yMM / pitchY);
+        const rowOffset = (Math.abs(row) % 2) * pitchX * 0.5;
+        const localX = ((xMM - rowOffset) % pitchX + pitchX) % pitchX - pitchX * 0.5;
+        const localY = ((yMM % pitchY) + pitchY) % pitchY - pitchY * 0.5;
+
+        // Zachte verticale elliptische lus met iets smallere uiteinden.
+        const rx = stitchW * 0.39;
+        const ry = stitchH * 0.49;
+        const nx = localX / rx;
+        const ny = localY / ry;
+        const angle = Math.atan2(ny, nx);
+        const ellipseRadius = Math.hypot(nx, ny);
+        const loopRadius = 1.0 + 0.075 * Math.cos(angle * 2);
+        const loopDistance = Math.abs(ellipseRadius - loopRadius);
+        const loop = Math.exp(-Math.pow(loopDistance / 0.19, 2));
+
+        // Tweede verschoven luslaag voor het in elkaar grijpende brei-effect.
+        const upperY = localY - pitchY * 0.5;
+        const nx2 = localX / (rx * 0.96);
+        const ny2 = upperY / (ry * 0.96);
+        const loop2 = Math.exp(-Math.pow((Math.abs(Math.hypot(nx2, ny2) - 1.0)) / 0.21, 2));
+
+        // Subtiele verticale ribkolom verbindt de steken tot een breistructuur.
+        const ribX = Math.abs(localX) / (pitchX * 0.5);
+        const rib = Math.pow(Math.max(0, 1 - ribX * ribX), 1.7);
+        const stitchRelief = Math.max(loop, loop2 * 0.78) * 0.78 + rib * 0.20;
+
+        if (stitchRelief > 0.025) {
+          f.Hp[j] += stitchRelief * 2.2 * depthMultiplier * pWeight;
         }
       } else if (pattern === 'knit') {
         // Authentieke Rib Knit textuur (zoals in de referentiefoto: verticale ribben met blad-achtige V-steken en fijne groefjes)
