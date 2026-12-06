@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Bubble letter factory</title>
+  <title>MUSE atelier factory</title>
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
   <style>
     :root {
@@ -26,7 +26,7 @@
     body { margin: 0; display: flex; height: 100vh; background: var(--dark-bg); color: #f2f7f4; overflow: hidden; }
 
     #sidebar {
-      width: 390px;
+      width: 410px;
       padding: 18px 20px;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
@@ -49,7 +49,7 @@
       flex-direction: column;
       gap: 4px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      padding-bottom: 10px;
     }
     h1 {
       font-size: 1.18rem;
@@ -62,10 +62,44 @@
       letter-spacing: -0.01em;
     }
     .brand-subtitle {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
       letter-spacing: 0.05em;
       text-transform: uppercase;
+    }
+
+    /* Studio Switcher Tabs */
+    .studio-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 2px;
+      margin-bottom: 4px;
+    }
+    .studio-tab {
+      padding: 7px 4px;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #b5c7bd;
+      transition: all 0.18s ease;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .studio-tab span.tab-icon { font-size: 1.1rem; }
+    .studio-tab:hover { border-color: var(--gold-light); color: #fff; }
+    .studio-tab.active {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green2) 100%);
+      border-color: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(23, 61, 50, 0.6);
     }
 
     .section-title {
@@ -75,7 +109,7 @@
       color: var(--gold-light);
       border-bottom: 1px solid var(--border);
       padding-bottom: 5px;
-      margin-top: 6px;
+      margin-top: 4px;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -147,6 +181,50 @@
       color: #ffffff;
       font-weight: 700;
       box-shadow: 0 2px 8px rgba(23, 61, 50, 0.6);
+    }
+
+    /* Visual Font Selector Cards */
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .font-card {
+      padding: 7px 8px;
+      border-radius: 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .font-card:hover { border-color: var(--gold-light); background: #263e34; }
+    .font-card.active {
+      border-color: var(--gold);
+      background: rgba(196, 166, 106, 0.16);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+    .font-card-preview {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .font-card-name {
+      font-size: 0.68rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .color-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
@@ -391,126 +469,256 @@
 
 <div id="sidebar">
   <div class="brand-header">
-    <h1>🎈 Bubble letter factory</h1>
-    <div class="brand-subtitle">Creative 3D Objects & Letter Studio</div>
+    <h1>✨ MUSE atelier factory</h1>
+    <div class="brand-subtitle">Creative 3D Objects, Organoids & Letter Studio</div>
   </div>
 
-  <div class="section-title">1. Tekst, Indeling & Stijl</div>
-  <div class="control-group">
-    <label for="textInput">Tekst / Woord</label>
-    <input type="text" id="textInput" value="MUSE" maxlength="20" placeholder="Typ je tekst..." />
-  </div>
-
-  <div class="control-group">
-    <label>Tekstrichting</label>
-    <div class="style-pills" id="layoutSelector" style="grid-template-columns: 1fr 1fr;">
-      <div class="pill active" data-layout="horizontal">↔️ Horizontaal</div>
-      <div class="pill" data-layout="vertical">↕️ Verticaal</div>
+  <!-- Studio Switcher Tabs -->
+  <div class="studio-tabs">
+    <div class="studio-tab active" data-studio="bubble">
+      <span class="tab-icon">🎈</span>
+      <span>Bubble Letters</span>
+    </div>
+    <div class="studio-tab" data-studio="organoid">
+      <span class="tab-icon">🕸️</span>
+      <span>Organoid Voxel</span>
+    </div>
+    <div class="studio-tab" data-studio="pattern">
+      <span class="tab-icon">🎨</span>
+      <span>Surface Relief</span>
     </div>
   </div>
 
-  <div class="control-group">
-    <label for="fontSelect">Lettertype</label>
-    <select id="fontSelect">
-      <optgroup label="🎈 Ballon & Display Lettertypes">
-        <option value="titan_one" selected>Titan One (Extra Bold Bubbly)</option>
-        <option value="lilita_one">Lilita One (Rond & Mollig)</option>
-        <option value="chewy">Chewy (Speels & Vrolijk)</option>
-        <option value="luckiest_guy">Luckiest Guy (Stoer & Cartoon)</option>
-        <option value="sniglet">Sniglet (Super Bol & Zacht)</option>
-        <option value="bungee">Bungee (Bold Display)</option>
-        <option value="righteous">Righteous (Modern & Gestroomlijnd)</option>
-        <option value="alfa_slab_one">Alfa Slab One (Zware Retro Blok)</option>
-        <option value="pacifico">Pacifico (Vloeiend Sierlijk Script)</option>
-      </optgroup>
-      <optgroup label="🔤 Standaard Lettertypes">
-        <option value="helvetiker_bold">Helvetiker Bold (Modern)</option>
-        <option value="helvetiker_regular">Helvetiker Regular (Strak)</option>
-        <option value="optimer_bold">Optimer Bold (Klassiek)</option>
-        <option value="gentilis_bold">Gentilis Bold (Futuristisch)</option>
-        <option value="droid_sans_bold">Droid Sans Bold (Rond)</option>
-      </optgroup>
-      <optgroup label="🌙 Arabische Lettertypes (Arabic Fonts)">
-        <option value="amiri_bold">Amiri Bold (Traditioneel Naskh & Vloeiend)</option>
-      </optgroup>
-      <optgroup label="📁 Aangepast">
-        <option value="custom" disabled id="customFontOption">Eigen lettertype (.ttf / .otf)</option>
-      </optgroup>
-    </select>
-  </div>
+  <!-- Bubble Letter & Common Studio Section -->
+  <div id="bubbleStudioSection">
+    <div class="section-title">1. Tekst, Kalligrafie & SVG</div>
+    
+    <div class="control-group">
+      <label for="islamicPhraseSelect">🌙 Arabische & Islamitische Voorkeuren</label>
+      <select id="islamicPhraseSelect">
+        <option value="" disabled selected>— Kies Arabische Kalligrafie / Woord —</option>
+        <optgroup label="Heilige Namen & Eretitels">
+          <option value="الله">الله (Allah)</option>
+          <option value="مُحَمَّد">مُحَمَّد (Muhammed ﷺ)</option>
+          <option value="مُحَمَّدٌ رَسُولُ اللَّهِ">مُحَمَّدٌ رَسُولُ اللَّهِ</option>
+          <option value="بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (Bismillah)</option>
+        </optgroup>
+        <optgroup label="Dhikr & Bekende Zinnen">
+          <option value="الْحَمْدُ لِلَّهِ">الْحَمْدُ لِلَّهِ (Alhamdulillah)</option>
+          <option value="سُبْحَانَ اللَّهِ">سُبْحَانَ اللَّهِ (SubhanAllah)</option>
+          <option value="اللَّهُ أَكْبَرُ">اللَّهُ أَكْبَرُ (Allahu Akbar)</option>
+          <option value="لَا إِلَٰهَ إِلَّا اللَّهُ">لَا إِلَٰهَ إِلَّا اللَّهُ (La ilaha illallah)</option>
+          <option value="مَا شَاءَ اللَّهُ">مَا شَاءَ اللَّهُ (MashaAllah)</option>
+          <option value="جَزَاكَ اللَّهُ خَيْرًا">جَزَاكَ اللَّهُ خَيْرًا (JazakAllahu Khayran)</option>
+          <option value="أَسْتَغْفِرُ اللَّهَ">أَسْتَغْفِرُ اللَّهَ (Astaghfirullah)</option>
+          <option value="سَلَام">سَلَام (Salaam)</option>
+        </optgroup>
+        <optgroup label="Schone Namen van Allah (Asma-ul Husna)">
+          <option value="الرَّحْمَٰن">الرَّحْمَٰن (Ar-Rahman)</option>
+          <option value="الرَّحِيم">الرَّحِيم (Ar-Raheem)</option>
+          <option value="الْمَلِك">الْمَلِك (Al-Malik)</option>
+          <option value="الْقُدُّوس">الْقُدُّوس (Al-Quddus)</option>
+          <option value="السَّلَام">السَّلَام (As-Salam)</option>
+          <option value="الْخَالِق">الْخَالِق (Al-Khaliq)</option>
+          <option value="النُّور">النُّور (An-Nur)</option>
+        </optgroup>
+      </select>
+    </div>
 
-  <div class="control-group">
-    <label>Eigen lettertype (.ttf / .otf)</label>
-    <input type="file" id="fontUpload" accept=".ttf,.otf" />
-  </div>
+    <div class="control-group">
+      <label for="textInput">Tekst / Woord</label>
+      <input type="text" id="textInput" value="MUSE" maxlength="40" placeholder="Typ je tekst..." />
+    </div>
 
-  <div class="control-group">
-    <label>Ballonstijl</label>
-    <div class="style-pills" id="styleSelector">
-      <div class="pill" data-style="ceramic">Ceramic</div>
-      <div class="pill" data-style="bubble">Bubble</div>
-      <div class="pill active" data-style="puffy">Puffy</div>
-      <div class="pill" data-style="foil">Foil</div>
+    <div class="control-group">
+      <label>Tekstrichting</label>
+      <div class="style-pills" id="layoutSelector" style="grid-template-columns: 1fr 1fr;">
+        <div class="pill active" data-layout="horizontal">↔️ Horizontaal</div>
+        <div class="pill" data-layout="vertical">↕️ Verticaal</div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>📐 SVG Bestand Importeren (3D Opblazen)</label>
+      <input type="file" id="svgUpload" accept=".svg" />
+    </div>
+
+    <div class="control-group">
+      <label for="fontSelect">Visuele Lettertype Keuze</label>
+      <div class="font-grid" id="fontPickerGrid">
+        <!-- Wordt dynamisch gevuld met visuele cards -->
+      </div>
+      <select id="fontSelect" style="display: none;">
+        <optgroup label="🎈 Ballon & Display">
+          <option value="titan_one" selected>Titan One</option>
+          <option value="lilita_one">Lilita One</option>
+          <option value="chewy">Chewy</option>
+          <option value="luckiest_guy">Luckiest Guy</option>
+          <option value="sniglet">Sniglet</option>
+          <option value="bungee">Bungee</option>
+          <option value="righteous">Righteous</option>
+          <option value="alfa_slab_one">Alfa Slab One</option>
+          <option value="pacifico">Pacifico</option>
+        </optgroup>
+        <optgroup label="🔤 Standaard">
+          <option value="helvetiker_bold">Helvetiker Bold</option>
+          <option value="helvetiker_regular">Helvetiker Regular</option>
+          <option value="optimer_bold">Optimer Bold</option>
+          <option value="gentilis_bold">Gentilis Bold</option>
+          <option value="droid_sans_bold">Droid Sans Bold</option>
+        </optgroup>
+        <optgroup label="🌙 Arabische Lettertypes">
+          <option value="amiri_bold">Amiri Bold</option>
+          <option value="noto_naskh">Noto Naskh Arabic SemiBold</option>
+        </optgroup>
+        <optgroup label="📁 Aangepast">
+          <option value="custom" disabled id="customFontOption">Eigen lettertype (.ttf / .otf)</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Eigen lettertype (.ttf / .otf)</label>
+      <input type="file" id="fontUpload" accept=".ttf,.otf" />
+    </div>
+
+    <div class="control-group">
+      <label>Ballonstijl</label>
+      <div class="style-pills" id="styleSelector">
+        <div class="pill" data-style="ceramic">Ceramic</div>
+        <div class="pill" data-style="bubble">Bubble</div>
+        <div class="pill active" data-style="puffy">Puffy</div>
+        <div class="pill" data-style="foil">Foil</div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label for="patternInput">Oppervlakte-reliëf (3D Diep Reliëf)</label>
+      <select id="patternInput">
+        <option value="smooth">✨ Glad (Standaard)</option>
+        <option value="stars_crescent">🌙 Sterren met Halve Maan (Crescent)</option>
+        <option value="daisies">🌼 Daisies / Madeliefjes</option>
+        <option value="hearts">💖 Hartjes-reliëf</option>
+        <option value="knit">🧶 Gebreid / Knit Stitch</option>
+        <option value="dots">⚪ Elegante Stippen (Polka Dots)</option>
+        <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Effect</option>
+        <option value="swirl">🌀 Swirl Vortex Effect</option>
+        <option value="lines">📐 3D Lijnen & Strepen Effect</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label>Kleuren per letter</label>
+      <div class="color-row" id="letterColors"></div>
+      <button type="button" class="theme-preset-btn" id="applyJannahTheme">✨ Jannah Goud & Groen Palette</button>
+    </div>
+
+    <div class="section-title">2. Afmetingen & Hoogte-bolling</div>
+    <div class="control-group">
+      <label>Hoogte letters (mm) <span id="sizeVal">80</span></label>
+      <input type="range" id="sizeInput" min="20" max="150" step="2" value="80" />
+    </div>
+
+    <div class="control-group">
+      <label>Basisdikte (mm) <span id="heightVal">14</span></label>
+      <input type="range" id="heightInput" min="4" max="30" step="1" value="14" />
+    </div>
+
+    <div class="control-group">
+      <label>Rand-afronding (zijbolling) <span id="inflateVal">6.5</span></label>
+      <input type="range" id="inflateInput" min="1" max="12" step="0.5" value="6.5" />
+    </div>
+
+    <div class="control-group">
+      <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
+      <input type="range" id="densityInput" min="0" max="10" step="0.5" value="3.5" />
+    </div>
+
+    <div class="control-group">
+      <label>Kussen-bolling omhoog (Z-bolling) <span id="domeVal">8.0</span></label>
+      <input type="range" id="domeInput" min="0" max="20" step="0.5" value="8.0" />
+    </div>
+
+    <div class="control-group">
+      <label>Letter-afstand <span id="spacingVal">4</span></label>
+      <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
+    </div>
+
+    <div class="section-title">3. Bevestiging (Vlakke achterkant)</div>
+    <div class="control-group">
+      <label for="mountInput">Type bevestiging</label>
+      <select id="mountInput">
+        <option value="none">Geen (alleen vlakke achterkant)</option>
+        <option value="keychain">Sleutelhanger-oogje</option>
+        <option value="hanging">Ophang-oogjes (voor slinger / wand)</option>
+        <option value="magnet">Magneet-houder (10x2mm achterkant)</option>
+        <option value="keyhole">Schroefgat / Keyhole (muurmontage)</option>
+      </select>
     </div>
   </div>
 
-  <div class="control-group">
-    <label for="patternInput">Oppervlakte-patroon (3D reliëf)</label>
-    <select id="patternInput">
-      <option value="smooth">Glad (Standaard)</option>
-      <option value="stars">Sterretjes / Stippen</option>
-      <option value="hearts">Hartjes-reliëf</option>
-      <option value="knit">Gebreid / Ruitpatroon</option>
-    </select>
+  <!-- Organoid / Voronoi Studio Controls -->
+  <div id="organoidStudioSection" style="display: none;">
+    <div class="section-title">🕸️ Organoid & Voronoi Cel Generator</div>
+    <div class="control-group">
+      <label for="organoidCellType">Vorm van de Cellen</label>
+      <select id="organoidCellType">
+        <option value="round">🟢 Ronde Organoids (Organic Spheres)</option>
+        <option value="triangle">🔺 Driehoekige Organoids (Triangles)</option>
+        <option value="hexagon">⬡ Hexagons (Honingraat / Honeycomb)</option>
+        <option value="random">🎲 Random Voronoi Cellulaire Structuur</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Cel-dichtheid (aantal cellen) <span id="organoidCountVal">28</span></label>
+      <input type="range" id="organoidCount" min="8" max="70" step="2" value="28" />
+    </div>
+    <div class="control-group">
+      <label>Strut / Wanddikte (mm) <span id="organoidThicknessVal">2.8</span></label>
+      <input type="range" id="organoidThickness" min="1.0" max="6.0" step="0.2" value="2.8" />
+    </div>
+    <div class="control-group">
+      <label>Randafwerking / Buitenrand (Normaal & Glad) <span id="organoidRimVal">5.0</span> mm</label>
+      <input type="range" id="organoidRim" min="1.5" max="12.0" step="0.5" value="5.0" />
+      <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
+        Houdt de buitenrand strak, massief en 100% glad voor een professionele 3D-print finish.
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Vorm Basis</label>
+      <select id="organoidBaseShape">
+        <option value="current">Huidige Tekst / SVG Vorm</option>
+        <option value="shield">Schild / Plaque</option>
+        <option value="arch">Oosterse Boog (Islamic Arch)</option>
+        <option value="circle">Ronde Schijf</option>
+      </select>
+    </div>
   </div>
 
-  <div class="control-group">
-    <label>Kleuren per letter</label>
-    <div class="color-row" id="letterColors"></div>
-    <button type="button" class="theme-preset-btn" id="applyJannahTheme">✨ Jannah Goud & Groen Palette</button>
-  </div>
-
-  <div class="section-title">2. Afmetingen & Hoogte-bolling</div>
-  <div class="control-group">
-    <label>Hoogte letters (mm) <span id="sizeVal">80</span></label>
-    <input type="range" id="sizeInput" min="20" max="150" step="2" value="80" />
-  </div>
-
-  <div class="control-group">
-    <label>Basisdikte (mm) <span id="heightVal">14</span></label>
-    <input type="range" id="heightInput" min="4" max="30" step="1" value="14" />
-  </div>
-
-  <div class="control-group">
-    <label>Rand-afronding (zijbolling) <span id="inflateVal">6.5</span></label>
-    <input type="range" id="inflateInput" min="1" max="12" step="0.5" value="6.5" />
-  </div>
-
-  <div class="control-group">
-    <label>Dichtheid / Puffyness (vulling van de letter) <span id="densityVal">3.5</span></label>
-    <input type="range" id="densityInput" min="0" max="10" step="0.5" value="3.5" />
-  </div>
-
-  <div class="control-group">
-    <label>Kussen-bolling omhoog (Z-bolling) <span id="domeVal">8.0</span></label>
-    <input type="range" id="domeInput" min="0" max="20" step="0.5" value="8.0" />
-  </div>
-
-  <div class="control-group">
-    <label>Letter-afstand <span id="spacingVal">4</span></label>
-    <input type="range" id="spacingInput" min="-12" max="25" step="0.5" value="4" />
-  </div>
-
-  <div class="section-title">3. Bevestiging (Vlakke achterkant)</div>
-  <div class="control-group">
-    <label for="mountInput">Type bevestiging</label>
-    <select id="mountInput">
-      <option value="none">Geen (alleen vlakke achterkant)</option>
-      <option value="keychain">Sleutelhanger-oogje</option>
-      <option value="hanging">Ophang-oogjes (voor slinger / wand)</option>
-      <option value="magnet">Magneet-houder (10x2mm achterkant)</option>
-      <option value="keyhole">Schroefgat / Keyhole (muurmontage)</option>
-    </select>
+  <!-- Surface Relief Pattern Controls -->
+  <div id="patternStudioSection" style="display: none;">
+    <div class="section-title">✨ Surface Pattern Designer</div>
+    <div class="control-group">
+      <label for="patternPresetSelect">Patroon Selectie</label>
+      <select id="patternPresetSelect">
+        <option value="stars_crescent">🌙 Sterren & Halve Maantjes (Crescent)</option>
+        <option value="daisies">🌼 Daisies / Madeliefjes Reliëf</option>
+        <option value="hearts">💖 3D Hartjes-textuur</option>
+        <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
+        <option value="dots">⚪ Polka Dots (Ronde Bollen)</option>
+        <option value="fuzzy">🪨 Fuzzy / Pebble Structuur</option>
+        <option value="swirl">🌀 3D Swirl Draaikolk</option>
+        <option value="lines">📐 3D Dynamische Lijnen</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label>Schaal van het Patroon <span id="patternScaleVal">10</span> mm</label>
+      <input type="range" id="patternScale" min="4" max="25" step="1" value="10" />
+    </div>
+    <div class="control-group">
+      <label>3D Reliëf Diepte (Hoogte van het effect) <span id="patternDepthVal">1.6</span> mm</label>
+      <input type="range" id="patternDepth" min="0.4" max="3.5" step="0.1" value="1.6" />
+    </div>
   </div>
 
   <div class="section-title">4. Voorinstellingen & SQL Back-up</div>
@@ -525,12 +733,13 @@
       <option value="chunky_retro">🎸 Retro Chunky Blok (Alfa Slab)</option>
       <option value="keychain_compact">🔑 Mini Sleutelhanger (Compact)</option>
       <option value="arabic_jannah">🌙 Arabische Kalligrafie — Jannah (Amiri)</option>
+      <option value="arabic_noto">🌙 Arabische Kalligrafie — Noto Naskh</option>
     </select>
   </div>
 
   <div class="control-group">
     <label for="presetNameInput">Preset Naam</label>
-    <input type="text" id="presetNameInput" value="Bubble_Letter" maxlength="30" placeholder="Naam voor export..." />
+    <input type="text" id="presetNameInput" value="MUSE_Factory_Model" maxlength="30" placeholder="Naam voor export..." />
   </div>
 
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
@@ -548,8 +757,11 @@
   </button>
 
   <div class="btn-group">
-    <button class="btn-primary" id="exportAllBtn">⬇️ Download Volledig STL (1 bestand)</button>
-    <button class="btn-secondary" id="exportSeparateBtn">📦 Download Losse Letters (per STL)</button>
+    <button class="btn-primary" id="exportAllBtn">⬇️ Download Volledig STL (3D Printen)</button>
+    <button class="btn-primary" id="exportStepBtn" style="background: linear-gradient(135deg, #a07830 0%, #c4a66a 100%);">
+      📐 Download CAD .STEP (Voor CAD Bewerkers)
+    </button>
+    <button class="btn-secondary" id="exportSeparateBtn">📦 Download Losse STL's (per letter)</button>
   </div>
 </div>
 
@@ -570,14 +782,12 @@
   import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   import { FontLoader } from 'three/addons/loaders/FontLoader.js';
   import { Font } from 'three/addons/loaders/FontLoader.js';
-  import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
   import { STLExporter } from 'three/addons/exporters/STLExporter.js';
-  import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 
   // Scene & Renderer
   const container = document.getElementById('canvas-container');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x101915); // Donkere Jannah-sfeer
+  scene.background = new THREE.Color(0x101915); // Jannah Dark
 
   const camera = new THREE.PerspectiveCamera(45, container.clientWidth / (container.clientHeight || 1), 0.1, 4000);
   camera.position.set(0, -220, 200);
@@ -591,19 +801,19 @@
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
 
-  // Verlichting met warme goud- en groenaccenten
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
+  // Verlichting
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.80);
   scene.add(ambientLight);
 
   const dirLight1 = new THREE.DirectionalLight(0xfffaf0, 1.8);
   dirLight1.position.set(120, -110, 210);
   scene.add(dirLight1);
 
-  const dirLight2 = new THREE.DirectionalLight(0xd8c99e, 0.85); // Warme gouden invullamp
-  dirLight2.position.set(-130, 120, 100);
+  const dirLight2 = new THREE.DirectionalLight(0xc4a66a, 0.7);
+  dirLight2.position.set(-140, 120, 150);
   scene.add(dirLight2);
 
-  const dirLight3 = new THREE.DirectionalLight(0x6d8a7e, 0.5); // Zachte groen-sage rimlight
+  const dirLight3 = new THREE.DirectionalLight(0x6d8a7e, 0.6);
   dirLight3.position.set(0, 150, -50);
   scene.add(dirLight3);
 
@@ -615,11 +825,13 @@
   const modelGroup = new THREE.Group();
   scene.add(modelGroup);
 
-  // Kleurenpalet geïnspireerd op de Jannah app (goud, diepgroen, zand, salie, terracotta)
+  // Kleurenpalet geïnspireerd op Jannah
   const jannahPalette = ['#c4a66a', '#173d32', '#d8c99e', '#245646', '#d4a373', '#6d8a7e', '#c87d8a', '#6593b5'];
   let letterColors = [];
   let currentStyle = 'puffy';
   let currentLayout = 'horizontal';
+  let currentStudio = 'bubble';
+  let customSvgShapes = null;
   let loadedFont = null;
   const fontCache = {};
 
@@ -640,12 +852,49 @@
     'optimer_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/optimer_bold.typeface.json',
     'gentilis_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/gentilis_bold.typeface.json',
     'droid_sans_bold': 'https://unpkg.com/three@0.160.0/examples/fonts/droid/droid_sans_bold.typeface.json',
-    // 🌙 Arabische Lettertypes (.ttf met complete Presentation Forms B)
+    // 🌙 Arabische Lettertypes (.ttf)
     'amiri_bold': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/amiri/Amiri-Bold.ttf',
-    'aref_ruqaa': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/amiri/Amiri-Bold.ttf'
+    'noto_naskh': 'https://cdn.jsdelivr.net/gh/MustafaK078/Muse-Atelier@main/NotoNaskhArabic-SemiBold.ttf'
   };
 
-  // Vloeiende bediening: debouncing voor slider updates
+  const FONT_METADATA = [
+    { key: 'titan_one', name: 'Titan One', preview: 'Titan 3D', style: 'font-weight:900;' },
+    { key: 'lilita_one', name: 'Lilita One', preview: 'Lilita Puffy', style: 'font-weight:800; border-radius:4px;' },
+    { key: 'sniglet', name: 'Sniglet', preview: 'Sniglet Bol', style: 'font-weight:800;' },
+    { key: 'chewy', name: 'Chewy', preview: 'Chewy Speels', style: 'font-style:italic;' },
+    { key: 'luckiest_guy', name: 'Luckiest Guy', preview: 'LUCKIEST', style: 'font-weight:900;' },
+    { key: 'righteous', name: 'Righteous', preview: 'Righteous', style: 'letter-spacing:1px;' },
+    { key: 'bungee', name: 'Bungee', preview: 'BUNGEE', style: 'font-weight:900;' },
+    { key: 'alfa_slab_one', name: 'Alfa Slab', preview: 'ALFA SLAB', style: 'font-weight:900;' },
+    { key: 'pacifico', name: 'Pacifico', preview: 'Pacifico', style: 'font-style:italic;' },
+    { key: 'noto_naskh', name: 'Noto Naskh Arabic', preview: 'نستعليق مُحَمَّد', style: 'font-size:1.05rem; font-family:serif;' },
+    { key: 'amiri_bold', name: 'Amiri Bold', preview: 'اللهِ جَنَّة', style: 'font-size:1.1rem; font-family:serif;' },
+    { key: 'helvetiker_bold', name: 'Helvetiker Bold', preview: 'Helvetiker', style: 'font-weight:bold;' }
+  ];
+
+  function renderFontGrid() {
+    const gridEl = document.getElementById('fontPickerGrid');
+    gridEl.innerHTML = '';
+    const currentSelected = document.getElementById('fontSelect').value;
+
+    FONT_METADATA.forEach((meta) => {
+      const card = document.createElement('div');
+      card.className = `font-card ${meta.key === currentSelected ? 'active' : ''}`;
+      card.innerHTML = `
+        <div class="font-card-preview" style="${meta.style || ''}">${meta.preview}</div>
+        <div class="font-card-name">${meta.name}</div>
+      `;
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.font-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        document.getElementById('fontSelect').value = meta.key;
+        setFontByKey(meta.key);
+      });
+      gridEl.appendChild(card);
+    });
+  }
+
+  // Vloeiende bediening met debouncing
   let updateDebounceTimer = null;
   function scheduleUpdateModel(immediate = false) {
     if (immediate) {
@@ -661,7 +910,6 @@
     }, 35);
   }
 
-  // Ruim oude geometrieën en materialen correct op om geheugenlekken te voorkomen
   function disposeHierarchy(obj) {
     obj.traverse((child) => {
       if (child.isMesh) {
@@ -677,7 +925,6 @@
     });
   }
 
-  // Automatisch camera aanpassen aan modelafmetingen
   function fitCameraToModel() {
     if (modelGroup.children.length === 0) return;
 
@@ -745,7 +992,6 @@
     }, duration);
   }
 
-  // Font loader met caching voor zowel Three.js Typeface JSON als TTF/OTF via OpenType.js
   const fontLoader = new FontLoader();
   function setFontByKey(fontKey) {
     if (fontCache[fontKey]) {
@@ -798,9 +1044,6 @@
   document.getElementById('fontSelect').addEventListener('change', (e) => {
     setFontByKey(e.target.value);
   });
-
-  // Initieel standaard lettertype (Titan One - extra bol & mollig)
-  setFontByKey('titan_one');
 
   // Eigen .ttf / .otf lettertype uploaden
   document.getElementById('fontUpload').addEventListener('change', (e) => {
@@ -871,10 +1114,8 @@
           if (type === 'm' || type === 'l') {
             token.o += `${type} ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} `;
           } else if (type === 'q') {
-            // Three.js FontLoader verwacht: end-point (x, y) eerst, daarna control-point (x1, y1)
             token.o += `q ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} ${Math.round(cmd.x1 * scale)} ${Math.round(cmd.y1 * scale)} `;
           } else if (type === 'c') {
-            // Three.js FontLoader verwacht: end-point (x, y) eerst, daarna cp1 (x1, y1) en cp2 (x2, y2)
             token.o += `b ${Math.round(cmd.x * scale)} ${Math.round(cmd.y * scale)} ${Math.round(cmd.x1 * scale)} ${Math.round(cmd.y1 * scale)} ${Math.round(cmd.x2 * scale)} ${Math.round(cmd.y2 * scale)} `;
           }
         });
@@ -887,9 +1128,7 @@
     return result;
   }
 
-  // --- ARABIC RESHAPING & RTL SUPPORT ---
-  // Vormt standaard Arabische letters (0x0600-0x06FF) dynamisch om naar Presentation Forms A & B
-  // inclusief volledige ondersteuning voor الله (Allah-ligatuur), Lam-Alef en leestekens (tashkeel)
+  // --- ARABIC RESHAPING & TASHKEEL ANCHORING ---
   const ARABIC_FORMS = {
     0x0621: [0xFE80, 0, 0, 0],
     0x0622: [0xFE81, 0, 0, 0xFE82],
@@ -936,7 +1175,6 @@
     0x0627: [0xFEFB, 0xFEFC]
   };
 
-  // Tashkeel / diakritische leestekens toewijzen aan Presentation Forms
   const ARABIC_DIACRITICS_MAP = {
     0x064B: 0xFE70, // Fathatan
     0x064C: 0xFE72, // Dammatan
@@ -969,7 +1207,6 @@
 
   function reshapeArabic(text) {
     if (!text) return '';
-    // Speciale vervanging voor het woord Allah (inclusief met tashkeel) -> U+FDF2
     const allahRegex = /ا\u064E?ل\u0651?ل\u0670?ه\u0650?/g;
     text = text.replace(allahRegex, '\uFDF2');
 
@@ -997,7 +1234,6 @@
     for (let i = 0; i < merged.length; i++) {
       const item = merged[i];
       if (item.type === 'char' && isArabicTransparent(item.code)) {
-        // Behoud leestekens / tashkeel expliciet in plaats van ze weg te gooien!
         shaped.push(ARABIC_DIACRITICS_MAP[item.code] || item.code);
         continue;
       }
@@ -1046,7 +1282,35 @@
     return String.fromCharCode(...shaped);
   }
 
-  // Stijl-knoppen (Ceramic, Bubble, Puffy, Foil)
+  // Studio tabs handling
+  document.querySelectorAll('.studio-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.studio-tab').forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentStudio = tab.dataset.studio;
+
+      const bubbleSection = document.getElementById('bubbleStudioSection');
+      const organoidSection = document.getElementById('organoidStudioSection');
+      const patternSection = document.getElementById('patternStudioSection');
+
+      if (currentStudio === 'bubble') {
+        bubbleSection.style.display = 'block';
+        organoidSection.style.display = 'none';
+        patternSection.style.display = 'none';
+      } else if (currentStudio === 'organoid') {
+        bubbleSection.style.display = 'block'; // parameters size/height remain active
+        organoidSection.style.display = 'block';
+        patternSection.style.display = 'none';
+      } else if (currentStudio === 'pattern') {
+        bubbleSection.style.display = 'block';
+        organoidSection.style.display = 'none';
+        patternSection.style.display = 'block';
+      }
+      scheduleUpdateModel(true);
+    });
+  });
+
+  // Stijl-knoppen
   document.querySelectorAll('#styleSelector .pill').forEach((pill) => {
     pill.addEventListener('click', () => {
       document.querySelectorAll('#styleSelector .pill').forEach((p) => p.classList.remove('active'));
@@ -1065,6 +1329,133 @@
       scheduleUpdateModel(true);
     });
   });
+
+  // Arabische presets selectie
+  document.getElementById('islamicPhraseSelect').addEventListener('change', (e) => {
+    const phrase = e.target.value;
+    if (phrase) {
+      document.getElementById('textInput').value = phrase;
+      // Switch automatsch naar Noto Naskh of Amiri als het nog een westers font is
+      const currentF = document.getElementById('fontSelect').value;
+      if (currentF !== 'amiri_bold' && currentF !== 'noto_naskh') {
+        document.getElementById('fontSelect').value = 'noto_naskh';
+        setFontByKey('noto_naskh');
+        renderFontGrid();
+      }
+      syncColorPickers();
+      scheduleUpdateModel(true);
+      showToast(`🌙 "${phrase}" geladen!`);
+    }
+  });
+
+  // SVG Bestanden uploaden & verwerken naar 3D ballon
+  document.getElementById('svgUpload').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      try {
+        const svgText = evt.target.result;
+        customSvgShapes = parseSvgToShapes(svgText);
+        if (customSvgShapes && customSvgShapes.length > 0) {
+          showToast(`📐 SVG "${file.name}" geïmporteerd!`);
+          scheduleUpdateModel(true);
+        } else {
+          alert('Geen geldige vector-paden gevonden in dit SVG-bestand.');
+        }
+      } catch (err) {
+        console.error('Fout bij verwerken SVG:', err);
+        alert('Kon SVG niet verwerken.');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function parseSvgToShapes(svgStr) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+    const pathEls = doc.querySelectorAll('path, polygon, polyline, circle, rect');
+    if (!pathEls || pathEls.length === 0) return null;
+
+    const shapes = [];
+    pathEls.forEach((el) => {
+      const tagName = el.tagName.toLowerCase();
+      if (tagName === 'path') {
+        const d = el.getAttribute('d');
+        if (d) {
+          const shape = convertSvgPathToShape(d);
+          if (shape) shapes.push(shape);
+        }
+      } else if (tagName === 'circle') {
+        const cx = parseFloat(el.getAttribute('cx') || 0);
+        const cy = parseFloat(el.getAttribute('cy') || 0);
+        const r = parseFloat(el.getAttribute('r') || 10);
+        const s = new THREE.Shape();
+        s.absarc(cx, -cy, r, 0, Math.PI * 2, false);
+        shapes.push(s);
+      } else if (tagName === 'rect') {
+        const x = parseFloat(el.getAttribute('x') || 0);
+        const y = parseFloat(el.getAttribute('y') || 0);
+        const w = parseFloat(el.getAttribute('width') || 20);
+        const h = parseFloat(el.getAttribute('height') || 20);
+        const s = new THREE.Shape();
+        s.moveTo(x, -y);
+        s.lineTo(x + w, -y);
+        s.lineTo(x + w, -(y + h));
+        s.lineTo(x, -(y + h));
+        s.closePath();
+        shapes.push(s);
+      }
+    });
+    return shapes.length > 0 ? shapes : null;
+  }
+
+  function convertSvgPathToShape(d) {
+    const shape = new THREE.Shape();
+    const commands = d.match(/[a-df-z][^a-df-z]*/ig);
+    if (!commands) return null;
+
+    let curX = 0, curY = 0;
+    commands.forEach((cmdStr) => {
+      const cmd = cmdStr[0];
+      const nums = (cmdStr.slice(1).trim().match(/[-+]?[0-9]*\.?[0-9]+(?:e[-+]?[0-9]+)?/gi) || []).map(Number);
+      const isRel = cmd === cmd.toLowerCase();
+      const type = cmd.toUpperCase();
+
+      if (type === 'M' && nums.length >= 2) {
+        curX = isRel ? curX + nums[0] : nums[0];
+        curY = isRel ? curY + nums[1] : nums[1];
+        shape.moveTo(curX, -curY);
+      } else if (type === 'L' && nums.length >= 2) {
+        for (let i = 0; i < nums.length; i += 2) {
+          curX = isRel ? curX + nums[i] : nums[i];
+          curY = isRel ? curY + nums[i + 1] : nums[i + 1];
+          shape.lineTo(curX, -curY);
+        }
+      } else if (type === 'C' && nums.length >= 6) {
+        for (let i = 0; i < nums.length; i += 6) {
+          const cp1x = isRel ? curX + nums[i] : nums[i];
+          const cp1y = isRel ? curY + nums[i + 1] : nums[i + 1];
+          const cp2x = isRel ? curX + nums[i + 2] : nums[i + 2];
+          const cp2y = isRel ? curY + nums[i + 3] : nums[i + 3];
+          curX = isRel ? curX + nums[i + 4] : nums[i + 4];
+          curY = isRel ? curY + nums[i + 5] : nums[i + 5];
+          shape.bezierCurveTo(cp1x, -cp1y, cp2x, -cp2y, curX, -curY);
+        }
+      } else if (type === 'Q' && nums.length >= 4) {
+        for (let i = 0; i < nums.length; i += 4) {
+          const cpx = isRel ? curX + nums[i] : nums[i];
+          const cpy = isRel ? curY + nums[i + 1] : nums[i + 1];
+          curX = isRel ? curX + nums[i + 2] : nums[i + 2];
+          curY = isRel ? curY + nums[i + 3] : nums[i + 3];
+          shape.quadraticCurveTo(cpx, -cpy, curX, -curY);
+        }
+      } else if (type === 'Z') {
+        shape.closePath();
+      }
+    });
+    return shape;
+  }
 
   // Kleurenkiezers per letter
   function syncColorPickers() {
@@ -1103,9 +1494,7 @@
     scheduleUpdateModel(true);
   });
 
-  // --- BALLOON GEOMETRY GENERATOR (Poisson Inflatie + Marching Squares + Taubin Smoothing) ---
-  // Elimineert Earcut driehoek-vouwen, facet-artefacten en contour-stekels voor een perfect glad en rond kussen-oppervlak
-
+  // --- BALLOON GEOMETRY GENERATOR (Poisson Inflatie + Hermite Smoothstep Relief) ---
   function drawPathCurves(ctx, pathObj, toX, toY) {
     if (!pathObj.curves || pathObj.curves.length === 0) {
       const pts = pathObj.getPoints ? pathObj.getPoints(96) : [];
@@ -1138,13 +1527,8 @@
         ctx.bezierCurveTo(toX(c.v1.x), toY(c.v1.y), toX(c.v2.x), toY(c.v2.y), toX(c.v3.x), toY(c.v3.y));
       } else if (c.isEllipseCurve || c.isArcCurve) {
         const pts = c.getPoints(48);
-        for (let p = 1; p < pts.length; p++) {
-          ctx.lineTo(toX(pts[p].x), toY(pts[p].y));
-        }
-      } else {
-        const pts = c.getPoints ? c.getPoints(48) : [];
-        for (let p = 1; p < pts.length; p++) {
-          ctx.lineTo(toX(pts[p].x), toY(pts[p].y));
+        for (let j = 0; j < pts.length; j++) {
+          ctx.lineTo(toX(pts[j].x), toY(pts[j].y));
         }
       }
     }
@@ -1298,7 +1682,6 @@
     const bk = new Int32Array(n).fill(-1);
     bq.forEach((q, idx) => { bk[q] = idx * 5; });
 
-    const t0 = performance.now();
     for (let it = 0; it < 5000; it++) {
       let md = 0;
       for (let q = 0; q < n; q++) {
@@ -1308,72 +1691,81 @@
           ? (u[j - 1] + u[j + 1] + u[j - W] + u[j + W] + 2) * 0.25 - u[j]
           : bw[bki] * u[j - 1] + bw[bki + 1] * u[j + 1] + bw[bki + 2] * u[j - W] + bw[bki + 3] * u[j + W] + bw[bki + 4] - u[j];
         u[j] += 1.9 * df;
-        const adf = df < 0 ? -df : df;
-        if (adf > md) md = adf;
+        if (Math.abs(df) > md) md = Math.abs(df);
       }
-      if (md < 0.005 || performance.now() - t0 > 2000) break;
+      if (md < 1e-4) break;
     }
 
-    const Hp = new Float32Array(N);
     let hm = 0;
+    const Hp = new Float32Array(N);
     for (let q = 0; q < n; q++) {
       const j = L[q];
-      const h = infl * Math.sqrt(u[j] > 0 ? u[j] : 0);
+      const h = Math.sqrt(Math.max(0, u[j])) * infl;
       Hp[j] = h;
       if (h > hm) hm = h;
     }
 
-    return { s, ins, Hp, hm };
+    return { Hp, ins, s, W, H, hm };
   }
 
-  function malla(f, g, flat = true, cut = 0) {
-    const { s, ins, Hp } = f, { W, H, ox, oy, res: r } = g, N = W * H;
-    const tI = new Int32Array(N).fill(-1);
-    const bI = new Int32Array(N).fill(-1);
-    const eI = new Int32Array(2 * N).fill(-1);
-    const P = [], I = [];
+  function malla(f, raster, flat = true, alisado = 0) {
+    const { Hp, ins, s, W, H } = f;
+    const { ox, oy, res } = raster;
+    const I = [];
+    const P = [];
+    const nids = new Int32Array(W * H).fill(-1);
+    const eids = new Int32Array(2 * W * H).fill(-1);
 
-    const V = (fx, fy, z) => {
-      P.push(ox + fx * r, oy - fy * r, z);
-      return ((P.length / 3 - 1) | 0);
+    const T = (j) => {
+      let id = nids[j];
+      if (id < 0) {
+        id = (P.length / 3) | 0;
+        nids[j] = id;
+        const x = ox + (j % W) * res;
+        const y = oy - ((j / W) | 0) * res;
+        P.push(x, y, Hp[j]);
+      }
+      return id;
     };
 
-    const X = (j) => j % W;
-    const Y = (j) => (j / W) | 0;
-
-    const T = (j) => tI[j] >= 0 ? tI[j] : (tI[j] = V(X(j), Y(j), Hp[j] * r));
-    const B = (j) => bI[j] >= 0 ? bI[j] : (bI[j] = V(X(j), Y(j), flat ? 0 : -Hp[j] * r));
-
-    const E = (p, q, key) => {
-      if (eI[key] >= 0) return eI[key];
-      const a = p < q ? p : q, b = p < q ? q : p;
-      const t = s[a] / (s[a] - s[b]);
-      const ax = a % W, ay = (a / W) | 0;
-      const bx = b % W, by = (b / W) | 0;
-      return (eI[key] = V(ax + (bx - ax) * t, ay + (by - ay) * t, 0));
+    const B = (j) => {
+      const x = ox + (j % W) * res;
+      const y = oy - ((j / W) | 0) * res;
+      const id = (P.length / 3) | 0;
+      P.push(x, y, 0);
+      return id;
     };
 
-    const L3 = (a, b) => Math.hypot(P[3 * a] - P[3 * b], P[3 * a + 1] - P[3 * b + 1], P[3 * a + 2] - P[3 * b + 2]);
+    const E = (a, b, k) => {
+      let id = eids[k];
+      if (id < 0) {
+        id = (P.length / 3) | 0;
+        eids[k] = id;
+        const sa = Math.abs(s[a]), sb = Math.abs(s[b]);
+        const ta = sb / (sa + sb), tb = sa / (sa + sb);
+        const xa = ox + (a % W) * res, ya = oy - ((a / W) | 0) * res;
+        const xb = ox + (b % W) * res, yb = oy - ((b / W) | 0) * res;
+        P.push(xa * ta + xb * tb, ya * ta + yb * tb, 0);
+      }
+      return id;
+    };
 
     const emit = (tp, bp) => {
-      const n = tp.length;
-      let r0 = 0;
-      if (n > 3) {
-        let best = 1e18;
-        for (let rIdx = 0; rIdx < n; rIdx++) {
-          let L = 0;
-          for (let q = 2; q < n - 1; q++) L += L3(tp[rIdx], tp[(rIdx + q) % n]);
-          if (L < best) { best = L; r0 = rIdx; }
+      for (let k = 1; k + 1 < tp.length; k++) I.push(tp[0], tp[k], tp[k + 1]);
+      const m = tp.length;
+      for (let k = 0; k < m; k++) {
+        const kn = (k + 1) % m;
+        if (tp[k] !== bp[k] || tp[kn] !== bp[kn]) {
+          I.push(tp[k], tp[kn], bp[kn]);
+          I.push(tp[k], bp[kn], bp[k]);
         }
       }
-      for (let q = 1; q < n - 1; q++) {
-        const a = r0, b = (r0 + q) % n, c = (r0 + q + 1) % n;
-        I.push(tp[a], tp[c], tp[b], bp[a], bp[b], bp[c]);
+      if (flat) {
+        for (let k = 1; k + 1 < bp.length; k++) I.push(bp[0], bp[k + 1], bp[k]);
       }
     };
 
-    const yE = cut || H - 1;
-    for (let y = 0; y < yE; y++) {
+    for (let y = 0; y < H - 1; y++) {
       for (let x = 0; x < W - 1; x++) {
         const n0 = y * W + x, n1 = n0 + 1, n2 = n0 + W + 1, n3 = n0 + W;
         const c = ins[n0] | (ins[n1] << 1) | (ins[n2] << 2) | (ins[n3] << 3);
@@ -1465,12 +1857,181 @@
     }
   }
 
+  function applySurfaceRelief(f, raster, pattern, style) {
+    if (pattern === 'smooth' && style !== 'foil') return;
+    const W = raster.W, H = raster.H, N = W * H;
+    const maxH = f.hm || 1;
+    const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 1.6);
+    const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
+
+    for (let j = 0; j < N; j++) {
+      if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+      const normH = f.Hp[j] / maxH;
+      // Hermite smoothstep edge fade
+      const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.22) / 0.35));
+      const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
+      if (pWeight <= 0) continue;
+
+      const px = j % W, py = (j / W) | 0;
+      const xMM = raster.ox + px * raster.res;
+      const yMM = raster.oy - py * raster.res;
+
+      if (style === 'foil') {
+        const foilWrinkle = Math.sin(xMM * 0.45) * Math.cos(yMM * 0.45) * 0.20;
+        f.Hp[j] = Math.max(0.1, f.Hp[j] + foilWrinkle * pWeight);
+      }
+
+      if (pattern === 'stars_crescent' || pattern === 'stars') {
+        const sc = patternScale;
+        const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
+        const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
+        // Crescent Halve Maantje + Sterretje
+        const rCrescentOuter = Math.sqrt(cellX * cellX + cellY * cellY);
+        const rCrescentInner = Math.sqrt((cellX - sc * 0.18) * (cellX - sc * 0.18) + cellY * cellY);
+        const isCrescent = (rCrescentOuter < sc * 0.35) && (rCrescentInner > sc * 0.22);
+        const starDist = Math.abs(cellX + sc * 0.2) + Math.abs(cellY - sc * 0.2);
+        const isStar = starDist < sc * 0.14;
+        if (isCrescent || isStar) {
+          f.Hp[j] += 0.75 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'daisies') {
+        const sc = patternScale;
+        const cellX = ((xMM % sc) + sc) % sc - sc * 0.5;
+        const cellY = ((yMM % sc) + sc) % sc - sc * 0.5;
+        const r = Math.sqrt(cellX * cellX + cellY * cellY);
+        const angle = Math.atan2(cellY, cellX);
+        const petals = Math.sin(angle * 6);
+        if (r < sc * 0.12 || (r < sc * 0.38 && petals > 0.3)) {
+          f.Hp[j] += 0.8 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'hearts') {
+        const sc = patternScale;
+        const hx = (((xMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.45);
+        const hy = (((yMM % sc) + sc) % sc - sc * 0.5) / (sc * 0.45);
+        const heartEq = Math.pow(hx, 2) + Math.pow(hy - Math.sqrt(Math.abs(hx)), 2);
+        if (heartEq < 0.65) {
+          f.Hp[j] += 0.85 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'knit') {
+        const freq = 6.28 / patternScale;
+        const knit = Math.sin((xMM + yMM) * freq) * Math.cos((xMM - yMM) * freq);
+        f.Hp[j] += knit * 0.55 * depthMultiplier * pWeight;
+      } else if (pattern === 'dots') {
+        const sc = patternScale;
+        const dx = ((xMM % sc) + sc) % sc - sc * 0.5;
+        const dy = ((yMM % sc) + sc) % sc - sc * 0.5;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < sc * 0.28) {
+          const bump = Math.cos((dist / (sc * 0.28)) * Math.PI * 0.5);
+          f.Hp[j] += bump * 0.85 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'fuzzy') {
+        const freq = 3.5;
+        const noise = Math.sin(xMM * freq * 1.3) * Math.cos(yMM * freq * 1.7) +
+                      Math.sin((xMM + yMM) * freq * 0.8) * 0.5;
+        f.Hp[j] += noise * 0.45 * depthMultiplier * pWeight;
+      } else if (pattern === 'swirl') {
+        const r = Math.sqrt(xMM * xMM + yMM * yMM);
+        const theta = Math.atan2(yMM, xMM);
+        const swirl = Math.sin(theta * 4 + r * 0.25);
+        if (swirl > 0.2) {
+          f.Hp[j] += swirl * 0.65 * depthMultiplier * pWeight;
+        }
+      } else if (pattern === 'lines') {
+        const freq = 6.28 / (patternScale * 0.65);
+        const line = Math.sin((xMM + yMM * 0.5) * freq);
+        if (line > 0.15) {
+          f.Hp[j] += line * 0.75 * depthMultiplier * pWeight;
+        }
+      }
+    }
+  }
+
+  function applyOrganoidVoxelFilter(f, raster) {
+    const W = raster.W, H = raster.H, N = W * H;
+    const cellType = document.getElementById('organoidCellType')?.value || 'round';
+    const cellCount = parseInt(document.getElementById('organoidCount')?.value || 28);
+    const strutThickness = parseFloat(document.getElementById('organoidThickness')?.value || 2.8);
+    const rimWidth = parseFloat(document.getElementById('organoidRim')?.value || 5.0);
+
+    const boundsWidth = W * raster.res;
+    const boundsHeight = H * raster.res;
+    const centers = [];
+    const seed = 12345;
+    for (let i = 0; i < cellCount; i++) {
+      const rx = (Math.sin(i * 12.9898 + seed) * 43758.5453) % 1;
+      const ry = (Math.cos(i * 78.233 + seed) * 43758.5453) % 1;
+      centers.push({
+        x: raster.ox + Math.abs(rx) * boundsWidth,
+        y: raster.oy - Math.abs(ry) * boundsHeight
+      });
+    }
+
+    const rimPixels = Math.ceil(rimWidth / raster.res);
+
+    for (let j = 0; j < N; j++) {
+      if (!f.ins[j]) continue;
+      const px = j % W, py = (j / W) | 0;
+
+      // Randafwerking: behoud een zuivere, massieve en gladde wand rond de omtrek
+      let isRim = false;
+      if (px < rimPixels || px >= W - rimPixels || py < rimPixels || py >= H - rimPixels) {
+        isRim = true;
+      } else {
+        for (let dy = -rimPixels; dy <= rimPixels; dy += 2) {
+          for (let dx = -rimPixels; dx <= rimPixels; dx += 2) {
+            const nj = (py + dy) * W + (px + dx);
+            if (!f.ins[nj]) { isRim = true; break; }
+          }
+          if (isRim) break;
+        }
+      }
+
+      if (isRim) {
+        // Buitenrand blijft 100% behouden en glad
+        continue;
+      }
+
+      const xMM = raster.ox + px * raster.res;
+      const yMM = raster.oy - py * raster.res;
+
+      let d1 = Infinity, d2 = Infinity;
+      for (let c = 0; c < centers.length; c++) {
+        const dx = xMM - centers[c].x;
+        const dy = yMM - centers[c].y;
+        let dist = 0;
+        if (cellType === 'round' || cellType === 'random') {
+          dist = Math.sqrt(dx * dx + dy * dy);
+        } else if (cellType === 'triangle') {
+          dist = Math.max(Math.abs(dx) * 0.866 + dy * 0.5, -dy);
+        } else if (cellType === 'hexagon') {
+          dist = Math.max(Math.abs(dx), Math.abs(dx) * 0.5 + Math.abs(dy) * 0.866);
+        }
+
+        if (dist < d1) {
+          d2 = d1;
+          d1 = dist;
+        } else if (dist < d2) {
+          d2 = dist;
+        }
+      }
+
+      const voronoiWall = d2 - d1;
+      if (voronoiWall < strutThickness * 0.5) {
+        // Wand / strut van de organoid
+        f.Hp[j] = Math.max(f.Hp[j], 4.0);
+      } else {
+        // Holte in organoid cel
+        f.Hp[j] = 0;
+        f.ins[j] = 0;
+      }
+    }
+  }
+
   function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, style, pattern) {
     if (!shapes || shapes.length === 0) return null;
 
-    // Grid-resolutie in mm: 0.40 - 0.55 mm geeft super gladde curven en snelle berekening onder 35ms
     const res = Math.max(0.36, Math.min(0.55, size / 150));
-    // Dichtheid / Puffyness: maakt de lettertrajecten voller/dikker voor het opblazen
     const strokeWidth = Math.max(0.4, (inflate - 2) * 0.30 + (density || 0));
 
     const raster = rasterFromShapes(shapes, res, strokeWidth, 4);
@@ -1485,47 +2046,15 @@
     const f = inflar(raster.a, raster.W, raster.H, infl);
     if (!f) return null;
 
-    // Oppervlakte-reliëf / patronen toepassen met soepele rand-overgang (Hermite smoothstep)
-    if (pattern !== 'smooth' || style === 'foil') {
-      const W = raster.W, H = raster.H, N = W * H;
-      const maxH = f.hm || 1;
-      for (let j = 0; j < N; j++) {
-        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
-        const normH = f.Hp[j] / maxH;
-        // Hermite smoothstep edge fade: vervaagt het patroon geleidelijk naar 0 bij de buitenrand,
-        // zodat de omtrek van de letter 100% strak, glad en zonder stekels of trapjes blijft
-        const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.20) / 0.35));
-        const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
-        if (pWeight <= 0) continue;
-
-        const px = j % W, py = (j / W) | 0;
-        const xMM = raster.ox + px * res;
-        const yMM = raster.oy - py * res;
-
-        if (style === 'foil') {
-          const foilWrinkle = Math.sin(xMM * 0.45) * Math.cos(yMM * 0.45) * 0.18;
-          f.Hp[j] = Math.max(0.1, f.Hp[j] + foilWrinkle * pWeight);
-        }
-
-        if (pattern === 'stars') {
-          const wave = Math.sin(xMM * 0.9) * Math.sin(yMM * 0.9);
-          if (wave > 0.65) f.Hp[j] += 0.55 * pWeight;
-        } else if (pattern === 'hearts') {
-          const hx = ((xMM % 10) + 10) % 10 - 5;
-          const hy = ((yMM % 10) + 10) % 10 - 5;
-          const heartEq = Math.pow(hx * 0.22, 2) + Math.pow(hy * 0.22 - Math.sqrt(Math.abs(hx * 0.22)), 2);
-          if (heartEq < 0.6) f.Hp[j] += 0.5 * pWeight;
-        } else if (pattern === 'knit') {
-          const knit = Math.sin((xMM + yMM) * 1.1) * Math.cos((xMM - yMM) * 1.1);
-          f.Hp[j] += knit * 0.35 * pWeight;
-        }
-      }
+    if (currentStudio === 'organoid') {
+      applyOrganoidVoxelFilter(f, raster);
+    } else {
+      applySurfaceRelief(f, raster, pattern, style);
     }
 
     const meshData = malla(f, raster, true, 0);
     const pos = meshData.pos;
 
-    // Schaal Z nauwkeurig naar de door de gebruiker gekozen hoogte (mm)
     let maxZ = 0;
     for (let i = 2; i < pos.length; i += 3) {
       if (pos[i] > maxZ) maxZ = pos[i];
@@ -1559,19 +2088,14 @@
       bevelSize: 0.5,
       bevelThickness: 0.5
     });
-    const merged = BufferGeometryUtils.mergeVertices(geo, 0.05);
-    geo.dispose();
-    merged.computeBoundingBox();
-    const minZ = merged.boundingBox.min.z;
-    merged.translate(0, 0, -minZ); // Vlakke achterkant precies op Z = 0
-    merged.computeVertexNormals();
-    return merged;
+    geo.center();
+    return geo;
   }
 
+  // --- HOOFD MODEL UPDATE ---
   function updateModel() {
-    if (!loadedFont) return;
+    if (!loadedFont && !customSvgShapes) return;
 
-    // Ruim direct alle GPU buffers en materialen op
     disposeHierarchy(modelGroup);
     while (modelGroup.children.length > 0) {
       modelGroup.remove(modelGroup.children[0]);
@@ -1587,7 +2111,9 @@
     const domeHeight = parseFloat(document.getElementById('domeInput').value);
     const spacing = parseFloat(document.getElementById('spacingInput').value);
     const mountType = document.getElementById('mountInput').value;
-    const pattern = document.getElementById('patternInput').value;
+    const pattern = (currentStudio === 'pattern')
+      ? document.getElementById('patternPresetSelect').value
+      : document.getElementById('patternInput').value;
 
     let roughness = 0.35;
     let metalness = 0.05;
@@ -1606,136 +2132,156 @@
       metalness = 0.85;
     }
 
-    let currentX = 0;
-    let currentY = 0;
-
-    const isArabic = isArabicText(text);
-    let chars = [];
-    if (isArabic) {
-      const reshaped = reshapeArabic(text);
-      if (currentLayout === 'vertical') {
-        chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
-      } else {
-        // In Three.js X loopt van links naar rechts.
-        // Voor Arabisch (RTL) schrijven we van rechts naar links:
-        // Door de reshaped tekens om te keren verschijnt de eerste letter rechts en opeenvolgende letters links.
-        chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx })).reverse();
+    // Als custom SVG geüpload is, extrudeer/blaas de SVG direct op
+    if (customSvgShapes && customSvgShapes.length > 0) {
+      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
+      if (balloonGeo) {
+        balloonGeo.computeBoundingBox();
+        const mat = new THREE.MeshStandardMaterial({
+          color: letterColors[0] || jannahPalette[0],
+          roughness: roughness,
+          metalness: metalness
+        });
+        const mesh = new THREE.Mesh(balloonGeo, mat);
+        modelGroup.add(mesh);
       }
     } else {
-      chars = [...text].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
+      let currentX = 0;
+      let currentY = 0;
+
+      const isArabic = isArabicText(text);
+      let chars = [];
+      if (isArabic) {
+        const reshaped = reshapeArabic(text);
+        if (currentLayout === 'vertical') {
+          chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
+        } else {
+          chars = [...reshaped].map((char, originalIdx) => ({ char, colorIdx: originalIdx })).reverse();
+        }
+      } else {
+        chars = [...text].map((char, originalIdx) => ({ char, colorIdx: originalIdx }));
+      }
+
+      const isDiacritic = (c) => (c >= '\uFE70' && c <= '\uFE7F') || (c >= '\u064B' && c <= '\u065F') || c === '\u0670';
+
+      let lastBaseCharX = 0;
+      let lastBaseCharWidth = size * 0.5;
+      let lastBaseCharHeight = size * 0.7;
+
+      chars.forEach(({ char, colorIdx }, idx) => {
+        if (char === ' ') {
+          if (currentLayout === 'vertical') {
+            currentY -= size * 0.45;
+          } else {
+            currentX += size * 0.35 + spacing;
+          }
+          return;
+        }
+
+        let shapes = null;
+        try {
+          shapes = loadedFont.generateShapes(char, size);
+        } catch (e) {
+          shapes = null;
+        }
+        if (!shapes || shapes.length === 0) return;
+
+        if (char !== '?' && loadedFont.data && loadedFont.data.glyphs && loadedFont.data.glyphs['?']) {
+          const qGlyph = loadedFont.data.glyphs['?'];
+          const curGlyph = loadedFont.data.glyphs[char];
+          if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
+        }
+
+        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
+        if (!balloonGeo) return;
+
+        balloonGeo.computeBoundingBox();
+        const charWidth = balloonGeo.boundingBox.max.x - balloonGeo.boundingBox.min.x;
+        const charHeight = balloonGeo.boundingBox.max.y - balloonGeo.boundingBox.min.y;
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length],
+          roughness: roughness,
+          metalness: metalness
+        });
+
+        const letterGroup = new THREE.Group();
+        letterGroup.name = `letter_${idx}_${char}`;
+
+        const mesh = new THREE.Mesh(balloonGeo, mat);
+
+        if (currentLayout === 'vertical') {
+          mesh.position.x = -balloonGeo.boundingBox.min.x - (charWidth / 2);
+          mesh.position.y = -balloonGeo.boundingBox.min.y;
+          letterGroup.add(mesh);
+
+          if (mountType === 'hanging') {
+            const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
+            const loopMesh = new THREE.Mesh(loop, mat);
+            loopMesh.position.set(0, charHeight + 1.5, 0);
+            letterGroup.add(loopMesh);
+          }
+
+          if (mountType === 'magnet' || mountType === 'keyhole') {
+            const outer = mountType === 'magnet' ? 7 : 5.5;
+            const inner = mountType === 'magnet' ? 5.1 : 2.5;
+            const mountRing = createLoop(outer, inner, 2.4);
+            const mountMesh = new THREE.Mesh(mountRing, mat);
+            mountMesh.position.set(0, charHeight / 2, 0);
+            letterGroup.add(mountMesh);
+          }
+
+          letterGroup.position.set(0, currentY - charHeight, 0);
+          modelGroup.add(letterGroup);
+          currentY -= (charHeight + (isArabic ? spacing * 0.2 : spacing));
+        } else {
+          mesh.position.x = -balloonGeo.boundingBox.min.x;
+          mesh.position.y = -balloonGeo.boundingBox.min.y;
+          letterGroup.add(mesh);
+
+          if (mountType === 'hanging') {
+            const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
+            const loopMesh = new THREE.Mesh(loop, mat);
+            loopMesh.position.set(charWidth / 2, charHeight + 1.5, 0);
+            letterGroup.add(loopMesh);
+          }
+
+          if (mountType === 'magnet' || mountType === 'keyhole') {
+            const outer = mountType === 'magnet' ? 7 : 5.5;
+            const inner = mountType === 'magnet' ? 5.1 : 2.5;
+            const mountRing = createLoop(outer, inner, 2.4);
+            const mountMesh = new THREE.Mesh(mountRing, mat);
+            mountMesh.position.set(charWidth / 2, charHeight / 2, 0);
+            letterGroup.add(mountMesh);
+          }
+
+          if (isArabic && isDiacritic(char)) {
+            // Leesteken (Tashkeel) verticaal verankeren boven of onder de voorgaande letter
+            const isKasra = char === '\uFE7A' || char === '\uFE74' || char === '\u0650' || char === '\u064D';
+            const markX = lastBaseCharX + (lastBaseCharWidth * 0.5) - (charWidth * 0.5);
+            const markY = isKasra ? -charHeight * 0.8 : lastBaseCharHeight * 0.95;
+            letterGroup.position.set(markX, markY, 0);
+          } else {
+            letterGroup.position.set(currentX, 0, 0);
+            lastBaseCharX = currentX;
+            lastBaseCharWidth = charWidth;
+            lastBaseCharHeight = charHeight;
+          }
+
+          modelGroup.add(letterGroup);
+
+          if (isArabic) {
+            if (!isDiacritic(char)) {
+              currentX += Math.max(charWidth * 0.82, charWidth - inflate * 0.4);
+            }
+          } else {
+            currentX += charWidth + spacing;
+          }
+        }
+      });
     }
 
-    // Voor Arabische tekst worden letters van hetzelfde woord aaneengeschakeld (zonder tussenruimte)
-    // Tussenruimte / spacing wordt enkel toegepast tussen afzonderlijke woorden of bij LTR tekst.
-    const isDiacritic = (c) => (c >= '\uFE70' && c <= '\uFE7F') || (c >= '\u064B' && c <= '\u065F') || c === '\u0670';
-
-    chars.forEach(({ char, colorIdx }, idx) => {
-      if (char === ' ') {
-        if (currentLayout === 'vertical') {
-          currentY -= size * 0.45;
-        } else {
-          currentX += size * 0.35 + spacing;
-        }
-        return;
-      }
-
-      let shapes = null;
-      try {
-        shapes = loadedFont.generateShapes(char, size);
-      } catch (e) {
-        shapes = null;
-      }
-      if (!shapes || shapes.length === 0) return;
-
-      // Filter vraagtekens '?' veroorzaakt door ontbrekende glyphs in custom/niet-ondersteunde lettertypes
-      if (char !== '?' && loadedFont.data && loadedFont.data.glyphs && loadedFont.data.glyphs['?']) {
-        const qGlyph = loadedFont.data.glyphs['?'];
-        const curGlyph = loadedFont.data.glyphs[char];
-        if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
-      }
-
-      const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, currentStyle, pattern);
-      if (!balloonGeo) return;
-
-      balloonGeo.computeBoundingBox();
-      const charWidth = balloonGeo.boundingBox.max.x - balloonGeo.boundingBox.min.x;
-      const charHeight = balloonGeo.boundingBox.max.y - balloonGeo.boundingBox.min.y;
-
-      const mat = new THREE.MeshStandardMaterial({
-        color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length],
-        roughness: roughness,
-        metalness: metalness
-      });
-
-      const letterGroup = new THREE.Group();
-      letterGroup.name = `letter_${idx}_${char}`;
-
-      const mesh = new THREE.Mesh(balloonGeo, mat);
-
-      if (currentLayout === 'vertical') {
-        mesh.position.x = -balloonGeo.boundingBox.min.x - (charWidth / 2);
-        mesh.position.y = -balloonGeo.boundingBox.min.y;
-        letterGroup.add(mesh);
-
-        if (mountType === 'hanging') {
-          const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
-          const loopMesh = new THREE.Mesh(loop, mat);
-          loopMesh.position.set(0, charHeight + 1.5, 0);
-          letterGroup.add(loopMesh);
-        }
-
-        if (mountType === 'magnet' || mountType === 'keyhole') {
-          const outer = mountType === 'magnet' ? 7 : 5.5;
-          const inner = mountType === 'magnet' ? 5.1 : 2.5;
-          const mountRing = createLoop(outer, inner, 2.4);
-          const mountMesh = new THREE.Mesh(mountRing, mat);
-          mountMesh.position.set(0, charHeight / 2, 0);
-          letterGroup.add(mountMesh);
-        }
-
-        letterGroup.position.set(0, currentY - charHeight, 0);
-        modelGroup.add(letterGroup);
-        currentY -= (charHeight + (isArabic ? spacing * 0.2 : spacing));
-      } else {
-        mesh.position.x = -balloonGeo.boundingBox.min.x;
-        mesh.position.y = -balloonGeo.boundingBox.min.y;
-        letterGroup.add(mesh);
-
-        if (mountType === 'hanging') {
-          const loop = createLoop(4.5, 2.2, Math.min(4, totalHeight * 0.4));
-          const loopMesh = new THREE.Mesh(loop, mat);
-          loopMesh.position.set(charWidth / 2, charHeight + 1.5, 0);
-          letterGroup.add(loopMesh);
-        }
-
-        if (mountType === 'magnet' || mountType === 'keyhole') {
-          const outer = mountType === 'magnet' ? 7 : 5.5;
-          const inner = mountType === 'magnet' ? 5.1 : 2.5;
-          const mountRing = createLoop(outer, inner, 2.4);
-          const mountMesh = new THREE.Mesh(mountRing, mat);
-          mountMesh.position.set(charWidth / 2, charHeight / 2, 0);
-          letterGroup.add(mountMesh);
-        }
-
-        letterGroup.position.set(currentX, 0, 0);
-        modelGroup.add(letterGroup);
-
-        if (isArabic) {
-          // Bij Arabisch verbinden de letters van hetzelfde woord met een lichte overlap (-15%)
-          // zodat het één aaneengesloten vloeiend 3D-woord vormt. Diakrieten schuiven mee met de letter.
-          if (isDiacritic(char)) {
-            currentX += charWidth * 0.3;
-          } else {
-            currentX += Math.max(charWidth * 0.82, charWidth - inflate * 0.4);
-          }
-        } else {
-          currentX += charWidth + spacing;
-        }
-      }
-    });
-
-    // Sleutelhangerbevestiging toevoegen
-    if (mountType === 'keychain' && text.trim().length > 0) {
+    if (mountType === 'keychain' && modelGroup.children.length > 0) {
       const boxNow = new THREE.Box3().setFromObject(modelGroup);
       const firstMat = new THREE.MeshStandardMaterial({
         color: letterColors[0] || jannahPalette[0],
@@ -1753,7 +2299,6 @@
       modelGroup.add(ringMesh);
     }
 
-    // Exacte centrering in het 3D-venster
     modelGroup.updateMatrixWorld(true);
     const finalBox = new THREE.Box3().setFromObject(modelGroup);
     const center = new THREE.Vector3();
@@ -1761,7 +2306,7 @@
 
     modelGroup.position.x = -center.x;
     modelGroup.position.y = -center.y;
-    modelGroup.position.z = -finalBox.min.z; // Vlakke achterkant rust exact op Z = 0 van het printbed
+    modelGroup.position.z = -finalBox.min.z;
     modelGroup.updateMatrixWorld(true);
 
     const w = Math.round(finalBox.max.x - finalBox.min.x);
@@ -1769,12 +2314,12 @@
     const d = Math.round(finalBox.max.z - finalBox.min.z);
     document.getElementById('dimBadge').textContent = `Afmetingen: ${w} × ${h} × ${d} mm | Vlakke achterkant (Geen supports)`;
 
-    // Automatisch camera zoomen en centreren
     fitCameraToModel();
   }
 
-  // Event listeners met real-time slider labels en debounced rendering
+  // Event listeners
   document.getElementById('textInput').addEventListener('input', () => {
+    customSvgShapes = null;
     syncColorPickers();
     scheduleUpdateModel(false);
   });
@@ -1785,22 +2330,30 @@
     { id: 'inflateInput', valId: 'inflateVal' },
     { id: 'densityInput', valId: 'densityVal' },
     { id: 'domeInput', valId: 'domeVal' },
-    { id: 'spacingInput', valId: 'spacingVal' }
+    { id: 'spacingInput', valId: 'spacingVal' },
+    { id: 'organoidCount', valId: 'organoidCountVal' },
+    { id: 'organoidThickness', valId: 'organoidThicknessVal' },
+    { id: 'organoidRim', valId: 'organoidRimVal' },
+    { id: 'patternScale', valId: 'patternScaleVal' },
+    { id: 'patternDepth', valId: 'patternDepthVal' }
   ];
 
   sliders.forEach(({ id, valId }) => {
     const input = document.getElementById(id);
+    if (!input) return;
     input.addEventListener('input', (e) => {
-      document.getElementById(valId).textContent = e.target.value;
+      const valEl = document.getElementById(valId);
+      if (valEl) valEl.textContent = e.target.value;
       scheduleUpdateModel(false);
     });
   });
 
-  ['mountInput', 'patternInput'].forEach((id) => {
-    document.getElementById(id).addEventListener('change', () => scheduleUpdateModel(true));
+  ['mountInput', 'patternInput', 'patternPresetSelect', 'organoidCellType', 'organoidBaseShape'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => scheduleUpdateModel(true));
   });
 
-  // STL Export functionaliteit
+  // STL Export
   function downloadSTL(object3D, filename) {
     const exporter = new STLExporter();
     const stlData = exporter.parse(object3D, { binary: true });
@@ -1813,14 +2366,14 @@
   }
 
   document.getElementById('exportAllBtn').addEventListener('click', () => {
-    const rawName = (document.getElementById('textInput').value || 'bubble').toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const safeName = rawName || 'bubble';
-    downloadSTL(modelGroup, `${safeName}_${currentStyle}_${currentLayout}.stl`);
+    const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const safeName = rawName || 'muse_model';
+    downloadSTL(modelGroup, `${safeName}_${currentStyle}.stl`);
   });
 
   document.getElementById('exportSeparateBtn').addEventListener('click', () => {
-    const rawName = (document.getElementById('textInput').value || 'bubble').toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const baseName = rawName || 'bubble';
+    const rawName = (document.getElementById('textInput').value || 'muse').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const baseName = rawName || 'muse';
     let count = 0;
     modelGroup.children.forEach((child) => {
       if (child.name && child.name.startsWith('letter_')) {
@@ -1829,6 +2382,112 @@
         downloadSTL(child, `${baseName}_${count}_${char}.stl`);
       }
     });
+  });
+
+  // --- STEP (.step) CAD EXPORTER (ISO 10303-21 Faceted B-Rep Solid) ---
+  function exportSTEPFile(object3D, filename) {
+    showToast('⏳ STEP CAD bestand genereren...', 2500);
+    const triangles = [];
+
+    object3D.updateMatrixWorld(true);
+    object3D.traverse((child) => {
+      if (child.isMesh && child.geometry) {
+        const geo = child.geometry;
+        const pos = geo.attributes.position;
+        const idx = geo.index;
+        const matrix = child.matrixWorld;
+
+        if (idx) {
+          for (let i = 0; i < idx.count; i += 3) {
+            const i1 = idx.getX(i);
+            const i2 = idx.getX(i + 1);
+            const i3 = idx.getX(i + 2);
+            const v1 = new THREE.Vector3(pos.getX(i1), pos.getY(i1), pos.getZ(i1)).applyMatrix4(matrix);
+            const v2 = new THREE.Vector3(pos.getX(i2), pos.getY(i2), pos.getZ(i2)).applyMatrix4(matrix);
+            const v3 = new THREE.Vector3(pos.getX(i3), pos.getY(i3), pos.getZ(i3)).applyMatrix4(matrix);
+            triangles.push([v1, v2, v3]);
+          }
+        } else {
+          for (let i = 0; i < pos.count; i += 3) {
+            const v1 = new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).applyMatrix4(matrix);
+            const v2 = new THREE.Vector3(pos.getX(i + 1), pos.getY(i + 1), pos.getZ(i + 1)).applyMatrix4(matrix);
+            const v3 = new THREE.Vector3(pos.getX(i + 2), pos.getY(i + 2), pos.getZ(i + 2)).applyMatrix4(matrix);
+            triangles.push([v1, v2, v3]);
+          }
+        }
+      }
+    });
+
+    if (triangles.length === 0) {
+      showToast('⚠️ Geen 3D geometrie om te exporteren');
+      return;
+    }
+
+    const dateStr = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    let step = `ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('MUSE Atelier Factory 3D STEP Model','Faceted B-Rep Solid'),'2;1');
+FILE_NAME('${filename}','${dateStr}',('MUSE Atelier'),('MUSE Atelier Factory'),'MUSE CAD Exporter','MUSE Studio','');
+FILE_SCHEMA(('CONFIG_CONTROL_DESIGN','AP214'));
+ENDSEC;
+DATA;
+#1=APPLICATION_CONTEXT('core data for automotive mechanical design processes');
+#2=APPLICATION_PROTOCOL_DEFINITION('international standard','config_control_design',1994,#1);
+#3=PRODUCT_CONTEXT('',#1,'mechanical');
+#4=PRODUCT('MUSE_OBJECT','MUSE_OBJECT','MUSE Atelier 3D Design',(#3));
+#5=PRODUCT_DEFINITION_FORMATION('','',#4);
+#6=PRODUCT_DEFINITION('design','',#5,#3);
+#7=PRODUCT_DEFINITION_SHAPE('','',#6);
+#8=CARTESIAN_POINT('',(0.,0.,0.));
+#9=DIRECTION('',(0.,0.,1.));
+#10=DIRECTION('',(1.,0.,0.));
+#11=AXIS2_PLACEMENT_3D('',#8,#9,#10);
+#12=MANIFOLD_SURFACE_SHAPE_REPRESENTATION('MUSE_SURFACE',(#11,#20),#13);
+#13=(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#14)) GLOBAL_UNIT_ASSIGNED_CONTEXT((#15,#16,#17)) REPRESENTATION_CONTEXT('','3D'));
+#14=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-04),#15,'distance_accuracy_value','confusion accuracy');
+#15=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));
+#16=(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));
+#17=(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT());
+#18=SHAPE_DEFINITION_REPRESENTATION(#7,#12);
+#20=SHELL_BASED_SURFACE_MODEL('SHELL_MODEL',(#21));
+`;
+
+    let entityId = 30;
+    const faceIds = [];
+
+    triangles.forEach(([v1, v2, v3]) => {
+      const p1 = entityId++;
+      const p2 = entityId++;
+      const p3 = entityId++;
+      const polyId = entityId++;
+      const loopId = entityId++;
+      const faceId = entityId++;
+
+      step += `#${p1}=CARTESIAN_POINT('',(${v1.x.toFixed(4)},${v1.y.toFixed(4)},${v1.z.toFixed(4)}));\n`;
+      step += `#${p2}=CARTESIAN_POINT('',(${v2.x.toFixed(4)},${v2.y.toFixed(4)},${v2.z.toFixed(4)}));\n`;
+      step += `#${p3}=CARTESIAN_POINT('',(${v3.x.toFixed(4)},${v3.y.toFixed(4)},${v3.z.toFixed(4)}));\n`;
+      step += `#${polyId}=POLY_LOOP('',(#${p1},#${p2},#${p3}));\n`;
+      step += `#${loopId}=FACE_OUTER_BOUND('',#${polyId},.T.);\n`;
+      step += `#${faceId}=FACE_SURFACE('',(#${loopId}),#11,.T.);\n`;
+      faceIds.push(`#${faceId}`);
+    });
+
+    step += `#21=OPEN_SHELL('MUSE_FACETED_SHELL',(${faceIds.join(',')}));\n`;
+    step += `ENDSEC;\nEND-ISO-10303-21;\n`;
+
+    const blob = new Blob([step], { type: 'application/step' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showToast(`📐 STEP CAD opgeslagen als ${filename}!`);
+  }
+
+  document.getElementById('exportStepBtn').addEventListener('click', () => {
+    const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const safeName = rawName || 'muse_model';
+    exportSTEPFile(modelGroup, `${safeName}_${currentStyle}.step`);
   });
 
   // Snelle Voorinstellingen (Quick Presets)
@@ -1917,6 +2576,19 @@
       dome: 9.0,
       spacing: 4,
       mount: 'none'
+    },
+    'arabic_noto': {
+      text: 'مُحَمَّد',
+      font: 'noto_naskh',
+      style: 'puffy',
+      pattern: 'stars_crescent',
+      size: 90,
+      height: 15,
+      inflate: 6.5,
+      density: 3.5,
+      dome: 9.0,
+      spacing: 4,
+      mount: 'none'
     }
   };
 
@@ -1993,6 +2665,7 @@
       const fontSelect = document.getElementById('fontSelect');
       fontSelect.value = data.font;
       setFontByKey(data.font);
+      renderFontGrid();
     } else {
       syncColorPickers();
       scheduleUpdateModel(true);
@@ -2008,11 +2681,11 @@
     }
   });
 
-  // SQL Preset Export & Import Functionaliteit
+  // SQL Preset Export & Import
   function generatePresetSQL() {
-    const rawName = document.getElementById('presetNameInput').value.trim() || 'Bubble_Letter';
+    const rawName = document.getElementById('presetNameInput').value.trim() || 'MUSE_Model';
     const safeName = rawName.replace(/'/g, "''");
-    const text = document.getElementById('textInput').value.trim() || 'Bubble';
+    const text = document.getElementById('textInput').value.trim() || 'MUSE';
     const safeText = text.replace(/'/g, "''");
     const layout = currentLayout;
     const font = document.getElementById('fontSelect').value;
@@ -2021,19 +2694,14 @@
     const size = parseFloat(document.getElementById('sizeInput').value);
     const height = parseFloat(document.getElementById('heightInput').value);
     const inflate = parseFloat(document.getElementById('inflateInput').value);
-    const density = parseFloat(document.getElementById('densityInput').value);
+    const density = parseFloat(document.getElementById('densityInput').value || 3.5);
     const dome = parseFloat(document.getElementById('domeInput').value);
     const spacing = parseFloat(document.getElementById('spacingInput').value);
     const mount = document.getElementById('mountInput').value;
     const colorsJson = JSON.stringify(letterColors).replace(/'/g, "''");
-    const dateStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+    const dateStr = new Date().toISOString();
 
-    return `-- ========================================================
--- Bubble letter factory
--- Preset: ${safeName}
--- Export Datum: ${dateStr}
--- ========================================================
-
+    return `-- MUSE atelier factory Preset SQL Dump
 CREATE TABLE IF NOT EXISTS bubble_presets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -2125,19 +2793,12 @@ INSERT INTO bubble_presets (
       });
       return result;
     }
-
-    const jsonMatch = sqlText.match(/\{[\s\S]*"size"[\s\S]*\}/);
-    if (jsonMatch) {
-      try {
-        return JSON.parse(jsonMatch[0]);
-      } catch (e) {}
-    }
     return null;
   }
 
   document.getElementById('exportSqlBtn').addEventListener('click', () => {
     const sql = generatePresetSQL();
-    const rawName = document.getElementById('presetNameInput').value.trim() || 'bubble_preset';
+    const rawName = document.getElementById('presetNameInput').value.trim() || 'muse_preset';
     const filename = `${rawName.toLowerCase().replace(/[^a-z0-9]/g, '_')}.sql`;
     const blob = new Blob([sql], { type: 'application/sql;charset=utf-8' });
     const link = document.createElement('a');
@@ -2163,13 +2824,13 @@ INSERT INTO bubble_presets (
         const sqlText = evt.target.result;
         const data = parsePresetSQL(sqlText);
         if (!data || Object.keys(data).length === 0) {
-          throw new Error('Geen geldige SQL preset gevonden');
+          throw new Error('Geen geldige SQL preset');
         }
         applyPresetData(data);
         showToast(`✨ Preset "${data.name || file.name}" succesvol geïmporteerd!`);
       } catch (err) {
         console.error('Fout bij importeren SQL:', err);
-        alert('Kon het SQL-bestand niet inlezen. Controleer of het een geldige preset is.');
+        alert('Kon het SQL-bestand niet inlezen.');
       }
     };
     reader.readAsText(file);
@@ -2180,25 +2841,11 @@ INSERT INTO bubble_presets (
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(sql).then(() => {
         showToast('📋 SQL gekopieerd naar klembord!');
-      }).catch(() => {
-        fallbackCopy(sql);
       });
-    } else {
-      fallbackCopy(sql);
     }
   });
 
-  function fallbackCopy(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    showToast('📋 SQL gekopieerd naar klembord!');
-  }
-
-  // Mobiel paneel toggle knop
+  // Mobiel paneel toggle
   const mobileToggleBtn = document.getElementById('mobileToggleBtn');
   const sidebar = document.getElementById('sidebar');
   mobileToggleBtn.addEventListener('click', () => {
@@ -2211,19 +2858,21 @@ INSERT INTO bubble_presets (
     }, 50);
   });
 
-  // Responsieve venster-afmetingen
   window.addEventListener('resize', () => {
     camera.aspect = container.clientWidth / (container.clientHeight || 1);
     camera.updateProjectionMatrix();
     renderer.setSize(container.clientWidth, container.clientHeight);
   });
 
-  // Render loop
   function animate() {
     requestAnimationFrame(animate);
     controls.update();
     renderer.render(scene, camera);
   }
+
+  // Initialisatie
+  renderFontGrid();
+  setFontByKey('titan_one');
   animate();
 </script>
 </body>
