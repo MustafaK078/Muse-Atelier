@@ -31,8 +31,10 @@
     body { margin: 0; display: flex; height: 100vh; background: var(--light-bg); color: var(--ink); overflow: hidden; }
 
     #sidebar {
-      width: 420px;
-      padding: 18px 20px;
+      width: 380px;
+      min-width: 300px;
+      flex-shrink: 0;
+      padding: 16px 18px;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       display: flex;
@@ -458,7 +460,7 @@
       cursor: pointer;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 720px) {
       body {
         flex-direction: column-reverse;
         height: 100vh;
@@ -466,7 +468,7 @@
       }
       #sidebar {
         width: 100%;
-        max-height: 52vh;
+        max-height: 50vh;
         border-right: none;
         border-top: 1px solid var(--border);
         padding: 14px 16px;
@@ -654,17 +656,6 @@
     <div id="svgPatternStatus" style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">
       💡 Tip: Download een willekeurig icoon op <a href="https://fonts.google.com/icons" target="_blank" style="color:var(--gold); font-weight:600;">fonts.google.com/icons</a> als SVG en upload hem hier om hem als 3D reliëf op de letters te drukken!
     </div>
-  </div>
-      <option value="smooth">✨ Glad (Standaard)</option>
-      <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
-      <option value="daisies">🌼 Daisies / Madeliefjes</option>
-      <option value="hearts">💖 3D Bolle Hartjes</option>
-      <option value="knit">🧶 Gebreide Steek / Bambu Knit</option>
-      <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
-      <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
-      <option value="swirl">🌀 3D Swirl Vortex</option>
-      <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
-    </select>
   </div>
 
   <div class="control-group">
@@ -2424,7 +2415,7 @@
     });
   }
 
-  function prepareSvgPattern(svgStr) {
+  function prepareSvgPattern(svgStr, isUserAction = false) {
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(svgStr, 'image/svg+xml');
@@ -2452,18 +2443,20 @@
         ctx.drawImage(img, 14, 14, 100, 100);
         URL.revokeObjectURL(url);
         customSvgPatternData = ctx.getImageData(0, 0, 128, 128).data;
-        if (patternInput) patternInput.value = 'custom_svg';
-        if (svgPatternGroup) svgPatternGroup.style.display = 'block';
-        showToast('🎨 SVG patroon toegepast op reliëf!');
-        scheduleUpdateModel(true);
+        if (isUserAction) {
+          if (patternInput) patternInput.value = 'custom_svg';
+          if (svgPatternGroup) svgPatternGroup.style.display = 'block';
+          showToast('🎨 SVG patroon toegepast op reliëf!');
+          scheduleUpdateModel(true);
+        }
       };
       img.onerror = () => {
-        showToast('⚠️ Fout bij verwerken van SVG patroon');
+        if (isUserAction) showToast('⚠️ Fout bij verwerken van SVG patroon');
       };
       img.src = url;
     } catch (e) {
       console.error(e);
-      showToast('⚠️ Fout bij inlezen SVG');
+      if (isUserAction) showToast('⚠️ Fout bij inlezen SVG');
     }
   }
 
@@ -2473,14 +2466,14 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (evt) => {
-        prepareSvgPattern(evt.target.result);
+        prepareSvgPattern(evt.target.result, true);
       };
       reader.readAsText(file);
     });
   }
 
-  // Standaard SVG bloem/ster patroon voor custom_svg
-  prepareSvgPattern('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><path fill="#000" d="M12 2l2.8 6.6L22 9.2l-5.3 4.6 1.6 7.2L12 17.3 5.7 21l1.6-7.2L2 9.2l7.2-.6L12 2z"/></svg>');
+  // Standaard SVG bloem/ster patroon voor custom_svg (op de achtergrond klaargezet)
+  prepareSvgPattern('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128"><path fill="#000" d="M12 2l2.8 6.6L22 9.2l-5.3 4.6 1.6 7.2L12 17.3 5.7 21l1.6-7.2L2 9.2l7.2-.6L12 2z"/></svg>', false);
 
   // STL Export
   function downloadSTL(object3D, filename) {
