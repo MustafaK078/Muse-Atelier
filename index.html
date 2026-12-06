@@ -751,6 +751,7 @@
       📐 Download CAD .STEP (Voor CAD Bewerkers)
     </button>
     <button class="btn-secondary" id="exportSeparateBtn">📦 Download Losse STL's (per letter)</button>
+    <p style="font-size:0.76rem;color:var(--muted);line-height:1.45;margin:2px 0 0;">⚡ De 3D-preview gebruikt een snelle resolutie. Bij STL- en STEP-export wordt automatisch de hoge geometrische resolutie opgebouwd.</p>
   </div>
 </div>
 
@@ -2248,23 +2249,25 @@
     }
   }
 
-  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern) {
+  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern, highQuality = false) {
     if (!shapes || shapes.length === 0) return null;
 
-    // Hogere rasterresolutie voor scherpere reliëfs en gladdere contouren.
-    // De resolutie wordt adaptief begrensd zodat grote teksten niet onwerkbaar zwaar worden.
+    // Twee kwaliteitsniveaus: lichte preview tijdens ontwerpen, fijn raster bij export.
+    // Dit voorkomt dat iedere sliderbeweging een extreem zware mesh opnieuw opbouwt.
     const bounds = computeShapesBounds(shapes);
     const strokePad = Math.max(0, (inflate - 2) * 0.30 + (density || 0)) + 4;
     const pad = strokePad + 4 * 0.24 + 2;
     const spanX = Math.max(1, bounds.maxX - bounds.minX + 2 * pad);
     const spanY = Math.max(1, bounds.maxY - bounds.minY + 2 * pad);
-    let res = Math.max(0.20, Math.min(0.28, size / 400));
-    const maxRasterPixels = 1800000;
+    let res = highQuality
+      ? Math.max(0.18, Math.min(0.24, size / 460))
+      : Math.max(0.46, Math.min(0.62, size / 190));
+    const maxRasterPixels = highQuality ? 2200000 : 420000;
     const estimatedPixels = (spanX / res) * (spanY / res);
     if (estimatedPixels > maxRasterPixels) {
       res *= Math.sqrt(estimatedPixels / maxRasterPixels);
     }
-    res = Math.min(0.42, res);
+    res = Math.min(highQuality ? 0.38 : 0.95, res);
 
     // Ruim bereik voor puffyness / dichtheid: kan nu letters dunner maken (negatief) of juist flink dikker maken (tot +20)
     const strokeWidth = Math.max(0.05, (inflate - 2) * 0.30 + (density || 0));
@@ -2305,7 +2308,7 @@
   }
 
   // --- HOOFD MODEL UPDATE ---
-  function updateModel() {
+  function updateModel(highQuality = false) {
     if (!loadedFont && !customSvgShapes) return;
 
     disposeHierarchy(modelGroup);
@@ -2329,7 +2332,7 @@
 
     // Als custom SVG geüpload is, blaas de SVG direct op
     if (customSvgShapes && customSvgShapes.length > 0) {
-      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern);
+      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern, highQuality);
       if (balloonGeo) {
         balloonGeo.computeBoundingBox();
         const mat = new THREE.MeshStandardMaterial({
@@ -2394,7 +2397,7 @@
           if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
         }
 
-        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern);
+        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern, highQuality);
         if (!balloonGeo) return;
 
         balloonGeo.computeBoundingBox();
@@ -2591,12 +2594,17 @@
   }
 
   document.getElementById('exportAllBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
     downloadSTL(modelGroup, `${safeName}.stl`);
+    setTimeout(() => updateModel(false), 120);
   });
 
   document.getElementById('exportSeparateBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const baseName = rawName || 'muse';
     let count = 0;
@@ -2607,6 +2615,7 @@
         downloadSTL(child, `${baseName}_${count}_${char}.stl`);
       }
     });
+    setTimeout(() => updateModel(false), 120);
   });
 
   // --- STEP (.step) CAD EXPORTER (ISO 10303-21 Faceted B-Rep Solid) ---
@@ -2710,9 +2719,12 @@ DATA;
   }
 
   document.getElementById('exportStepBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
     exportSTEPFile(modelGroup, `${safeName}.step`);
+    setTimeout(() => updateModel(false), 120);
   });
 
   // Snelle Voorinstellingen (Quick Presets)
