@@ -2367,51 +2367,96 @@
     }
   }
 
-  // Stockinette-prototype: echte gesloten garenbuizen op de bestaande hoogtekaart.
-  // Dit is een zelfstandige implementatie; er wordt geen broncode uit de externe repo gekopieerd.
+  // Stockinette: doorlopende garencourses. Iedere rij is één ononderbroken
+  // streng met opeenvolgende V-steken; geen losse gesloten ringen per steek.
+  // De streng wordt als swept tube gegenereerd en volgt de hoogtekaart van de letter.
   function buildStockinetteGeometry(f, raster, highQuality = false) {
     const stitch = parseFloat(document.getElementById('stockStitchSize')?.value || 5);
     const radius = parseFloat(document.getElementById('stockYarnRadius')?.value || 0.65);
-    const pitch = stitch * 0.92;
-    const halfW = stitch * 0.43;
-    const halfH = stitch * 0.53;
-    const tubeR = Math.max(0.18, radius);
-    const radial = highQuality ? 7 : 5;
-    const curveSamples = highQuality ? 18 : 12;
-    const pieces = [];
+    const pitchX = stitch * 0.88;
+    const pitchY = stitch * 0.68;
+    const tubeR = Math.max(0.16, radius);
+    const radial = highQuality ? 8 : 6;
+    const curveSamples = highQuality ? 8 : 5;
     const W=f.W, H=f.H, res=raster.res;
     const sampleHeight = (x,y) => {
       const gx=(x-raster.ox)/res, gy=(raster.oy-y)/res;
       const ix=Math.round(gx), iy=Math.round(gy);
       if(ix<1||iy<1||ix>=W-1||iy>=H-1) return null;
       const id=iy*W+ix;
-      if(!f.ins[id] || f.Hp[id] < 0.08) return null;
+      if(!f.ins[id]) return null;
       return f.Hp[id];
     };
-    // Kleine afgeronde, gesloten lussen. Verspringende rijen geven het typische
-    // V-/lusritme van stockinette; elke lus is een echte gesloten buis.
-    const loop2D=[[-0.50,-0.48],[-0.43,-0.10],[-0.28,0.28],[0,0.52],[0.28,0.28],[0.43,-0.10],[0.50,-0.48],[0.27,-0.30],[0,-0.18],[-0.27,-0.30]];
     const minX=raster.ox, maxX=raster.ox+(W-1)*res;
     const maxY=raster.oy, minY=raster.oy-(H-1)*res;
+    const halfW=pitchX*0.48, halfH=pitchY*0.48;
+    const courses=[];
     let row=0;
-    for(let cy=maxY-halfH;cy>=minY+halfH;cy-=pitch*0.82,row++){
-      const offset=(row%2)*pitch*0.5;
-      for(let cx=minX+halfW+offset;cx<=maxX-halfW;cx+=pitch){
+    for(let cy=maxY-pitchY*0.5;cy>=minY+pitchY*0.5;cy-=pitchY,row++){
+      const offset=(row%2)*pitchX*0.5;
+      const centers=[];
+      for(let cx=minX+halfW+offset;cx<=maxX-halfW;cx+=pitchX){
+        // V-steek: twee benen komen samen in de kop en lopen weer uiteen.
+        const coords=[[-0.50,0.50],[-0.43,0.12],[-0.24,-0.20],[0,-0.50],[0.24,-0.20],[0.43,0.12],[0.50,0.50]];
         const pts=[]; let valid=true;
-        for(const [u,v] of loop2D){
+        for(const [u,v] of coords){
           const x=cx+u*halfW*2, y=cy+v*halfH*2;
           const z=sampleHeight(x,y);
           if(z===null){valid=false;break;}
           pts.push(new THREE.Vector3(x,y,z+tubeR*0.72));
         }
-        if(!valid) continue;
-        const curve=new THREE.CatmullRomCurve3(pts,true,'centripetal');
-        const tube=new THREE.TubeGeometry(curve,curveSamples,tubeR,radial,true);
-        pieces.push(tube);
+        if(valid) centers.push({cx,pts});
       }
+      if(centers.length<2) continue;
+      // Verbind opeenvolgende steken met een korte garenbrug aan de onderzijde.
+      // De richting wisselt per course, zoals bij een echte heen-en-weer gebreide baan.
+      if(row%2) centers.reverse();
+      const path=[];
+      for(let i=0;i<centers.length;i++){
+        const stitchPts=centers[i].pts;
+        if(row%2) stitchPts.reverse();
+        if(path.length){
+          const a=path[path.length-1], b=stitchPts[0];
+          const mid=a.clone().lerp(b,0.5);
+          const z=sampleHeight(mid.x,mid.y);
+          if(z===null) { if(path.length>3) courses.push(path.splice(0)); else path.length=0; }
+          else path.push(new THREE.Vector3(mid.x,mid.y,z+tubeR*0.62));
+        }
+        path.push(...stitchPts);
+      }
+      if(path.length>=4) courses.push(path);
     }
-    if(!pieces.length) return null;
-    // Merge de afzonderlijke lussen tot één printbare mesh met consistente indices.
+    if(!courses.length) return null;
+    // Koppel opeenvolgende courses aan de zijkant met een korte retourbocht.
+    // Zo ontstaat waar de lettervorm het toelaat één doorlopende streng over meerdere rijen.
+    const strands=[];
+    let continuous=[];
+    for(const course of courses){
+      if(!continuous.length){ continuous=course.slice(); continue; }
+      const a=continuous[continuous.length-1], b=course[0];
+      const distance=a.distanceTo(b);
+      let connector=[]; let valid=distance<=pitchY*2.8;
+      if(valid){
+        const steps=Math.max(2,Math.ceil(distance/(res*2)));
+        for(let k=1;k<steps;k++){
+          const t=k/steps, x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t;
+          const z=sampleHeight(x,y);
+          if(z===null){valid=false;break;}
+          connector.push(new THREE.Vector3(x,y,z+tubeR*0.68));
+        }
+      }
+      if(valid){ continuous.push(...connector,...course); }
+      else { if(continuous.length>=4) strands.push(continuous); continuous=course.slice(); }
+    }
+    if(continuous.length>=4) strands.push(continuous);
+    const pieces=[];
+    for(const points of strands){
+      // Swept tube over één aaneengesloten garenbaan (niet één mesh per steek).
+      const curve=new THREE.CatmullRomCurve3(points,false,'centripetal',0.35);
+      const divisions=Math.max(curveSamples*points.length, points.length*3);
+      const tube=new THREE.TubeGeometry(curve,divisions,tubeR,radial,false);
+      pieces.push(tube);
+    }
     let vertexCount=0,indexCount=0;
     for(const g of pieces){vertexCount+=g.getAttribute('position').count;indexCount+=g.index?g.index.count:0;}
     const positions=new Float32Array(vertexCount*3), indices=new Uint32Array(indexCount);
