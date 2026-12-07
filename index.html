@@ -714,6 +714,11 @@
     <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
     <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
   </div>
+  <div class="control-group" id="organicDistributionGroup">
+    <label>Organische patroonspreiding <span id="organicSpreadVal">65</span>%</label>
+    <input type="range" id="organicSpread" min="0" max="100" step="5" value="65" />
+    <div style="font-size:.7rem;color:var(--muted);margin-top:4px;">0% = strak raster · 100% = sterk verspringend en willekeurig verdeeld. De gekozen instelling blijft reproduceerbaar bij opnieuw genereren.</div>
+  </div>
   <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
     <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
     <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
@@ -2108,6 +2113,35 @@
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
+    const organicSpread = Math.max(0, Math.min(1, parseFloat(document.getElementById('organicSpread')?.value || 65) / 100));
+
+    // Deterministic jittered-cell placement: each motif receives its own stable,
+    // slightly displaced center instead of sitting on rigid horizontal/vertical rows.
+    // Neighboring cells are checked so motifs remain evenly spaced without clumping.
+    function hashCell(ix, iy, salt = 0) {
+      let n = Math.imul(ix + 374761393, 668265263) ^ Math.imul(iy + 1274126177, 2246822519) ^ Math.imul(salt + 1, 3266489917);
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      n = (n ^ (n >>> 16)) >>> 0;
+      return n / 4294967295;
+    }
+    function organicCellCoords(x, y, pitch, strength = organicSpread) {
+      if (strength <= 0.001) {
+        return { x: ((x % pitch) + pitch) % pitch - pitch * 0.5,
+                 y: ((y % pitch) + pitch) % pitch - pitch * 0.5 };
+      }
+      const baseX = Math.floor(x / pitch), baseY = Math.floor(y / pitch);
+      const maxJitter = pitch * 0.34 * strength;
+      let best = null, bestD = Infinity;
+      for (let iy = baseY - 1; iy <= baseY + 1; iy++) {
+        for (let ix = baseX - 1; ix <= baseX + 1; ix++) {
+          const cx = (ix + 0.5) * pitch + (hashCell(ix, iy, 11) - 0.5) * 2 * maxJitter;
+          const cy = (iy + 0.5) * pitch + (hashCell(ix, iy, 29) - 0.5) * 2 * maxJitter;
+          const dx = x - cx, dy = y - cy, d2 = dx*dx + dy*dy;
+          if (d2 < bestD) { bestD = d2; best = { x: dx, y: dy }; }
+        }
+      }
+      return best;
+    }
 
     // Handmatige compositie: motieven worden als afgeronde hoogtevelden in de lettermesh verwerkt.
     if (pattern === 'manual_motifs' && manualReliefMotifs.length) {
@@ -2199,8 +2233,9 @@
 
       if (pattern === 'custom_svg' && customSvgPatternData) {
         // Herhalend custom SVG icoon met vaste grootte en variabele afstand
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const organicCell = organicCellCoords(xMM, yMM, cellSize);
+        const cellX = organicCell.x;
+        const cellY = organicCell.y;
         const u = (cellX / motifSize) + 0.5;
         const v = (cellY / motifSize) + 0.5;
         if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
@@ -2214,8 +2249,9 @@
           }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const organicCell = organicCellCoords(xMM, yMM, cellSize);
+        const cellX = organicCell.x;
+        const cellY = organicCell.y;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
@@ -2233,8 +2269,9 @@
           f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const organicCell = organicCellCoords(xMM, yMM, cellSize);
+        const cellX = organicCell.x;
+        const cellY = organicCell.y;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
@@ -2248,8 +2285,9 @@
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const organicCell = organicCellCoords(xMM, yMM, cellSize);
+        const cellX = organicCell.x;
+        const cellY = organicCell.y;
         const hx = cellX / (motifSize * 0.38);
         const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
         // Impliciete hartvergelijking met duidelijke V-inham bovenaan
@@ -2335,8 +2373,9 @@
           }
         }
       } else if (pattern === 'dots') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const organicCell = organicCellCoords(xMM, yMM, cellSize);
+        const cellX = organicCell.x;
+        const cellY = organicCell.y;
         const dist = Math.sqrt(cellX * cellX + cellY * cellY);
         const dotRadius = motifSize * 0.32;
         if (dist < dotRadius) {
@@ -2687,7 +2726,8 @@
     { id: 'spacingInput', valId: 'spacingVal' },
     { id: 'patternScale', valId: 'patternScaleVal' },
     { id: 'patternDepth', valId: 'patternDepthVal' },
-    { id: 'patternSpacing', valId: 'patternSpacingVal' }
+    { id: 'patternSpacing', valId: 'patternSpacingVal' },
+    { id: 'organicSpread', valId: 'organicSpreadVal' }
   ];
 
   sliders.forEach(({ id, valId }) => {
