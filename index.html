@@ -653,6 +653,7 @@
       <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
+      <option value="stockinette">🧶 Stockinette Knit (echte 3D-garenlussen)</option>
       <option value="knit">🧶 Rib Knit (Fijne stekenstructuur)</option>
       <option value="fishermans_rib">🌵 Knitted Cactus (Dikke gebreide garenlussen)</option>
       <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
@@ -712,6 +713,13 @@
   <div class="control-group">
     <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
     <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
+  </div>
+  <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
+    <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
+    <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
+    <label style="margin-top:8px;">Garendikte <span id="stockYarnVal">0.65</span> mm</label>
+    <input type="range" id="stockYarnRadius" min="0.25" max="1.5" step="0.05" value="0.65" />
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Stockinette wordt als afzonderlijke, ronde 3D-garenlussen op de bolle bovenzijde opgebouwd en gaat mee in de STL-geometrie.</div>
   </div>
 
   <div class="control-group">
@@ -2359,6 +2367,67 @@
     }
   }
 
+  // Stockinette-prototype: echte gesloten garenbuizen op de bestaande hoogtekaart.
+  // Dit is een zelfstandige implementatie; er wordt geen broncode uit de externe repo gekopieerd.
+  function buildStockinetteGeometry(f, raster, highQuality = false) {
+    const stitch = parseFloat(document.getElementById('stockStitchSize')?.value || 5);
+    const radius = parseFloat(document.getElementById('stockYarnRadius')?.value || 0.65);
+    const pitch = stitch * 0.92;
+    const halfW = stitch * 0.43;
+    const halfH = stitch * 0.53;
+    const tubeR = Math.max(0.18, radius);
+    const radial = highQuality ? 7 : 5;
+    const curveSamples = highQuality ? 18 : 12;
+    const pieces = [];
+    const W=f.W, H=f.H, res=raster.res;
+    const sampleHeight = (x,y) => {
+      const gx=(x-raster.ox)/res, gy=(raster.oy-y)/res;
+      const ix=Math.round(gx), iy=Math.round(gy);
+      if(ix<1||iy<1||ix>=W-1||iy>=H-1) return null;
+      const id=iy*W+ix;
+      if(!f.ins[id] || f.Hp[id] < 0.08) return null;
+      return f.Hp[id];
+    };
+    // Kleine afgeronde, gesloten lussen. Verspringende rijen geven het typische
+    // V-/lusritme van stockinette; elke lus is een echte gesloten buis.
+    const loop2D=[[-0.50,-0.48],[-0.43,-0.10],[-0.28,0.28],[0,0.52],[0.28,0.28],[0.43,-0.10],[0.50,-0.48],[0.27,-0.30],[0,-0.18],[-0.27,-0.30]];
+    const minX=raster.ox, maxX=raster.ox+(W-1)*res;
+    const maxY=raster.oy, minY=raster.oy-(H-1)*res;
+    let row=0;
+    for(let cy=maxY-halfH;cy>=minY+halfH;cy-=pitch*0.82,row++){
+      const offset=(row%2)*pitch*0.5;
+      for(let cx=minX+halfW+offset;cx<=maxX-halfW;cx+=pitch){
+        const pts=[]; let valid=true;
+        for(const [u,v] of loop2D){
+          const x=cx+u*halfW*2, y=cy+v*halfH*2;
+          const z=sampleHeight(x,y);
+          if(z===null){valid=false;break;}
+          pts.push(new THREE.Vector3(x,y,z+tubeR*0.72));
+        }
+        if(!valid) continue;
+        const curve=new THREE.CatmullRomCurve3(pts,true,'centripetal');
+        const tube=new THREE.TubeGeometry(curve,curveSamples,tubeR,radial,true);
+        pieces.push(tube);
+      }
+    }
+    if(!pieces.length) return null;
+    // Merge de afzonderlijke lussen tot één printbare mesh met consistente indices.
+    let vertexCount=0,indexCount=0;
+    for(const g of pieces){vertexCount+=g.getAttribute('position').count;indexCount+=g.index?g.index.count:0;}
+    const positions=new Float32Array(vertexCount*3), indices=new Uint32Array(indexCount);
+    let vo=0,io=0;
+    for(const g of pieces){
+      const a=g.getAttribute('position'); positions.set(a.array,vo*3);
+      if(g.index){const ix=g.index.array;for(let k=0;k<ix.length;k++)indices[io++]=ix[k]+vo;}
+      vo+=a.count;g.dispose();
+    }
+    const merged=new THREE.BufferGeometry();
+    merged.setAttribute('position',new THREE.BufferAttribute(positions,3));
+    merged.setIndex(new THREE.BufferAttribute(indices,1));
+    merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();
+    return merged;
+  }
+
   function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern, highQuality = false) {
     if (!shapes || shapes.length === 0) return null;
 
@@ -2400,10 +2469,11 @@
     for (let i = 2; i < pos.length; i += 3) {
       if (pos[i] > maxZ) maxZ = pos[i];
     }
+    let zScale = 1;
     if (maxZ > 0.001) {
-      const scaleZ = targetHeight / maxZ;
+      zScale = targetHeight / maxZ;
       for (let i = 2; i < pos.length; i += 3) {
-        pos[i] *= scaleZ;
+        pos[i] *= zScale;
       }
     }
 
@@ -2414,6 +2484,15 @@
     geo.computeVertexNormals();
     geo.computeBoundingBox();
     geo.computeBoundingSphere();
+    if (pattern === 'stockinette') {
+      const yarnGeo = buildStockinetteGeometry(f, raster, highQuality);
+      if (yarnGeo) {
+        const yarnPos = yarnGeo.getAttribute('position');
+        for (let i=2;i<yarnPos.array.length;i+=3) yarnPos.array[i] *= zScale;
+        yarnPos.needsUpdate = true; yarnGeo.computeVertexNormals();
+      }
+      geo.userData.stockinetteGeometry = yarnGeo;
+    }
     return geo;
   }
 
@@ -2452,6 +2531,11 @@
         });
         const mesh = new THREE.Mesh(balloonGeo, mat);
         modelGroup.add(mesh);
+        if (balloonGeo.userData.stockinetteGeometry) {
+          const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness: 0.82, metalness: 0.0 });
+          const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
+          yarnMesh.name = 'stockinette-yarn'; modelGroup.add(yarnMesh);
+        }
       }
     } else {
       let currentX = 0;
@@ -2531,6 +2615,11 @@
           mesh.position.x = -balloonGeo.boundingBox.min.x - (charWidth / 2);
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
+          if (balloonGeo.userData.stockinetteGeometry) {
+            const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length], roughness: 0.82, metalness: 0.0 });
+            const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
+            yarnMesh.position.copy(mesh.position); yarnMesh.name = 'stockinette-yarn'; letterGroup.add(yarnMesh);
+          }
 
           letterGroup.position.set(adj.offsetX, currentY - charHeight + adj.offsetY, 0);
           modelGroup.add(letterGroup);
@@ -2539,6 +2628,11 @@
           mesh.position.x = -balloonGeo.boundingBox.min.x;
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
+          if (balloonGeo.userData.stockinetteGeometry) {
+            const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length], roughness: 0.82, metalness: 0.0 });
+            const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
+            yarnMesh.position.copy(mesh.position); yarnMesh.name = 'stockinette-yarn'; letterGroup.add(yarnMesh);
+          }
 
           if (isArabic && isDiacritic(char)) {
             // Leesteken (Tashkeel) verticaal verankeren inclusief letter-afstand invloed
@@ -2650,6 +2744,8 @@
     if (manualGroup) manualGroup.style.display = manual && type === 'manual_motifs' ? 'block' : 'none';
     if (placedGroup) placedGroup.style.display = manual && type === 'placed_svg' ? 'block' : 'none';
     if (svgPatternGroup) svgPatternGroup.style.display = !manual && patternInput?.value === 'custom_svg' ? 'block' : 'none';
+    const stockSettings = document.getElementById('stockinetteSettings');
+    if (stockSettings) stockSettings.style.display = !manual && patternInput?.value === 'stockinette' ? 'block' : 'none';
   }
 
   reliefModeInput?.addEventListener('change', () => {
@@ -2662,6 +2758,14 @@
     scheduleUpdateModel(true);
   });
 
+  ['stockStitchSize','stockYarnRadius'].forEach(id => {
+    const el=document.getElementById(id);
+    el?.addEventListener('input', () => {
+      const label=document.getElementById(id==='stockStitchSize'?'stockStitchVal':'stockYarnVal');
+      if(label) label.textContent=el.value;
+      scheduleUpdateModel(false);
+    });
+  });
   if (patternInput) {
     patternInput.addEventListener('change', () => {
       updateReliefElementPanels();
