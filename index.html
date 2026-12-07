@@ -717,9 +717,9 @@
   <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
     <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
     <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
-    <label style="margin-top:8px;">Garendikte <span id="stockYarnVal">0.65</span> mm</label>
+    <label style="margin-top:8px;">Steekdikte / reliëf <span id="stockYarnVal">0.65</span> mm</label>
     <input type="range" id="stockYarnRadius" min="0.25" max="1.5" step="0.05" value="0.65" />
-    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Stockinette wordt als afzonderlijke, ronde 3D-garenlussen op de bolle bovenzijde opgebouwd en gaat mee in de STL-geometrie.</div>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Dikke, afgeronde V-steken worden direct in het oppervlak gesculpteerd. De vlakke printzijde blijft glad.</div>
   </div>
 
   <div class="control-group">
@@ -2367,110 +2367,60 @@
     }
   }
 
-  // Stockinette: doorlopende garencourses. Iedere rij is één ononderbroken
-  // streng met opeenvolgende V-steken; geen losse gesloten ringen per steek.
-  // De streng wordt als swept tube gegenereerd en volgt de hoogtekaart van de letter.
-  function buildStockinetteGeometry(f, raster, highQuality = false) {
+  // Stockinette wordt rechtstreeks in de hoogtekaart van het object gesculpteerd.
+  // Daardoor is het patroon onderdeel van dezelfde gesloten STL-mesh en geen losse overlay.
+  function applyIntegratedStockinette(f, raster) {
     const stitch = parseFloat(document.getElementById('stockStitchSize')?.value || 5);
-    const radius = parseFloat(document.getElementById('stockYarnRadius')?.value || 0.65);
-    const pitchX = stitch * 0.88;
-    const pitchY = stitch * 0.68;
-    const tubeR = Math.max(0.16, radius);
-    const radial = highQuality ? 8 : 6;
-    const curveSamples = highQuality ? 8 : 5;
-    const W=f.W, H=f.H, res=raster.res;
-    const sampleHeight = (x,y) => {
-      const gx=(x-raster.ox)/res, gy=(raster.oy-y)/res;
-      const ix=Math.round(gx), iy=Math.round(gy);
-      if(ix<1||iy<1||ix>=W-1||iy>=H-1) return null;
-      const id=iy*W+ix;
-      if(!f.ins[id]) return null;
-      return f.Hp[id];
+    const yarnRadius = parseFloat(document.getElementById('stockYarnRadius')?.value || 0.65);
+    const pitchX = Math.max(2.8, stitch * 0.92);
+    const pitchY = Math.max(2.4, stitch * 0.78);
+    const ridgeWidth = Math.max(0.65, yarnRadius * 1.18);
+    const ridgeHeight = Math.max(0.55, yarnRadius * 1.55);
+    const { W, H, Hp, ins } = f;
+    const { ox, oy, res } = raster;
+    let maxH = 0;
+    for (let i=0;i<Hp.length;i++) if (ins[i] && Hp[i] > maxH) maxH = Hp[i];
+    // De onderste rand/printzijde blijft glad en vlak; alleen het boven- en zijoppervlak krijgt steken.
+    const edgeClearance = Math.max(0.85, maxH * 0.055);
+    const distToSegment = (px,py,ax,ay,bx,by) => {
+      const dx=bx-ax, dy=by-ay;
+      const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy+1e-9)));
+      const ex=px-(ax+t*dx), ey=py-(ay+t*dy);
+      return Math.sqrt(ex*ex+ey*ey);
     };
-    const minX=raster.ox, maxX=raster.ox+(W-1)*res;
-    const maxY=raster.oy, minY=raster.oy-(H-1)*res;
-    const halfW=pitchX*0.48, halfH=pitchY*0.48;
-    const courses=[];
-    let row=0;
-    for(let cy=maxY-pitchY*0.5;cy>=minY+pitchY*0.5;cy-=pitchY,row++){
-      const offset=(row%2)*pitchX*0.5;
-      const centers=[];
-      for(let cx=minX+halfW+offset;cx<=maxX-halfW;cx+=pitchX){
-        // V-steek: twee benen komen samen in de kop en lopen weer uiteen.
-        const coords=[[-0.50,0.50],[-0.43,0.12],[-0.24,-0.20],[0,-0.50],[0.24,-0.20],[0.43,0.12],[0.50,0.50]];
-        const pts=[]; let valid=true;
-        for(const [u,v] of coords){
-          const x=cx+u*halfW*2, y=cy+v*halfH*2;
-          const z=sampleHeight(x,y);
-          if(z===null){valid=false;break;}
-          pts.push(new THREE.Vector3(x,y,z+tubeR*0.72));
+    for (let gy=1; gy<H-1; gy++) {
+      const y=oy-gy*res;
+      for (let gx=1; gx<W-1; gx++) {
+        const id=gy*W+gx;
+        if (!ins[id] || Hp[id] <= edgeClearance) continue;
+        const x=ox+gx*res;
+        const row=Math.floor((oy-y)/pitchY);
+        const offset=(row&1) ? pitchX*0.5 : 0;
+        const localY=(oy-y)-row*pitchY;
+        const col=Math.floor((x-offset)/pitchX);
+        let best=1e9;
+        // De twee dikke diagonale benen vormen de herkenbare V van stockinette.
+        for (let rr=row-1; rr<=row+1; rr++) {
+          const off=(rr&1) ? pitchX*0.5 : 0;
+          const yy=oy-rr*pitchY;
+          const cc=Math.floor((x-off)/pitchX);
+          for (let c=cc-1;c<=cc+1;c++) {
+            const cx=off+c*pitchX;
+            const top=yy-pitchY*0.43, bottom=yy+pitchY*0.43;
+            best=Math.min(best,
+              distToSegment(x,y,cx-pitchX*0.46,top,cx,bottom),
+              distToSegment(x,y,cx,bottom,cx+pitchX*0.46,top));
+          }
         }
-        if(valid) centers.push({cx,pts});
-      }
-      if(centers.length<2) continue;
-      // Verbind opeenvolgende steken met een korte garenbrug aan de onderzijde.
-      // De richting wisselt per course, zoals bij een echte heen-en-weer gebreide baan.
-      if(row%2) centers.reverse();
-      const path=[];
-      for(let i=0;i<centers.length;i++){
-        const stitchPts=centers[i].pts;
-        if(row%2) stitchPts.reverse();
-        if(path.length){
-          const a=path[path.length-1], b=stitchPts[0];
-          const mid=a.clone().lerp(b,0.5);
-          const z=sampleHeight(mid.x,mid.y);
-          if(z===null) { if(path.length>3) courses.push(path.splice(0)); else path.length=0; }
-          else path.push(new THREE.Vector3(mid.x,mid.y,z+tubeR*0.62));
-        }
-        path.push(...stitchPts);
-      }
-      if(path.length>=4) courses.push(path);
-    }
-    if(!courses.length) return null;
-    // Koppel opeenvolgende courses aan de zijkant met een korte retourbocht.
-    // Zo ontstaat waar de lettervorm het toelaat één doorlopende streng over meerdere rijen.
-    const strands=[];
-    let continuous=[];
-    for(const course of courses){
-      if(!continuous.length){ continuous=course.slice(); continue; }
-      const a=continuous[continuous.length-1], b=course[0];
-      const distance=a.distanceTo(b);
-      let connector=[]; let valid=distance<=pitchY*2.8;
-      if(valid){
-        const steps=Math.max(2,Math.ceil(distance/(res*2)));
-        for(let k=1;k<steps;k++){
-          const t=k/steps, x=a.x+(b.x-a.x)*t, y=a.y+(b.y-a.y)*t;
-          const z=sampleHeight(x,y);
-          if(z===null){valid=false;break;}
-          connector.push(new THREE.Vector3(x,y,z+tubeR*0.68));
+        if (best < ridgeWidth*2.15) {
+          // Afgeronde, brede garenrug met zachte schouders; geen losse buis boven het oppervlak.
+          const q=best/ridgeWidth;
+          const profile=Math.exp(-2.15*q*q);
+          const edgeFade=Math.min(1,Math.max(0,(Hp[id]-edgeClearance)/(edgeClearance*1.6)));
+          Hp[id] += ridgeHeight*profile*edgeFade;
         }
       }
-      if(valid){ continuous.push(...connector,...course); }
-      else { if(continuous.length>=4) strands.push(continuous); continuous=course.slice(); }
     }
-    if(continuous.length>=4) strands.push(continuous);
-    const pieces=[];
-    for(const points of strands){
-      // Swept tube over één aaneengesloten garenbaan (niet één mesh per steek).
-      const curve=new THREE.CatmullRomCurve3(points,false,'centripetal',0.35);
-      const divisions=Math.max(curveSamples*points.length, points.length*3);
-      const tube=new THREE.TubeGeometry(curve,divisions,tubeR,radial,false);
-      pieces.push(tube);
-    }
-    let vertexCount=0,indexCount=0;
-    for(const g of pieces){vertexCount+=g.getAttribute('position').count;indexCount+=g.index?g.index.count:0;}
-    const positions=new Float32Array(vertexCount*3), indices=new Uint32Array(indexCount);
-    let vo=0,io=0;
-    for(const g of pieces){
-      const a=g.getAttribute('position'); positions.set(a.array,vo*3);
-      if(g.index){const ix=g.index.array;for(let k=0;k<ix.length;k++)indices[io++]=ix[k]+vo;}
-      vo+=a.count;g.dispose();
-    }
-    const merged=new THREE.BufferGeometry();
-    merged.setAttribute('position',new THREE.BufferAttribute(positions,3));
-    merged.setIndex(new THREE.BufferAttribute(indices,1));
-    merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();
-    return merged;
   }
 
   function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern, highQuality = false) {
@@ -2504,6 +2454,7 @@
     if (!f) return null;
 
     applySurfaceRelief(f, raster, pattern);
+    if (pattern === 'stockinette') applyIntegratedStockinette(f, raster);
 
     const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
     const alisadoValue = isExtraRound ? 16 : 0;
@@ -2529,15 +2480,6 @@
     geo.computeVertexNormals();
     geo.computeBoundingBox();
     geo.computeBoundingSphere();
-    if (pattern === 'stockinette') {
-      const yarnGeo = buildStockinetteGeometry(f, raster, highQuality);
-      if (yarnGeo) {
-        const yarnPos = yarnGeo.getAttribute('position');
-        for (let i=2;i<yarnPos.array.length;i+=3) yarnPos.array[i] *= zScale;
-        yarnPos.needsUpdate = true; yarnGeo.computeVertexNormals();
-      }
-      geo.userData.stockinetteGeometry = yarnGeo;
-    }
     return geo;
   }
 
@@ -2576,11 +2518,6 @@
         });
         const mesh = new THREE.Mesh(balloonGeo, mat);
         modelGroup.add(mesh);
-        if (balloonGeo.userData.stockinetteGeometry) {
-          const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness: 0.82, metalness: 0.0 });
-          const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
-          yarnMesh.name = 'stockinette-yarn'; modelGroup.add(yarnMesh);
-        }
       }
     } else {
       let currentX = 0;
@@ -2660,11 +2597,6 @@
           mesh.position.x = -balloonGeo.boundingBox.min.x - (charWidth / 2);
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
-          if (balloonGeo.userData.stockinetteGeometry) {
-            const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length], roughness: 0.82, metalness: 0.0 });
-            const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
-            yarnMesh.position.copy(mesh.position); yarnMesh.name = 'stockinette-yarn'; letterGroup.add(yarnMesh);
-          }
 
           letterGroup.position.set(adj.offsetX, currentY - charHeight + adj.offsetY, 0);
           modelGroup.add(letterGroup);
@@ -2673,11 +2605,6 @@
           mesh.position.x = -balloonGeo.boundingBox.min.x;
           mesh.position.y = -balloonGeo.boundingBox.min.y;
           letterGroup.add(mesh);
-          if (balloonGeo.userData.stockinetteGeometry) {
-            const yarnMat = new THREE.MeshStandardMaterial({ color: letterColors[colorIdx] || jannahPalette[colorIdx % jannahPalette.length], roughness: 0.82, metalness: 0.0 });
-            const yarnMesh = new THREE.Mesh(balloonGeo.userData.stockinetteGeometry, yarnMat);
-            yarnMesh.position.copy(mesh.position); yarnMesh.name = 'stockinette-yarn'; letterGroup.add(yarnMesh);
-          }
 
           if (isArabic && isDiacritic(char)) {
             // Leesteken (Tashkeel) verticaal verankeren inclusief letter-afstand invloed
