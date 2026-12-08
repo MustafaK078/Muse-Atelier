@@ -1,4 +1,4 @@
-const CACHE_NAME = 'muse-atelier-shell-v4';
+const CACHE_NAME = 'muse-atelier-shell-v5';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './muse-logo.png', './muse-icon-192.png', './muse-icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));

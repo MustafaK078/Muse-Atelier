@@ -122,6 +122,15 @@
       justify-content: space-between;
     }
 
+
+    .section-title { cursor:pointer; user-select:none; padding:9px 2px 7px; }
+    .section-title::after { content:'⌄'; font-size:1rem; transition:transform .18s ease; }
+    .section-title.is-collapsed::after { transform:rotate(-90deg); }
+    .menu-section-hidden { display:none !important; }
+    #sidebar .control-group { margin-bottom:5px; }
+    #sidebar input[type="number"] { width:100%; min-width:0; box-sizing:border-box; padding:7px 6px; border:1px solid #d8ded9; border-radius:7px; background:#fff; }
+    #sidebar small { font-size:.65rem; color:var(--muted); }
+
     .control-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 0.82rem; color: #2e3e36; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
     label span { color: var(--green); font-weight: 700; }
@@ -555,8 +564,19 @@
   <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:12px;">
     <label for="stlObjectUpload">📦 STL-bestand toevoegen</label>
     <input type="file" id="stlObjectUpload" accept=".stl,model/stl" />
-    <div style="font-size:.72rem;color:var(--muted);margin:5px 0;">Importeer een bestaand model zonder het eerst bubbly te maken. Je kunt het model behouden en er een verhoogd SVG-reliëf bovenop plaatsen.</div>
-    <div id="stlObjectStatus" style="font-size:.72rem;color:var(--muted);">Nog geen STL geladen.</div>
+    <label for="threeMfObjectUpload" style="margin-top:6px;">🧩 3MF-bestand toevoegen</label>
+    <input type="file" id="threeMfObjectUpload" accept=".3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+    <div style="font-size:.72rem;color:var(--muted);margin:5px 0;">Importeer een bestaand model zonder het eerst bubbly te maken. Je kunt er ook een SVG-reliëf op plaatsen.</div>
+    <div id="stlObjectStatus" style="font-size:.72rem;color:var(--muted);">Nog geen 3D-model geladen.</div>
+    <div id="importedModelDimensions" style="display:none;margin-top:8px;">
+      <label style="font-weight:700;">Afmetingen geïmporteerd model (mm)</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        <div><small>X / breedte</small><input type="number" id="importedWidthMM" min="0.1" max="1000" step="0.1" value="100"></div>
+        <div><small>Y / diepte</small><input type="number" id="importedDepthMM" min="0.1" max="1000" step="0.1" value="100"></div>
+        <div><small>Z / hoogte</small><input type="number" id="importedHeightMM" min="0.1" max="1000" step="0.1" value="100"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="lockImportedAspect" checked style="width:auto;"> Verhoudingen behouden</label>
+    </div>
     <button type="button" class="btn-secondary" id="clearImportedSTL" style="width:100%;margin-top:7px;" disabled>Verwijder geïmporteerd object</button>
   </div>
 
@@ -902,6 +922,8 @@
   import { Font } from 'three/addons/loaders/FontLoader.js';
   import { STLExporter } from 'three/addons/exporters/STLExporter.js';
   import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+  import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   // Scene & Renderer met lichte, rustige studio-omgeving
   const container = document.getElementById('canvas-container');
@@ -960,6 +982,8 @@
   let customSvgShapes = null;
   let svgObjectMode = 'bubbly';
   let importedSTLGeometry = null;
+  let importedBaseDimensions = null;
+  let importedScaleLockBusy = false;
   let importedSTLName = '';
   let loadedFont = null;
   const fontCache = {};
@@ -1715,39 +1739,74 @@
     }
   });
 
-  // STL-import: behoud de oorspronkelijke mesh als zelfstandig object.
+  // STL- en 3MF-import. Meshes worden samengevoegd tot één geometrie voor een uniforme schaalworkflow.
   const stlUpload = document.getElementById('stlObjectUpload');
+  const threeMfUpload = document.getElementById('threeMfObjectUpload');
   const stlStatus = document.getElementById('stlObjectStatus');
   const clearSTLButton = document.getElementById('clearImportedSTL');
+  const dimensionsPanel = document.getElementById('importedModelDimensions');
+  function setImportedGeometry(geometry, fileName) {
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    if (!box || !Number.isFinite(box.max.x)) throw new Error('Ongeldige 3D-geometrie');
+    const center = new THREE.Vector3(); box.getCenter(center);
+    const size = new THREE.Vector3(); box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z);
+    if (!maxDim) throw new Error('Leeg 3D-model');
+    // Normaliseer de langste zijde naar 100 mm; gebruiker kan daarna exacte maten invoeren.
+    const scale = 100 / maxDim;
+    geometry.translate(-center.x, -center.y, -box.min.z);
+    geometry.scale(scale, scale, scale);
+    geometry.computeVertexNormals(); geometry.computeBoundingBox(); geometry.computeBoundingSphere();
+    importedSTLGeometry?.dispose(); importedSTLGeometry = geometry; importedSTLName = fileName;
+    const b = geometry.boundingBox;
+    importedBaseDimensions = { x: Math.max(0.01,b.max.x-b.min.x), y: Math.max(0.01,b.max.y-b.min.y), z: Math.max(0.01,b.max.z-b.min.z) };
+    ['Width','Depth','Height'].forEach((key,i)=>{ const el=document.getElementById(['importedWidthMM','importedDepthMM','importedHeightMM'][i]); if(el) el.value=importedBaseDimensions[['x','y','z'][i]].toFixed(1); });
+    if(dimensionsPanel) dimensionsPanel.style.display='block';
+    if (stlStatus) stlStatus.textContent = `✓ ${fileName} geladen · ${geometry.attributes.position.count.toLocaleString()} vertices`;
+    if (clearSTLButton) clearSTLButton.disabled = false;
+    customSvgShapes = null; svgObjectMode = 'bubbly';
+    scheduleUpdateModel(true);
+  }
   stlUpload?.addEventListener('change', (e) => {
-    const file = e.target.files?.[0]; if (!file) return;
-    if (file.size > 80 * 1024 * 1024) { alert('Dit STL-bestand is groter dan 80 MB. Vereenvoudig het bestand eerst.'); e.target.value=''; return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const geometry = new STLLoader().parse(reader.result);
-        geometry.computeVertexNormals(); geometry.computeBoundingBox();
-        const box = geometry.boundingBox;
-        if (!box || !Number.isFinite(box.max.x)) throw new Error('Ongeldige STL-geometrie');
-        const center = new THREE.Vector3(); box.getCenter(center);
-        const size = new THREE.Vector3(); box.getSize(size);
-        const maxDim = Math.max(size.x,size.y,size.z);
-        if (!maxDim) throw new Error('Leeg STL-bestand');
-        const scale = 100 / maxDim;
-        geometry.translate(-center.x,-center.y,-box.min.z);
-        geometry.scale(scale,scale,scale);
-        geometry.computeVertexNormals(); geometry.computeBoundingBox(); geometry.computeBoundingSphere();
-        importedSTLGeometry?.dispose(); importedSTLGeometry = geometry; importedSTLName = file.name;
-        customSvgShapes = null; svgObjectMode = 'bubbly';
-        if (stlStatus) stlStatus.textContent = `✓ ${file.name} geladen · ${geometry.attributes.position.count.toLocaleString()} vertices · geschaald naar max. 100 mm`;
-        if (clearSTLButton) clearSTLButton.disabled = false;
-        scheduleUpdateModel(true);
-      } catch(err) { console.error(err); alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout')); }
-    };
-    reader.onerror = () => alert('Het STL-bestand kon niet worden gelezen.');
-    reader.readAsArrayBuffer(file);
+    const file=e.target.files?.[0]; if(!file)return;
+    if(file.size>100*1024*1024){alert('Dit bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
+    const reader=new FileReader();
+    reader.onload=()=>{try{setImportedGeometry(new STLLoader().parse(reader.result),file.name);}catch(err){console.error(err);alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout'));}};
+    reader.onerror=()=>alert('Het STL-bestand kon niet worden gelezen.'); reader.readAsArrayBuffer(file);
   });
-  clearSTLButton?.addEventListener('click',()=>{ importedSTLGeometry?.dispose(); importedSTLGeometry=null; importedSTLName=''; if(stlStatus)stlStatus.textContent='Nog geen STL geladen.'; clearSTLButton.disabled=true; stlUpload.value=''; scheduleUpdateModel(true); });
+  threeMfUpload?.addEventListener('change',(e)=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(file.size>100*1024*1024){alert('Dit 3MF-bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
+    const reader=new FileReader();
+    reader.onload=()=>{try{
+      const root=new ThreeMFLoader().parse(reader.result); root.updateMatrixWorld(true);
+      const geometries=[];
+      root.traverse(obj=>{if(obj.isMesh && obj.geometry?.attributes?.position){let g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();for(const name of Object.keys(g.attributes)){if(name!=='position'&&name!=='normal')g.deleteAttribute(name);}geometries.push(g);}});
+      if(!geometries.length)throw new Error('Geen mesh-geometrie gevonden in het 3MF-bestand.');
+      const merged=mergeGeometries(geometries,false); geometries.forEach(g=>g.dispose());
+      if(!merged)throw new Error('De onderdelen van dit 3MF-bestand konden niet worden samengevoegd.');
+      setImportedGeometry(merged,file.name);
+    }catch(err){console.error(err);alert('3MF kon niet worden ingelezen: '+(err.message||'onbekende fout'));}
+    };
+    reader.onerror=()=>alert('Het 3MF-bestand kon niet worden gelezen.');reader.readAsArrayBuffer(file);
+  });
+  function updateImportedDimensions(changedAxis){
+    if(!importedSTLGeometry||!importedBaseDimensions||importedScaleLockBusy)return;
+    const ids=['importedWidthMM','importedDepthMM','importedHeightMM'];
+    const axes=['x','y','z']; const values=ids.map((id,i)=>Math.max(0.1,Number(document.getElementById(id)?.value)||importedBaseDimensions[axes[i]]));
+    if(document.getElementById('lockImportedAspect')?.checked && changedAxis!==undefined){
+      const ratio=values[changedAxis]/importedBaseDimensions[axes[changedAxis]];
+      importedScaleLockBusy=true;
+      axes.forEach((axis,i)=>{if(i!==changedAxis){values[i]=importedBaseDimensions[axis]*ratio;const el=document.getElementById(ids[i]);if(el)el.value=values[i].toFixed(1);}});
+      importedScaleLockBusy=false;
+    }
+    importedScale={x:values[0]/importedBaseDimensions.x,y:values[1]/importedBaseDimensions.y,z:values[2]/importedBaseDimensions.z};
+    scheduleUpdateModel(true);
+  }
+  let importedScale={x:1,y:1,z:1};
+  ['importedWidthMM','importedDepthMM','importedHeightMM'].forEach((id,i)=>document.getElementById(id)?.addEventListener('change',()=>updateImportedDimensions(i)));
+  clearSTLButton?.addEventListener('click',()=>{importedSTLGeometry?.dispose();importedSTLGeometry=null;importedSTLName='';importedBaseDimensions=null;importedScale={x:1,y:1,z:1};if(stlStatus)stlStatus.textContent='Nog geen 3D-model geladen.';if(dimensionsPanel)dimensionsPanel.style.display='none';clearSTLButton.disabled=true;if(stlUpload)stlUpload.value='';if(threeMfUpload)threeMfUpload.value='';scheduleUpdateModel(true);});
   document.getElementById('svgObjectMode')?.addEventListener('change',e=>{ svgObjectMode=e.target.value; scheduleUpdateModel(true); });
 
   // SVG upload
@@ -2702,7 +2761,9 @@
     // Geïmporteerd STL blijft een zelfstandig object; een SVG-reliëf kan erbovenop.
     if (importedSTLGeometry) {
       const baseMat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness, metalness });
-      modelGroup.add(new THREE.Mesh(importedSTLGeometry, baseMat));
+      const importedMesh = new THREE.Mesh(importedSTLGeometry, baseMat);
+      importedMesh.scale.set(importedScale.x, importedScale.y, importedScale.z);
+      modelGroup.add(importedMesh);
       if (customSvgShapes?.length && svgObjectMode === 'relief') {
         const overlayGeo = generateBalloonGeometry(customSvgShapes, 62, Math.max(1.2, totalHeight * 0.16), Math.max(2, inflate), Math.max(2,domeHeight*0.28), density, pattern, highQuality);
         if (overlayGeo) {
@@ -2712,7 +2773,7 @@
           const baseBox=importedSTLGeometry.boundingBox;
           const overlayMat=new THREE.MeshStandardMaterial({color:letterColors[1]||jannahPalette[1],roughness:0.42,metalness:0.03});
           const overlay=new THREE.Mesh(overlayGeo,overlayMat);
-          overlay.position.z=baseBox ? baseBox.max.z + 0.15 : 100.15;
+          overlay.position.z=baseBox ? baseBox.max.z * importedScale.z + 0.15 : 100.15;
           modelGroup.add(overlay);
         }
       }
@@ -3733,6 +3794,15 @@ INSERT INTO bubble_presets (
     } else if (!animationFrameId) {
       animate();
     }
+  });
+
+  // Menu opruimen: elke hoofdsectie kan inklappen; de importsectie staat standaard open.
+  document.querySelectorAll('#sidebar .section-title').forEach((title)=>{
+    const members=[]; let node=title.nextElementSibling;
+    while(node && !node.classList.contains('section-title')){members.push(node);node=node.nextElementSibling;}
+    title.setAttribute('role','button'); title.setAttribute('tabindex','0'); title.setAttribute('aria-expanded','true');
+    const toggle=()=>{const collapsed=title.classList.toggle('is-collapsed');title.setAttribute('aria-expanded',String(!collapsed));members.forEach(el=>el.classList.toggle('menu-section-hidden',collapsed));};
+    title.addEventListener('click',toggle);title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   });
 
   // PWA: opstarten als standalone-app na toevoegen aan het beginscherm.
