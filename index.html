@@ -763,6 +763,14 @@
       <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
     </select>
   </div>
+  <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:8px;padding:9px;">
+    <label style="display:flex;align-items:center;gap:8px;font-weight:700;">
+      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> Reliëftoppen afvlakken (alle automatische reliëfs)
+    </label>
+    <label style="font-size:.72rem;">Afvlakdiepte vanaf hoogste punt <span id="autoReliefFlattenDepthVal">0.4</span> mm</label>
+    <input type="range" id="autoReliefFlattenDepth" min="0.1" max="2.0" step="0.1" value="0.4" style="width:100%;">
+    <div style="font-size:.68rem;color:var(--muted);">Alleen de uitstekende reliëfvormen worden afgevlakt. De basisvorm en buitenkant van de letters blijven ongewijzigd.</div>
+  </div>
   </div>
 
   <div id="manualReliefModeGroup" style="display:none;">
@@ -1167,6 +1175,100 @@
 
   // Vloeiende bediening met debouncing
   let updateDebounceTimer = null;
+  // Plaatst verhoogde motieven rechtstreeks op de buitenhuid van een geïmporteerd mesh.
+  // Oppervlaktesampling is area-weighted; een eenvoudige blue-noise afstand voorkomt rasterrijen.
+  function buildSurfaceReliefInstances(baseGeometry, scale, pattern, svgShapes, depth, sizeMM, spacing, organicPct, flattenDepth = 0) {
+    if (!baseGeometry?.attributes?.position) return null;
+    const pos = baseGeometry.attributes.position;
+    const index = baseGeometry.index;
+    const triCount = index ? index.count / 3 : pos.count / 3;
+    const triangles = []; let totalArea = 0;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    const getIndex = k => index ? index.getX(k) : k;
+    for (let t=0;t<triCount;t++) {
+      const ia=getIndex(t*3), ib=getIndex(t*3+1), ic=getIndex(t*3+2);
+      a.fromBufferAttribute(pos,ia).multiply(scale); b.fromBufferAttribute(pos,ib).multiply(scale); c.fromBufferAttribute(pos,ic).multiply(scale);
+      const area=b.clone().sub(a).cross(c.clone().sub(a)).length()*0.5;
+      if (area>1e-8) { totalArea+=area; triangles.push({ia,ib,ic,area,cumulative:totalArea}); }
+    }
+    if (!triangles.length) return null;
+    const patternShape = () => {
+      if (svgShapes?.length && (pattern==='custom_svg' || pattern==='placed_svg')) return svgShapes;
+      const sh=new THREE.Shape();
+      if (pattern==='stars') {
+        for(let i=0;i<8;i++){const ang=-Math.PI/2+i*Math.PI/4,r=i%2?0.22:0.5,x=Math.cos(ang)*r,y=Math.sin(ang)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);} sh.closePath();
+      } else if(pattern==='hearts') {
+        sh.moveTo(0,-0.48); sh.bezierCurveTo(-0.9,0.05,-0.45,0.85,0,0.48); sh.bezierCurveTo(0.45,0.85,0.9,0.05,0,-0.48); sh.closePath();
+      } else if(pattern==='daisies') {
+        for(let i=0;i<12;i++){const ang=i*Math.PI/6,r=i%2?0.27:0.5,x=Math.cos(ang)*r,y=Math.sin(ang)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);} sh.closePath();
+      } else {
+        // Knit/fuzzy/swirl/lines worden als compacte afgeronde reliëfelementen op de huid verdeeld.
+        sh.absellipse(0,0,0.42, pattern==='lines'||pattern==='fishermans_rib'?0.20:0.42,0,Math.PI*2,false,0);
+      }
+      return [sh];
+    };
+    let shapes=patternShape();
+    if (!shapes?.length) return null;
+    const box=new THREE.Box3();
+    const flat=new THREE.ExtrudeGeometry(shapes,{depth:Math.max(0.25,depth),bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(0.18,depth*0.12),bevelThickness:Math.min(0.18,depth*0.12),curveSegments:8});
+    flat.computeBoundingBox(); box.copy(flat.boundingBox);
+    const maxXY=Math.max(box.max.x-box.min.x,box.max.y-box.min.y)||1;
+    flat.translate(-(box.min.x+box.max.x)/2,-(box.min.y+box.max.y)/2,-box.min.z);
+    const motifScale=Math.max(0.6,sizeMM)/maxXY;
+    flat.scale(motifScale,motifScale,1);
+    // Bij geïmporteerde objecten wordt alleen de losse reliëfgeometrie afgetopt;
+    // het onderliggende STL/3MF-object wordt niet aangepast.
+    if (flattenDepth > 0) {
+      const pAttr=flat.attributes.position;
+      let top=0; for(let i=0;i<pAttr.count;i++) top=Math.max(top,pAttr.getZ(i));
+      const cut=Math.max(0,top-Math.min(flattenDepth,top*0.9));
+      for(let i=0;i<pAttr.count;i++) if(pAttr.getZ(i)>cut) pAttr.setZ(i,cut);
+      pAttr.needsUpdate=true; flat.computeVertexNormals(); flat.computeBoundingBox();
+    }
+    const motifArea=Math.max(1,sizeMM*sizeMM*0.55);
+    const target=Math.max(1,Math.min(1800,Math.floor(totalArea/(motifArea*Math.max(0.65,spacing)))));
+    const normalAttr=baseGeometry.attributes.normal;
+    const matrices=[]; const accepted=[]; const cell=Math.max(1,sizeMM*0.72* Math.max(0.65,spacing));
+    const buckets=new Map(); const seed=(window.__museReliefSeed||1)*7919;
+    const rand=(()=>{let x=(seed>>>0)||1;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;};})();
+    const tmpN=new THREE.Vector3(), tangent=new THREE.Vector3(), bitangent=new THREE.Vector3(), point=new THREE.Vector3();
+    const q=new THREE.Quaternion(), qAlign=new THREE.Quaternion(), qSpin=new THREE.Quaternion(), zAxis=new THREE.Vector3(0,0,1), xAxis=new THREE.Vector3(1,0,0);
+    const dummy=new THREE.Object3D();
+    const maxAttempts=target*14;
+    for(let attempt=0;attempt<maxAttempts && accepted.length<target;attempt++){
+      const pick=rand()*totalArea; let lo=0,hi=triangles.length-1;
+      while(lo<hi){const mid=(lo+hi)>>1;if(triangles[mid].cumulative<pick)lo=mid+1;else hi=mid;}
+      const tr=triangles[lo],u=Math.sqrt(rand()),v=rand(),wa=1-u,wb=u*(1-v),wc=u*v;
+      a.fromBufferAttribute(pos,tr.ia).multiply(scale); b.fromBufferAttribute(pos,tr.ib).multiply(scale); c.fromBufferAttribute(pos,tr.ic).multiply(scale);
+      point.copy(a).multiplyScalar(wa).addScaledVector(b,wb).addScaledVector(c,wc);
+      if(normalAttr){tmpN.fromBufferAttribute(normalAttr,tr.ia).multiplyScalar(wa).addScaledVector(new THREE.Vector3().fromBufferAttribute(normalAttr,tr.ib),wb).addScaledVector(new THREE.Vector3().fromBufferAttribute(normalAttr,tr.ic),wc).normalize();tmpN.set(tmpN.x/scale.x,tmpN.y/scale.y,tmpN.z/scale.z).normalize();}
+      else tmpN.copy(b).sub(a).cross(c.clone().sub(a)).normalize();
+      // kleine willekeurige spreiding, maar nooit buiten de mesh: alle centra liggen op de driehoek.
+      const jitter=(Number(organicPct)||0)/100*cell*0.18;
+      point.addScaledVector(tmpN,0.04+rand()*0.04);
+      const key=[Math.floor(point.x/cell),Math.floor(point.y/cell),Math.floor(point.z/cell)].join(',');
+      let crowded=false;
+      for(let dx=-1;dx<=1&&!crowded;dx++)for(let dy=-1;dy<=1&&!crowded;dy++)for(let dz=-1;dz<=1&&!crowded;dz++){
+        const arr=buckets.get([Math.floor(point.x/cell)+dx,Math.floor(point.y/cell)+dy,Math.floor(point.z/cell)+dz].join(','))||[];
+        for(const old of arr)if(old.distanceToSquared(point)<Math.pow(cell*(0.68-(Number(organicPct)||0)/100*0.12),2)){crowded=true;break;}
+      }
+      if(crowded)continue;
+      tangent.copy(b).sub(a); tangent.addScaledVector(tmpN,-tangent.dot(tmpN));
+      if(tangent.lengthSq()<1e-8)tangent.set(1,0,0).addScaledVector(tmpN,-tmpN.x);
+      tangent.normalize(); bitangent.copy(tmpN).cross(tangent).normalize();
+      const basis=new THREE.Matrix4().makeBasis(tangent,bitangent,tmpN); qAlign.setFromRotationMatrix(basis);
+      qSpin.setFromAxisAngle(zAxis,(rand()-0.5)*Math.PI*2); q.copy(qAlign).multiply(qSpin);
+      const s=motifScale*(0.82+rand()*0.28);
+      dummy.position.copy(point); dummy.quaternion.copy(q); dummy.scale.set(s,s,1); dummy.updateMatrix(); matrices.push(dummy.matrix.clone());
+      accepted.push(point.clone()); if(!buckets.has(key))buckets.set(key,[]); buckets.get(key).push(point.clone());
+    }
+    if(!matrices.length){flat.dispose();return null;}
+    const material=new THREE.MeshStandardMaterial({color:0xb38b47,roughness:0.48,metalness:0.02});
+    const inst=new THREE.InstancedMesh(flat,material,matrices.length);
+    matrices.forEach((m,i)=>inst.setMatrixAt(i,m)); inst.instanceMatrix.needsUpdate=true; inst.computeBoundingSphere();
+    inst.name='surface-relief-instances'; return inst;
+  }
+
   function scheduleUpdateModel(immediate = false) {
     if (immediate) {
       if (updateDebounceTimer) clearTimeout(updateDebounceTimer);
@@ -2576,7 +2678,12 @@
           if (alpha > 0.035) {
             // Zachte randinterpolatie voorkomt kartelige reliëfranden.
             const smoothAlpha = alpha * alpha * (3 - 2 * alpha);
-            f.Hp[j] += smoothAlpha * motif.depth * depthMultiplier * 1.65 * pWeight;
+            const fullRelief = motif.depth * depthMultiplier * 1.65 * pWeight;
+            let contribution = smoothAlpha * fullRelief;
+            // Cap alleen dit afzonderlijke SVG-reliëf: de top wordt vlak op
+            // een niveau dat flattenDepth onder zijn eigen hoogste punt ligt.
+            if (motif.flatten) contribution = Math.min(contribution, Math.max(0, fullRelief - (Number(motif.flattenDepth) || 0.4)));
+            f.Hp[j] += contribution;
           }
         }
       }
@@ -2852,6 +2959,24 @@
     }
   }
 
+  // Vlakt uitsluitend de toegevoegde reliëfhoogte af; de oorspronkelijke letterhoogte blijft exact behouden.
+  function flattenAutomaticReliefPeaks(f, baseHeights, depthMM) {
+    const depth = Math.max(0, Number(depthMM) || 0);
+    if (!depth || !f?.Hp || !baseHeights) return;
+    const { W, H, Hp, ins } = f;
+    const radius = 2; // lokale piekdetectie over een klein venster voor een lichte preview
+    const delta = new Float32Array(Hp.length);
+    for (let i=0;i<Hp.length;i++) if (ins[i]) delta[i] = Math.max(0, Hp[i] - baseHeights[i]);
+    for (let y=radius;y<H-radius;y++) for (let x=radius;x<W-radius;x++) {
+      const i=y*W+x; if (!ins[i] || delta[i] <= 0) continue;
+      let localPeak=0;
+      for (let dy=-radius;dy<=radius;dy++) for (let dx=-radius;dx<=radius;dx++) {
+        const k=(y+dy)*W+x+dx; if (ins[k] && delta[k]>localPeak) localPeak=delta[k];
+      }
+      if (localPeak > depth && delta[i] > localPeak-depth) Hp[i] = baseHeights[i] + (localPeak-depth);
+    }
+  }
+
   function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern, highQuality = false) {
     if (!shapes || shapes.length === 0) return null;
 
@@ -2886,8 +3011,10 @@
     const f = inflar(raster.a, raster.W, raster.H, infl);
     if (!f) return null;
 
+    const reliefBaseHeights = (document.getElementById('autoReliefFlatten')?.checked && document.getElementById('reliefModeInput')?.value !== 'manual') ? Float32Array.from(f.Hp) : null;
     applySurfaceRelief(f, raster, pattern);
     if (pattern === 'stockinette') applyIntegratedStockinette(f, raster);
+    if (reliefBaseHeights) flattenAutomaticReliefPeaks(f, reliefBaseHeights, Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4));
 
     const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
     const alisadoValue = isExtraRound ? 16 : 0;
@@ -2945,25 +3072,18 @@
       const importedMesh = new THREE.Mesh(importedSTLGeometry, baseMat);
       importedMesh.scale.set(importedScale.x, importedScale.y, importedScale.z);
       modelGroup.add(importedMesh);
-      if (customSvgShapes?.length && svgObjectMode === 'relief') {
-        // Onafhankelijke SVG-reliëflaag: gebruikt de reliëfhoogte en patroonkeuze,
-        // niet de uitgeschakelde tekst-/letterafmetingen.
-        const reliefDepth = Math.max(0.5, Number(document.getElementById('patternDepth')?.value) || 1.5);
-        const overlayGeo = generateBalloonGeometry(customSvgShapes, 62, reliefDepth, 3.2, 1.2, 3.5, pattern, highQuality);
-        if (overlayGeo) {
-          overlayGeo.computeBoundingBox(); const ob=overlayGeo.boundingBox;
-          const ox=(ob.min.x+ob.max.x)/2, oy=(ob.min.y+ob.max.y)/2;
-          overlayGeo.translate(-ox,-oy,0);
-          const baseBox=importedSTLGeometry.boundingBox;
-          const baseWidth = baseBox ? (baseBox.max.x-baseBox.min.x)*importedScale.x : 100;
-          const overlayWidth = Math.max(0.001, ob.max.x-ob.min.x);
-          const fitScale = Math.min(1, baseWidth*0.82/overlayWidth);
-          overlayGeo.scale(fitScale, fitScale, 1);
-          const overlayMat=new THREE.MeshStandardMaterial({color:letterColors[1]||jannahPalette[1],roughness:0.42,metalness:0.03});
-          const overlay=new THREE.Mesh(overlayGeo,overlayMat);
-          overlay.position.z=baseBox ? baseBox.max.z * importedScale.z + 0.15 : 100.15;
-          modelGroup.add(overlay);
-        }
+      if (pattern !== 'smooth') {
+        // Automatische motieven worden over het volledige buitenoppervlak verdeeld,
+        // met lokale oriëntatie op de driehoeknormalen in plaats van op één Z-vlak.
+        const reliefDepth=Math.max(0.35,Number(document.getElementById('patternDepth')?.value)||1.5);
+        const motifSize=Math.max(2,Number(document.getElementById('patternScale')?.value)||10);
+        const spacing=Math.max(0.5,Number(document.getElementById('patternSpacing')?.value)||1.2);
+        const organic=Number(document.getElementById('organicSpread')?.value)||35;
+        const svgMotifs=(svgObjectMode==='relief' && customSvgShapes?.length) ? customSvgShapes : null;
+        const surfacePattern=svgMotifs ? 'custom_svg' : pattern;
+        const flattenImported = document.getElementById('autoReliefFlatten')?.checked && document.getElementById('reliefModeInput')?.value !== 'manual' ? Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4) : 0;
+        const relief=buildSurfaceReliefInstances(importedSTLGeometry,importedMesh.scale,surfacePattern,svgMotifs,reliefDepth,motifSize,spacing,organic,flattenImported);
+        if(relief){relief.material.color.set(letterColors[1]||jannahPalette[1]);modelGroup.add(relief);}
       }
     } else if (customSvgShapes && customSvgShapes.length > 0 && activeDesignMode === 'svg') {
       let svgGeo;
@@ -3172,6 +3292,12 @@
   const svgPatternGroup = document.getElementById('svgPatternGroup');
   const svgPatternUpload = document.getElementById('svgPatternUpload');
   const reliefModeInput = document.getElementById('reliefModeInput');
+  const autoFlattenToggle = document.getElementById('autoReliefFlatten');
+  const autoFlattenDepth = document.getElementById('autoReliefFlattenDepth');
+  const autoFlattenDepthVal = document.getElementById('autoReliefFlattenDepthVal');
+  autoFlattenDepth?.addEventListener('input', () => { if (autoFlattenDepthVal) autoFlattenDepthVal.textContent = Number(autoFlattenDepth.value).toFixed(1); scheduleUpdateModel(); });
+  autoFlattenToggle?.addEventListener('change', () => scheduleUpdateModel(true));
+
   const manualReliefType = document.getElementById('manualReliefType');
   const autoReliefGroup = document.getElementById('autoReliefGroup');
   const manualReliefModeGroup = document.getElementById('manualReliefModeGroup');
@@ -3255,13 +3381,16 @@
       const row = document.createElement('div');
       row.style.cssText = 'background:#fff;border:1px solid #d5dfd9;border-radius:7px;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end;';
       const safeName = String(m.name || `SVG ${i+1}`).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      row.innerHTML = `<strong style="grid-column:1/-1;font-size:.75rem">🎨 ${safeName}</strong><label style="font-size:.65rem">X %<input type="number" min="0" max="100" step="1" value="${m.x}" data-i="${i}" data-k="x" style="width:100%"></label><label style="font-size:.65rem">Y %<input type="number" min="0" max="100" step="1" value="${m.y}" data-i="${i}" data-k="y" style="width:100%"></label><label style="font-size:.65rem">Breedte mm<input type="number" min="2" max="50" step="0.5" value="${m.size}" data-i="${i}" data-k="size" style="width:100%"></label><button type="button" data-remove-svg="${i}" class="btn-secondary" style="padding:6px">✕</button><label style="grid-column:1/-1;font-size:.65rem">Reliëfsterkte <input type="range" min="0.2" max="2.5" step="0.1" value="${m.depth}" data-i="${i}" data-k="depth" style="width:100%"></label>`;
+      row.innerHTML = `<strong style="grid-column:1/-1;font-size:.75rem">🎨 ${safeName}</strong><label style="font-size:.65rem">X %<input type="number" min="0" max="100" step="1" value="${m.x}" data-i="${i}" data-k="x" style="width:100%"></label><label style="font-size:.65rem">Y %<input type="number" min="0" max="100" step="1" value="${m.y}" data-i="${i}" data-k="y" style="width:100%"></label><label style="font-size:.65rem">Breedte mm<input type="number" min="2" max="50" step="0.5" value="${m.size}" data-i="${i}" data-k="size" style="width:100%"></label><button type="button" data-remove-svg="${i}" class="btn-secondary" style="padding:6px">✕</button><label style="grid-column:1/-1;font-size:.65rem">Reliëfsterkte <input type="range" min="0.2" max="2.5" step="0.1" value="${m.depth}" data-i="${i}" data-k="depth" style="width:100%"></label><label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:.68rem"><input type="checkbox" data-i="${i}" data-k="flatten" ${m.flatten ? 'checked' : ''} style="width:auto"> Alleen dit SVG-reliëf afvlakken</label><label style="grid-column:1/-1;font-size:.65rem">Afvlakdiepte vanaf hoogste punt <span>${Number(m.flattenDepth ?? 0.4).toFixed(1)}</span> mm<input type="range" min="0.1" max="2.0" step="0.1" value="${m.flattenDepth ?? 0.4}" data-i="${i}" data-k="flattenDepth" style="width:100%" ${m.flatten ? '' : 'disabled'}></label>`;
       list.appendChild(row);
     });
     list.querySelectorAll('input').forEach(el => el.addEventListener('change', () => {
       const m = placedSvgReliefs[+el.dataset.i]; if (!m) return;
-      const k = el.dataset.k; const v = parseFloat(el.value);
-      m[k] = Math.max(k === 'size' ? 2 : k === 'depth' ? 0.2 : 0, Math.min(k === 'size' ? 50 : k === 'depth' ? 2.5 : 100, Number.isFinite(v) ? v : 0));
+      const k = el.dataset.k;
+      if (k === 'flatten') { m.flatten = el.checked; renderPlacedSvgList(); scheduleUpdateModel(true); return; }
+      const v = parseFloat(el.value);
+      if (k === 'flattenDepth') m.flattenDepth = Math.max(0.1, Math.min(2.0, Number.isFinite(v) ? v : 0.4));
+      else m[k] = Math.max(k === 'size' ? 2 : k === 'depth' ? 0.2 : 0, Math.min(k === 'size' ? 50 : k === 'depth' ? 2.5 : 100, Number.isFinite(v) ? v : 0));
       scheduleUpdateModel(true);
     }));
     list.querySelectorAll('[data-remove-svg]').forEach(el => el.addEventListener('click', () => {
@@ -3299,7 +3428,7 @@
             const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,128,128); ctx.drawImage(img,0,0,128,128);
             const rgba = ctx.getImageData(0,0,128,128).data; const alpha = new Uint8Array(128*128);
             for (let k=0;k<alpha.length;k++) alpha[k] = rgba[k*4+3];
-            placedSvgReliefs.push({id:nextPlacedSvgId++,name:file.name.replace(/\.svg$/i,''),alpha,aspect:Math.max(.25,Math.min(4,aspect)),x:50,y:50,size:12,depth:1});
+            placedSvgReliefs.push({id:nextPlacedSvgId++,name:file.name.replace(/\.svg$/i,''),alpha,aspect:Math.max(.25,Math.min(4,aspect)),x:50,y:50,size:12,depth:1,flatten:false,flattenDepth:0.4});
             URL.revokeObjectURL(url); renderPlacedSvgList();
             patternInput.value='placed_svg';
             if (reliefModeInput) reliefModeInput.value='manual';
