@@ -922,7 +922,7 @@
   import { Font } from 'three/addons/loaders/FontLoader.js';
   import { STLExporter } from 'three/addons/exporters/STLExporter.js';
   import { STLLoader } from 'three/addons/loaders/STLLoader.js';
-  import { ThreeMFLoader } from 'three/addons/loaders/3MFLoader.js';
+  import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   // Scene & Renderer met lichte, rustige studio-omgeving
@@ -1775,21 +1775,87 @@
     reader.onload=()=>{try{setImportedGeometry(new STLLoader().parse(reader.result),file.name);}catch(err){console.error(err);alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout'));}};
     reader.onerror=()=>alert('Het STL-bestand kon niet worden gelezen.'); reader.readAsArrayBuffer(file);
   });
-  threeMfUpload?.addEventListener('change',(e)=>{
+  // Robuuste 3MF-import voor standaard 3MF én Bambu Studio-projecten.
+  // Bambu slaat de echte mesh vaak op in een extern modelbestand onder 3D/Objects/;
+  // de hoofd-XML bevat dan alleen een componentverwijzing en een build-transformatie.
+  async function parse3MFGeometry(arrayBuffer) {
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const decoder = new TextDecoder();
+    const xmlCache = new Map();
+    const normalizePath = (base, target) => {
+      let path = target.replace(/^\/+/, '');
+      if (!target.startsWith('/')) path = base.split('/').slice(0, -1).concat(path).join('/');
+      const parts=[];
+      for (const part of path.split('/')) { if (!part || part==='.') continue; if (part==='..') parts.pop(); else parts.push(part); }
+      return parts.join('/');
+    };
+    const readModel = async path => {
+      if (xmlCache.has(path)) return xmlCache.get(path);
+      const entry=zip.file(path); if(!entry) throw new Error(`Onderliggend 3MF-model ontbreekt: ${path}`);
+      const doc=new DOMParser().parseFromString(await entry.async('text'),'application/xml');
+      if(doc.querySelector('parsererror')) throw new Error(`Ongeldige model-XML: ${path}`);
+      const model={doc,path,objects:new Map(),unit:doc.documentElement.getAttribute('unit')||'millimeter'};
+      const unitScale={micron:0.001,millimeter:1,centimeter:10,meter:1000,inch:25.4,foot:304.8};
+      model.unitScale=unitScale[model.unit]||1;
+      for(const obj of Array.from(doc.getElementsByTagNameNS('*','object'))) model.objects.set(obj.getAttribute('id'),obj);
+      xmlCache.set(path,model); return model;
+    };
+    const parseTransform = value => {
+      if(!value) return new THREE.Matrix4();
+      const n=value.trim().split(/\s+/).map(Number);
+      if(n.length!==12||n.some(v=>!Number.isFinite(v))) throw new Error('Ongeldige 3MF-transformatie.');
+      return new THREE.Matrix4().set(n[0],n[3],n[6],n[9], n[1],n[4],n[7],n[10], n[2],n[5],n[8],n[11], 0,0,0,1);
+    };
+    const geometries=[];
+    const buildObject = async (model, objectId, parentMatrix, depth=0) => {
+      if(depth>32) throw new Error('3MF-componentstructuur is te diep of bevat een verwijzingslus.');
+      const obj=model.objects.get(String(objectId)); if(!obj) throw new Error(`3MF-object ${objectId} niet gevonden.`);
+      const mesh=obj.getElementsByTagNameNS('*','mesh')[0];
+      if(mesh){
+        const vertexNodes=Array.from(mesh.getElementsByTagNameNS('*','vertices')[0]?.getElementsByTagNameNS('*','vertex')||[]);
+        const triNodes=Array.from(mesh.getElementsByTagNameNS('*','triangles')[0]?.getElementsByTagNameNS('*','triangle')||[]);
+        if(!vertexNodes.length||!triNodes.length) throw new Error('3MF-mesh bevat geen geldige vertices of triangles.');
+        const positions=new Float32Array(vertexNodes.length*3);
+        vertexNodes.forEach((v,i)=>{positions[i*3]=Number(v.getAttribute('x'))*model.unitScale;positions[i*3+1]=Number(v.getAttribute('y'))*model.unitScale;positions[i*3+2]=Number(v.getAttribute('z'))*model.unitScale;});
+        const indices=new Uint32Array(triNodes.length*3);
+        triNodes.forEach((t,i)=>{indices[i*3]=Number(t.getAttribute('v1'));indices[i*3+1]=Number(t.getAttribute('v2'));indices[i*3+2]=Number(t.getAttribute('v3'));});
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(positions,3));g.setIndex(new THREE.BufferAttribute(indices,1));
+        g.applyMatrix4(parentMatrix);g.computeVertexNormals();geometries.push(g);
+      }
+      const components=obj.getElementsByTagNameNS('*','components')[0];
+      if(components){
+        for(const component of Array.from(components.getElementsByTagNameNS('*','component'))){
+          const componentPath=component.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||component.getAttribute('path');
+          const childModel=componentPath?await readModel(normalizePath(model.path,componentPath)):model;
+          const childMatrix=parentMatrix.clone().multiply(parseTransform(component.getAttribute('transform')));
+          await buildObject(childModel,component.getAttribute('objectid'),childMatrix,depth+1);
+        }
+      }
+    };
+    const rootRel=zip.file('_rels/.rels');
+    let mainPath='3D/3dmodel.model';
+    if(rootRel){const relDoc=new DOMParser().parseFromString(await rootRel.async('text'),'application/xml');const rel=Array.from(relDoc.getElementsByTagNameNS('*','Relationship')).find(r=>(r.getAttribute('Type')||'').endsWith('/3dmodel'));if(rel?.getAttribute('Target'))mainPath=rel.getAttribute('Target').replace(/^\/+/, '');}
+    const main=await readModel(mainPath);
+    const build=main.doc.getElementsByTagNameNS('*','build')[0];
+    const items=Array.from(build?.getElementsByTagNameNS('*','item')||[]);
+    if(!items.length) throw new Error('Geen build-items gevonden in het 3MF-bestand.');
+    for(const item of items){
+      const path=item.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||item.getAttribute('path');
+      const itemModel=path?await readModel(normalizePath(main.path,path)):main;
+      await buildObject(itemModel,item.getAttribute('objectid'),parseTransform(item.getAttribute('transform')));
+    }
+    if(!geometries.length) throw new Error('Geen mesh-geometrie gevonden in het 3MF-bestand.');
+    const merged=mergeGeometries(geometries,false);geometries.forEach(g=>g.dispose());
+    if(!merged) throw new Error('De 3MF-onderdelen konden niet worden samengevoegd.');
+    merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();
+    return merged;
+  }
+  threeMfUpload?.addEventListener('change',async(e)=>{
     const file=e.target.files?.[0];if(!file)return;
     if(file.size>100*1024*1024){alert('Dit 3MF-bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
-    const reader=new FileReader();
-    reader.onload=()=>{try{
-      const root=new ThreeMFLoader().parse(reader.result); root.updateMatrixWorld(true);
-      const geometries=[];
-      root.traverse(obj=>{if(obj.isMesh && obj.geometry?.attributes?.position){let g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();for(const name of Object.keys(g.attributes)){if(name!=='position'&&name!=='normal')g.deleteAttribute(name);}geometries.push(g);}});
-      if(!geometries.length)throw new Error('Geen mesh-geometrie gevonden in het 3MF-bestand.');
-      const merged=mergeGeometries(geometries,false); geometries.forEach(g=>g.dispose());
-      if(!merged)throw new Error('De onderdelen van dit 3MF-bestand konden niet worden samengevoegd.');
-      setImportedGeometry(merged,file.name);
-    }catch(err){console.error(err);alert('3MF kon niet worden ingelezen: '+(err.message||'onbekende fout'));}
-    };
-    reader.onerror=()=>alert('Het 3MF-bestand kon niet worden gelezen.');reader.readAsArrayBuffer(file);
+    if(stlStatus)stlStatus.textContent='3MF-bestand wordt ingelezen…';
+    try{const merged=await parse3MFGeometry(await file.arrayBuffer());setImportedGeometry(merged,file.name);}
+    catch(err){console.error(err);if(stlStatus)stlStatus.textContent='3MF-import mislukt.';alert('3MF kon niet worden ingelezen: '+(err.message||'onbekende fout'));}
   });
   function updateImportedDimensions(changedAxis){
     if(!importedSTLGeometry||!importedBaseDimensions||importedScaleLockBusy)return;
