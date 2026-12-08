@@ -565,7 +565,7 @@
     <label for="stlObjectUpload">📦 STL-bestand toevoegen</label>
     <input type="file" id="stlObjectUpload" accept=".stl,model/stl" />
     <label for="threeMfObjectUpload" style="margin-top:6px;">🧩 3MF-bestand toevoegen</label>
-    <input type="file" id="threeMfObjectUpload" accept=".3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+    <input type="file" id="threeMfObjectUpload" accept=".3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml,*/*" />
     <div style="font-size:.72rem;color:var(--muted);margin:5px 0;">Importeer een bestaand model zonder het eerst bubbly te maken. Je kunt er ook een SVG-reliëf op plaatsen.</div>
     <div id="stlObjectStatus" style="font-size:.72rem;color:var(--muted);">Nog geen 3D-model geladen.</div>
     <div id="importedModelDimensions" style="display:none;margin-top:8px;">
@@ -1850,12 +1850,43 @@
     merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();
     return merged;
   }
+  // iOS Safari: lees bestanden via FileReader (werkt ook met bestanden uit iCloud Drive
+  // en de Bestanden-app), met arrayBuffer als fallback voor andere browsers.
+  function readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      if (typeof FileReader !== 'undefined') {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('Het bestand kon niet worden gelezen.'));
+        reader.onabort = () => reject(new Error('Bestandsselectie is afgebroken.'));
+        reader.readAsArrayBuffer(file);
+      } else if (file && typeof file.arrayBuffer === 'function') {
+        file.arrayBuffer().then(resolve, reject);
+      } else {
+        reject(new Error('Deze browser kan dit bestand niet uitlezen. Open MUSE Atelier in Safari en probeer opnieuw.'));
+      }
+    });
+  }
   threeMfUpload?.addEventListener('change',async(e)=>{
     const file=e.target.files?.[0];if(!file)return;
+    const fileName=(file.name||'').toLowerCase();
+    if(!fileName.endsWith('.3mf')){
+      alert('Selecteer een bestand dat eindigt op .3mf.');e.target.value='';return;
+    }
     if(file.size>100*1024*1024){alert('Dit 3MF-bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
-    if(stlStatus)stlStatus.textContent='3MF-bestand wordt ingelezen…';
-    try{const merged=await parse3MFGeometry(await file.arrayBuffer());setImportedGeometry(merged,file.name);}
-    catch(err){console.error(err);if(stlStatus)stlStatus.textContent='3MF-import mislukt.';alert('3MF kon niet worden ingelezen: '+(err.message||'onbekende fout'));}
+    if(stlStatus)stlStatus.textContent='3MF-bestand wordt ingelezen… Houd deze pagina open.';
+    try{
+      const buffer=await readFileAsArrayBuffer(file);
+      if(!buffer || buffer.byteLength===0) throw new Error('Het geselecteerde bestand is leeg of nog niet lokaal beschikbaar. Download het eerst volledig in de Bestanden-app.');
+      const merged=await parse3MFGeometry(buffer);
+      setImportedGeometry(merged,file.name);
+      if(stlStatus)stlStatus.textContent=`${file.name} succesvol geïmporteerd.`;
+    }
+    catch(err){
+      console.error('3MF-importfout:',err);
+      if(stlStatus)stlStatus.textContent='3MF-import mislukt.';
+      alert('3MF kon niet worden ingelezen. '+(err?.message||'Onbekende fout')+'\n\nControleer of het bestand volledig is gedownload en probeer het via “3MF-bestand toevoegen” in Safari.');
+    }
   });
   function updateImportedDimensions(changedAxis){
     if(!importedSTLGeometry||!importedBaseDimensions||importedScaleLockBusy)return;
