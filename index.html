@@ -563,11 +563,18 @@
   <div class="section-title">Importeer bestaand 3D-object</div>
   <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:12px;">
     <label for="stlObjectUpload">📦 STL-bestand toevoegen</label>
-    <input type="file" id="stlObjectUpload" accept=".stl,model/stl" />
+    <input type="file" id="stlObjectUpload" accept=".stl,model/stl,application/sla,*/*" />
     <label for="threeMfObjectUpload" style="margin-top:6px;">🧩 3MF-bestand toevoegen</label>
     <input type="file" id="threeMfObjectUpload" accept=".3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml,*/*" />
+    <label for="importedSvgReliefUpload" style="margin-top:8px;">✨ SVG-reliëf toevoegen aan dit object</label>
+    <input type="file" id="importedSvgReliefUpload" accept=".svg,image/svg+xml,*/*" />
     <div style="font-size:.72rem;color:var(--muted);margin:5px 0;">Importeer een bestaand model zonder het eerst bubbly te maken. Je kunt er ook een SVG-reliëf op plaatsen.</div>
     <div id="stlObjectStatus" style="font-size:.72rem;color:var(--muted);">Nog geen 3D-model geladen.</div>
+    <div id="designModeStatus" role="status" style="font-size:.72rem;line-height:1.45;margin-top:7px;padding:8px;border-radius:7px;background:#fff;border:1px solid #e4dccb;">Modus: Letterontwerp. Letterinstellingen zijn actief.</div>
+    <div style="display:flex;gap:6px;margin-top:7px;">
+      <button type="button" class="btn-secondary" id="showLetterModeBtn" style="flex:1;">✍️ Letters</button>
+      <button type="button" class="btn-secondary" id="showObjectModeBtn" style="flex:1;display:none;">🧩 Object</button>
+    </div>
     <div id="importedModelDimensions" style="display:none;margin-top:8px;">
       <label style="font-weight:700;">Afmetingen geïmporteerd model (mm)</label>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
@@ -985,6 +992,7 @@
   let importedBaseDimensions = null;
   let importedScaleLockBusy = false;
   let importedSTLName = '';
+  let activeDesignMode = 'letters'; // letters | imported | svg
   let loadedFont = null;
   const fontCache = {};
 
@@ -1745,6 +1753,37 @@
   const stlStatus = document.getElementById('stlObjectStatus');
   const clearSTLButton = document.getElementById('clearImportedSTL');
   const dimensionsPanel = document.getElementById('importedModelDimensions');
+  function setDesignMode(mode) {
+    activeDesignMode = mode;
+    const title = Array.from(document.querySelectorAll('#sidebar .section-title')).find(el => el.textContent.includes('1. Tekst, Kalligrafie'));
+    const stop = Array.from(document.querySelectorAll('#sidebar .section-title')).find(el => el.textContent.includes('2. Oppervlakte-Reliëf'));
+    const preserved = ['#svgUpload', '#imageToSvgTool', '#svgObjectOptions'];
+    let node = title?.nextElementSibling;
+    while (node && node !== stop) {
+      node.querySelectorAll?.('input,select,textarea,button').forEach(control => {
+        const keep = preserved.some(selector => control.matches(selector) || control.closest(selector));
+        control.disabled = mode !== 'letters' && !keep;
+      });
+      const fontGrid = node.querySelector?.('#fontPickerGrid');
+      if (fontGrid) fontGrid.style.pointerEvents = mode === 'letters' ? '' : 'none';
+      node = node.nextElementSibling;
+    }
+    const status = document.getElementById('designModeStatus');
+    if (status) {
+      const messages = {
+        letters: 'Modus: Letterontwerp. Lettertype-, tekst- en lettervorminstellingen zijn actief.',
+        imported: 'Modus: Geïmporteerd 3D-object. Letterinstellingen zijn uitgeschakeld. Gebruik Oppervlakte-reliëf en voeg een SVG toe als reliëflaag.',
+        svg: 'Modus: SVG-object. Letterinstellingen zijn uitgeschakeld. Gebruik Oppervlakte-reliëf om het SVG-object van patronen te voorzien.'
+      };
+      status.textContent = messages[mode] || messages.letters;
+    }
+    document.body.dataset.designMode = mode;
+    const letterBtn = document.getElementById('showLetterModeBtn');
+    const objectBtn = document.getElementById('showObjectModeBtn');
+    if (letterBtn) letterBtn.style.display = mode === 'letters' ? 'none' : 'block';
+    if (objectBtn) objectBtn.style.display = mode === 'letters' ? 'block' : 'none';
+    if (objectBtn) objectBtn.disabled = !(importedSTLGeometry || (customSvgShapes && customSvgShapes.length));
+  }
   function setImportedGeometry(geometry, fileName) {
     geometry.computeBoundingBox();
     const box = geometry.boundingBox;
@@ -1766,14 +1805,23 @@
     if (stlStatus) stlStatus.textContent = `✓ ${fileName} geladen · ${geometry.attributes.position.count.toLocaleString()} vertices`;
     if (clearSTLButton) clearSTLButton.disabled = false;
     customSvgShapes = null; svgObjectMode = 'bubbly';
+    setDesignMode('imported');
     scheduleUpdateModel(true);
   }
-  stlUpload?.addEventListener('change', (e) => {
+  stlUpload?.addEventListener('change', async (e) => {
     const file=e.target.files?.[0]; if(!file)return;
+    if(!/\.stl$/i.test(file.name||'')){alert('Selecteer een bestand dat eindigt op .stl.');e.target.value='';return;}
     if(file.size>100*1024*1024){alert('Dit bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
-    const reader=new FileReader();
-    reader.onload=()=>{try{setImportedGeometry(new STLLoader().parse(reader.result),file.name);}catch(err){console.error(err);alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout'));}};
-    reader.onerror=()=>alert('Het STL-bestand kon niet worden gelezen.'); reader.readAsArrayBuffer(file);
+    if(stlStatus) stlStatus.textContent='STL-bestand wordt ingelezen…';
+    try {
+      const buffer=await readFileAsArrayBuffer(file);
+      if(!buffer || !buffer.byteLength) throw new Error('Het bestand is leeg of nog niet lokaal beschikbaar. Download het eerst volledig in Bestanden.');
+      setImportedGeometry(new STLLoader().parse(buffer),file.name);
+    } catch(err) {
+      console.error('STL-importfout:',err);
+      if(stlStatus) stlStatus.textContent='STL-import mislukt.';
+      alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout'));
+    }
   });
   // Robuuste 3MF-import voor standaard 3MF én Bambu Studio-projecten.
   // Bambu slaat de echte mesh vaak op in een extern modelbestand onder 3D/Objects/;
@@ -1867,6 +1915,27 @@
       }
     });
   }
+  document.getElementById('importedSvgReliefUpload')?.addEventListener('change', e => {
+    const file=e.target.files?.[0]; if(!file) return;
+    if(!/\.svg$/i.test(file.name||'')){ alert('Selecteer een SVG-bestand.'); e.target.value=''; return; }
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try {
+        const shapes=parseSvgToShapes(String(reader.result||''));
+        if(!shapes?.length) throw new Error('Geen bruikbare SVG-vormen gevonden.');
+        customSvgShapes=shapes;
+        svgObjectMode='relief';
+        const mode=document.getElementById('svgObjectMode'); if(mode) mode.value='relief';
+        const options=document.getElementById('svgObjectOptions'); if(options) options.style.display='block';
+        setDesignMode('imported');
+        scheduleUpdateModel(true);
+        if(stlStatus) stlStatus.textContent=`SVG-reliëf “${file.name}” toegevoegd aan ${importedSTLName || 'het geïmporteerde object'}.`;
+      } catch(err) { console.error(err); alert('SVG-reliëf kon niet worden verwerkt: '+(err.message||'onbekende fout')); }
+    };
+    reader.onerror=()=>alert('Het SVG-bestand kon niet worden gelezen.');
+    reader.readAsText(file);
+  });
+
   threeMfUpload?.addEventListener('change',async(e)=>{
     const file=e.target.files?.[0];if(!file)return;
     const fileName=(file.name||'').toLowerCase();
@@ -1903,8 +1972,19 @@
   }
   let importedScale={x:1,y:1,z:1};
   ['importedWidthMM','importedDepthMM','importedHeightMM'].forEach((id,i)=>document.getElementById(id)?.addEventListener('change',()=>updateImportedDimensions(i)));
-  clearSTLButton?.addEventListener('click',()=>{importedSTLGeometry?.dispose();importedSTLGeometry=null;importedSTLName='';importedBaseDimensions=null;importedScale={x:1,y:1,z:1};if(stlStatus)stlStatus.textContent='Nog geen 3D-model geladen.';if(dimensionsPanel)dimensionsPanel.style.display='none';clearSTLButton.disabled=true;if(stlUpload)stlUpload.value='';if(threeMfUpload)threeMfUpload.value='';scheduleUpdateModel(true);});
-  document.getElementById('svgObjectMode')?.addEventListener('change',e=>{ svgObjectMode=e.target.value; scheduleUpdateModel(true); });
+  clearSTLButton?.addEventListener('click',()=>{importedSTLGeometry?.dispose();importedSTLGeometry=null;importedSTLName='';importedBaseDimensions=null;importedScale={x:1,y:1,z:1};if(stlStatus)stlStatus.textContent='Nog geen 3D-model geladen.';if(dimensionsPanel)dimensionsPanel.style.display='none';clearSTLButton.disabled=true;if(stlUpload)stlUpload.value='';if(threeMfUpload)threeMfUpload.value='';setDesignMode(customSvgShapes?.length?'svg':'letters');scheduleUpdateModel(true);});
+  document.getElementById('svgObjectMode')?.addEventListener('change',e=>{
+    svgObjectMode=e.target.value;
+    if (importedSTLGeometry && svgObjectMode === 'relief') setDesignMode('imported');
+    else if (customSvgShapes?.length) setDesignMode('svg');
+    scheduleUpdateModel(true);
+  });
+  document.getElementById('showLetterModeBtn')?.addEventListener('click',()=>{ setDesignMode('letters'); scheduleUpdateModel(true); });
+  document.getElementById('showObjectModeBtn')?.addEventListener('click',()=>{
+    if (importedSTLGeometry) setDesignMode('imported');
+    else if (customSvgShapes?.length) setDesignMode('svg');
+    scheduleUpdateModel(true);
+  });
 
   // SVG upload
   document.getElementById('svgUpload').addEventListener('change', (e) => {
@@ -1916,7 +1996,11 @@
         const svgText = evt.target.result;
         customSvgShapes = parseSvgToShapes(svgText);
         if (customSvgShapes && customSvgShapes.length > 0) {
-          showToast(`📐 SVG "${file.name}" geïmporteerd!`);
+          svgObjectMode = 'bubbly';
+          const svgModeSelect = document.getElementById('svgObjectMode'); if (svgModeSelect) svgModeSelect.value = 'bubbly';
+          const svgOptions = document.getElementById('svgObjectOptions'); if (svgOptions) svgOptions.style.display = 'block';
+          setDesignMode('svg');
+          showToast(`📐 SVG \"${file.name}\" geïmporteerd als zelfstandig object!`);
           scheduleUpdateModel(true);
         } else {
           alert('Geen geldige vector-paden gevonden in dit SVG-bestand.');
@@ -2856,25 +2940,32 @@
     const metalness = 0.05;
 
     // Geïmporteerd STL blijft een zelfstandig object; een SVG-reliëf kan erbovenop.
-    if (importedSTLGeometry) {
+    if (importedSTLGeometry && activeDesignMode === 'imported') {
       const baseMat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness, metalness });
       const importedMesh = new THREE.Mesh(importedSTLGeometry, baseMat);
       importedMesh.scale.set(importedScale.x, importedScale.y, importedScale.z);
       modelGroup.add(importedMesh);
       if (customSvgShapes?.length && svgObjectMode === 'relief') {
-        const overlayGeo = generateBalloonGeometry(customSvgShapes, 62, Math.max(1.2, totalHeight * 0.16), Math.max(2, inflate), Math.max(2,domeHeight*0.28), density, pattern, highQuality);
+        // Onafhankelijke SVG-reliëflaag: gebruikt de reliëfhoogte en patroonkeuze,
+        // niet de uitgeschakelde tekst-/letterafmetingen.
+        const reliefDepth = Math.max(0.5, Number(document.getElementById('patternDepth')?.value) || 1.5);
+        const overlayGeo = generateBalloonGeometry(customSvgShapes, 62, reliefDepth, 3.2, 1.2, 3.5, pattern, highQuality);
         if (overlayGeo) {
           overlayGeo.computeBoundingBox(); const ob=overlayGeo.boundingBox;
           const ox=(ob.min.x+ob.max.x)/2, oy=(ob.min.y+ob.max.y)/2;
           overlayGeo.translate(-ox,-oy,0);
           const baseBox=importedSTLGeometry.boundingBox;
+          const baseWidth = baseBox ? (baseBox.max.x-baseBox.min.x)*importedScale.x : 100;
+          const overlayWidth = Math.max(0.001, ob.max.x-ob.min.x);
+          const fitScale = Math.min(1, baseWidth*0.82/overlayWidth);
+          overlayGeo.scale(fitScale, fitScale, 1);
           const overlayMat=new THREE.MeshStandardMaterial({color:letterColors[1]||jannahPalette[1],roughness:0.42,metalness:0.03});
           const overlay=new THREE.Mesh(overlayGeo,overlayMat);
           overlay.position.z=baseBox ? baseBox.max.z * importedScale.z + 0.15 : 100.15;
           modelGroup.add(overlay);
         }
       }
-    } else if (customSvgShapes && customSvgShapes.length > 0) {
+    } else if (customSvgShapes && customSvgShapes.length > 0 && activeDesignMode === 'svg') {
       let svgGeo;
       if (svgObjectMode === 'flat') {
         const flatShapes = customSvgShapes;
@@ -3138,6 +3229,7 @@
     });
   }
   updateReliefModeUI();
+  setDesignMode('letters');
 
   function renderManualMotifs() {
     const list = document.getElementById('manualMotifList');
@@ -3330,9 +3422,10 @@
         const options=document.getElementById('svgObjectOptions'); if(options) options.style.display='block';
         if(importedSTLGeometry && svgObjectMode==='relief') { /* behoud STL en plaats SVG als bovenlaag */ }
         else { importedSTLGeometry=null; if(stlStatus)stlStatus.textContent='STL niet actief; SVG wordt als zelfstandig object gebruikt.'; if(clearSTLButton)clearSTLButton.disabled=true; }
+        setDesignMode(importedSTLGeometry && svgObjectMode==='relief' ? 'imported' : 'svg');
         scheduleUpdateModel(true);
         options?.scrollIntoView({behavior:'smooth',block:'center'});
-        setStatus(svgObjectMode==='relief' ? '✓ SVG-reliëf toegevoegd aan STL-object.' : '✓ SVG wordt als zelfstandig 3D-object gebruikt.');
+        setStatus(svgObjectMode==='relief' ? '✓ SVG-reliëf toegevoegd aan STL/3MF-object.' : '✓ SVG wordt als zelfstandig 3D-object gebruikt.');
       } catch(err) { setStatus('⚠️ '+err.message); }
     });
   })();
