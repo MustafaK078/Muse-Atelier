@@ -2894,18 +2894,30 @@
       ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const cut = Number(threshold.value), reverse = invert.checked;
+      // Geef ook transparante pixels een expliciete witte achtergrond. ImageTracer
+      // kan transparante pixels anders als zwart interpreteren en een vol vlak tekenen.
       for (let i=0; i<imageData.data.length; i+=4) {
-        const d=imageData.data, lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+        const d=imageData.data;
+        const alpha=d[i+3]/255;
+        const lum=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])*alpha + 255*(1-alpha);
         const isShape = reverse ? lum >= cut : lum < cut;
-        d[i]=d[i+1]=d[i+2]=0; d[i+3]=isShape ? 255 : 0;
+        const value = isShape ? 0 : 255;
+        d[i]=d[i+1]=d[i+2]=value; d[i+3]=255;
       }
       const level = Number(detail.value);
-      const opts = {ltres:1.5/level, qtres:1.5/level, pathomit:Math.max(2, 14-level*2), rightangleenhance:true, colorsampling:0, numberofcolors:1, mincolorratio:0, colorquantcycles:1, scale:1, viewbox:true, desc:false, strokewidth:0, linefilter:true, layering:0, pal:[{r:0,g:0,b:0,a:255}]};
+      const opts = {ltres:1.5/level, qtres:1.5/level, pathomit:Math.max(2, 14-level*2), rightangleenhance:true, colorsampling:0, numberofcolors:2, mincolorratio:0, colorquantcycles:1, scale:1, viewbox:true, desc:false, strokewidth:0, linefilter:true, layering:0, pal:[{r:0,g:0,b:0,a:255},{r:255,g:255,b:255,a:255}]};
       try {
         generatedSvg = window.ImageTracer.imagedataToSVG(imageData, opts);
         const doc = new DOMParser().parseFromString(generatedSvg, 'image/svg+xml');
         const svg = doc.querySelector('svg');
-        if (!svg || doc.querySelector('parsererror') || !svg.querySelector('path')) throw new Error('Geen bruikbare contouren gevonden.');
+        if (!svg || doc.querySelector('parsererror')) throw new Error('Geen bruikbare contouren gevonden.');
+        // Verwijder de witte achtergrondcontour; alleen de zwarte vorm blijft over.
+        const isWhite = value => /#?ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)/i.test(value || '');
+        svg.querySelectorAll('path').forEach(path => {
+          const fill = path.getAttribute('fill') || path.style.fill || '';
+          if (isWhite(fill)) path.remove();
+        });
+        if (!svg.querySelector('path')) throw new Error('Geen donkere contouren gevonden. Probeer de drempelwaarde of omkeren-instelling aan te passen.');
         svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
         generatedSvg = new XMLSerializer().serializeToString(svg);
         preview.innerHTML = '';
