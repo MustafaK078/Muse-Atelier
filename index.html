@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MUSE atelier factory</title>
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Cherry+Bomb+One&family=Chicle&family=DynaPuff:wght@400..700&family=Modak&family=Rubik+Bubbles&display=swap');
 
@@ -569,6 +570,26 @@
     <input type="file" id="svgUpload" accept=".svg" />
   </div>
 
+  <div class="control-group" id="imageToSvgTool" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:12px;">
+    <label style="font-weight:800;color:#72552b;">🖼️ Image to SVG Generator</label>
+    <div style="font-size:.72rem;color:var(--muted);margin:4px 0 8px;">Zet een PNG, JPG of WEBP om naar een schaalbaar SVG-vectorbestand. Ideaal voor logo’s, silhouetten en decoratieve reliëfs.</div>
+    <input type="file" id="imageToSvgUpload" accept="image/png,image/jpeg,image/webp,image/bmp" />
+    <div id="imageToSvgControls" style="display:none;margin-top:9px;">
+      <label style="font-size:.72rem;">Detailniveau <span id="imageTraceDetailValue">2</span></label>
+      <input type="range" id="imageTraceDetail" min="1" max="5" step="1" value="2" style="width:100%;" />
+      <label style="font-size:.72rem;">Drempelwaarde <span id="imageTraceThresholdValue">160</span></label>
+      <input type="range" id="imageTraceThreshold" min="20" max="240" step="5" value="160" style="width:100%;" />
+      <label style="display:flex;align-items:center;gap:7px;font-size:.72rem;margin:7px 0;"><input type="checkbox" id="imageTraceInvert" style="width:auto;"> Zwart en transparant omwisselen</label>
+      <div id="imageToSvgPreview" style="background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 50%/16px 16px;border:1px solid #ccc;border-radius:7px;min-height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;margin:8px 0;"><span style="font-size:.72rem;color:#777;">SVG-voorbeeld verschijnt hier</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="convertImageToSvg" style="flex:1;">Vectoriseren</button>
+        <button type="button" class="btn-secondary" id="downloadGeneratedSvg" disabled>↓ SVG</button>
+        <button type="button" class="btn-primary" id="useGeneratedSvg" disabled>＋ Als reliëf</button>
+      </div>
+      <div id="imageToSvgStatus" style="font-size:.7rem;color:var(--muted);margin-top:7px;">Kies een afbeelding om te beginnen.</div>
+    </div>
+  </div>
+
   <div class="control-group">
     <label for="fontSelect">Visuele Lettertype Keuze (Live Preview)</label>
     <div class="font-grid" id="fontPickerGrid">
@@ -713,11 +734,6 @@
   <div class="control-group">
     <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
     <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
-  </div>
-  <div class="control-group" id="organicDistributionGroup">
-    <label>Organische patroonspreiding <span id="organicSpreadVal">65</span>%</label>
-    <input type="range" id="organicSpread" min="0" max="100" step="5" value="65" />
-    <div style="font-size:.7rem;color:var(--muted);margin-top:4px;">0% = strak raster · 100% = sterk verspringend en willekeurig verdeeld. De gekozen instelling blijft reproduceerbaar bij opnieuw genereren.</div>
   </div>
   <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
     <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
@@ -2113,35 +2129,6 @@
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
-    const organicSpread = Math.max(0, Math.min(1, parseFloat(document.getElementById('organicSpread')?.value || 65) / 100));
-
-    // Deterministic jittered-cell placement: each motif receives its own stable,
-    // slightly displaced center instead of sitting on rigid horizontal/vertical rows.
-    // Neighboring cells are checked so motifs remain evenly spaced without clumping.
-    function hashCell(ix, iy, salt = 0) {
-      let n = Math.imul(ix + 374761393, 668265263) ^ Math.imul(iy + 1274126177, 2246822519) ^ Math.imul(salt + 1, 3266489917);
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      n = (n ^ (n >>> 16)) >>> 0;
-      return n / 4294967295;
-    }
-    function organicCellCoords(x, y, pitch, strength = organicSpread) {
-      if (strength <= 0.001) {
-        return { x: ((x % pitch) + pitch) % pitch - pitch * 0.5,
-                 y: ((y % pitch) + pitch) % pitch - pitch * 0.5 };
-      }
-      const baseX = Math.floor(x / pitch), baseY = Math.floor(y / pitch);
-      const maxJitter = pitch * 0.34 * strength;
-      let best = null, bestD = Infinity;
-      for (let iy = baseY - 1; iy <= baseY + 1; iy++) {
-        for (let ix = baseX - 1; ix <= baseX + 1; ix++) {
-          const cx = (ix + 0.5) * pitch + (hashCell(ix, iy, 11) - 0.5) * 2 * maxJitter;
-          const cy = (iy + 0.5) * pitch + (hashCell(ix, iy, 29) - 0.5) * 2 * maxJitter;
-          const dx = x - cx, dy = y - cy, d2 = dx*dx + dy*dy;
-          if (d2 < bestD) { bestD = d2; best = { x: dx, y: dy }; }
-        }
-      }
-      return best;
-    }
 
     // Handmatige compositie: motieven worden als afgeronde hoogtevelden in de lettermesh verwerkt.
     if (pattern === 'manual_motifs' && manualReliefMotifs.length) {
@@ -2233,9 +2220,8 @@
 
       if (pattern === 'custom_svg' && customSvgPatternData) {
         // Herhalend custom SVG icoon met vaste grootte en variabele afstand
-        const organicCell = organicCellCoords(xMM, yMM, cellSize);
-        const cellX = organicCell.x;
-        const cellY = organicCell.y;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const u = (cellX / motifSize) + 0.5;
         const v = (cellY / motifSize) + 0.5;
         if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
@@ -2249,9 +2235,8 @@
           }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {
-        const organicCell = organicCellCoords(xMM, yMM, cellSize);
-        const cellX = organicCell.x;
-        const cellY = organicCell.y;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
@@ -2269,9 +2254,8 @@
           f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const organicCell = organicCellCoords(xMM, yMM, cellSize);
-        const cellX = organicCell.x;
-        const cellY = organicCell.y;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
@@ -2285,9 +2269,8 @@
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const organicCell = organicCellCoords(xMM, yMM, cellSize);
-        const cellX = organicCell.x;
-        const cellY = organicCell.y;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const hx = cellX / (motifSize * 0.38);
         const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
         // Impliciete hartvergelijking met duidelijke V-inham bovenaan
@@ -2373,9 +2356,8 @@
           }
         }
       } else if (pattern === 'dots') {
-        const organicCell = organicCellCoords(xMM, yMM, cellSize);
-        const cellX = organicCell.x;
-        const cellY = organicCell.y;
+        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const dist = Math.sqrt(cellX * cellX + cellY * cellY);
         const dotRadius = motifSize * 0.32;
         if (dist < dotRadius) {
@@ -2726,8 +2708,7 @@
     { id: 'spacingInput', valId: 'spacingVal' },
     { id: 'patternScale', valId: 'patternScaleVal' },
     { id: 'patternDepth', valId: 'patternDepthVal' },
-    { id: 'patternSpacing', valId: 'patternSpacingVal' },
-    { id: 'organicSpread', valId: 'organicSpreadVal' }
+    { id: 'patternSpacing', valId: 'patternSpacingVal' }
   ];
 
   sliders.forEach(({ id, valId }) => {
@@ -2887,6 +2868,77 @@
     });
     e.target.value = '';
   });
+
+  // Image-to-SVG: local raster tracing; the generated vector can be downloaded or sent straight to manual reliefs.
+  (() => {
+    const input = document.getElementById('imageToSvgUpload');
+    const controls = document.getElementById('imageToSvgControls');
+    const preview = document.getElementById('imageToSvgPreview');
+    const status = document.getElementById('imageToSvgStatus');
+    const detail = document.getElementById('imageTraceDetail');
+    const threshold = document.getElementById('imageTraceThreshold');
+    const invert = document.getElementById('imageTraceInvert');
+    const convert = document.getElementById('convertImageToSvg');
+    const download = document.getElementById('downloadGeneratedSvg');
+    const use = document.getElementById('useGeneratedSvg');
+    let sourceImage = null, generatedSvg = '';
+    const setStatus = t => { if (status) status.textContent = t; };
+    function traceImage() {
+      if (!sourceImage) return;
+      if (!window.ImageTracer) { setStatus('⚠️ Vectorisatiebibliotheek kon niet worden geladen. Controleer de internetverbinding.'); return; }
+      const maxSide = 900, scale = Math.min(1, maxSide / Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const cut = Number(threshold.value), reverse = invert.checked;
+      for (let i=0; i<imageData.data.length; i+=4) {
+        const d=imageData.data, lum=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+        const isShape = reverse ? lum >= cut : lum < cut;
+        d[i]=d[i+1]=d[i+2]=0; d[i+3]=isShape ? 255 : 0;
+      }
+      const level = Number(detail.value);
+      const opts = {ltres:1.5/level, qtres:1.5/level, pathomit:Math.max(2, 14-level*2), rightangleenhance:true, colorsampling:0, numberofcolors:1, mincolorratio:0, colorquantcycles:1, scale:1, viewbox:true, desc:false, strokewidth:0, linefilter:true, layering:0, pal:[{r:0,g:0,b:0,a:255}]};
+      try {
+        generatedSvg = window.ImageTracer.imagedataToSVG(imageData, opts);
+        const doc = new DOMParser().parseFromString(generatedSvg, 'image/svg+xml');
+        const svg = doc.querySelector('svg');
+        if (!svg || doc.querySelector('parsererror') || !svg.querySelector('path')) throw new Error('Geen bruikbare contouren gevonden.');
+        svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        generatedSvg = new XMLSerializer().serializeToString(svg);
+        preview.innerHTML = '';
+        const img = document.createElement('img'); img.alt='SVG-vectorvoorbeeld'; img.style.maxWidth='100%'; img.style.maxHeight='220px'; img.style.objectFit='contain';
+        const url = URL.createObjectURL(new Blob([generatedSvg],{type:'image/svg+xml'}));
+        img.onload=()=>URL.revokeObjectURL(url); img.onerror=()=>URL.revokeObjectURL(url); img.src=url; preview.appendChild(img);
+        download.disabled=false; use.disabled=false;
+        setStatus(`✓ Vector klaar · ${canvas.width} × ${canvas.height} px · schaalbaar SVG`);
+      } catch(err) { console.error(err); generatedSvg=''; download.disabled=true; use.disabled=true; setStatus('⚠️ '+(err.message||'Afbeelding kon niet worden gevectoriseerd.')); }
+    }
+    input?.addEventListener('change', e => {
+      const file=e.target.files?.[0]; if(!file) return;
+      if(!file.type.startsWith('image/')) { setStatus('Kies een PNG-, JPG- of WEBP-afbeelding.'); return; }
+      const url=URL.createObjectURL(file), img=new Image();
+      img.onload=()=>{ sourceImage=img; URL.revokeObjectURL(url); controls.style.display='block'; generatedSvg=''; download.disabled=true; use.disabled=true; setStatus(`Afbeelding geladen: ${file.name}`); traceImage(); };
+      img.onerror=()=>{ URL.revokeObjectURL(url); setStatus('Afbeelding kon niet worden geopend.'); }; img.src=url;
+    });
+    convert?.addEventListener('click', traceImage);
+    detail?.addEventListener('input',()=>{document.getElementById('imageTraceDetailValue').textContent=detail.value;});
+    threshold?.addEventListener('input',()=>{document.getElementById('imageTraceThresholdValue').textContent=threshold.value;});
+    [detail,threshold,invert].forEach(el=>el?.addEventListener('change',traceImage));
+    download?.addEventListener('click',()=>{ if(!generatedSvg)return; const a=document.createElement('a'); const url=URL.createObjectURL(new Blob([generatedSvg],{type:'image/svg+xml;charset=utf-8'})); a.href=url; a.download='muse-vector.svg'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+    use?.addEventListener('click',()=>{
+      if(!generatedSvg)return;
+      const file=new File([generatedSvg],'muse-vector.svg',{type:'image/svg+xml'});
+      const dt=new DataTransfer(); dt.items.add(file);
+      const target=document.getElementById('placedSvgUpload'); target.files=dt.files; target.dispatchEvent(new Event('change',{bubbles:true}));
+      if(reliefModeInput){reliefModeInput.value='manual';updateReliefModeUI();}
+      if(manualReliefType) manualReliefType.value='placed_svg';
+      document.getElementById('placedSvgGroup')?.scrollIntoView({behavior:'smooth',block:'center'});
+      setStatus('✓ Vector toegevoegd aan handmatige SVG-reliëfs.');
+    });
+  })();
 
   function prepareSvgPattern(svgStr, isUserAction = false) {
     try {
