@@ -735,6 +735,12 @@
     <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
     <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
   </div>
+  <div class="control-group" id="organicSpacingGroup" style="background:#eef5f1;border:1px dashed var(--green2);border-radius:8px;padding:10px;">
+    <label>Organische spreiding <span id="organicSpreadVal">35</span>%</label>
+    <input type="range" id="organicSpread" min="0" max="48" step="1" value="35" />
+    <button type="button" id="randomizeRelief" style="margin-top:8px;width:100%;">🎲 Nieuwe willekeurige verdeling</button>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Verplaatst de patroonposities subtiel en voorkomt een strak raster. Klik op de knop voor een nieuwe verdeling.</div>
+  </div>
   <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
     <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
     <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
@@ -2129,7 +2135,12 @@
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
-
+    const organicAmount = (parseFloat(document.getElementById('organicSpread')?.value || 35) / 100);
+    const organicSeed = window.__museReliefSeed || 1;
+    const hashCell = (ix, iy, salt = 0) => {
+      const n = Math.sin(ix * 127.1 + iy * 311.7 + organicSeed * 74.7 + salt * 19.19) * 43758.5453;
+      return n - Math.floor(n);
+    };
     // Handmatige compositie: motieven worden als afgeronde hoogtevelden in de lettermesh verwerkt.
     if (pattern === 'manual_motifs' && manualReliefMotifs.length) {
       for (let j = 0; j < N; j++) {
@@ -2217,11 +2228,17 @@
       const px = j % W, py = (j / W) | 0;
       const xMM = raster.ox + px * raster.res;
       const yMM = raster.oy - py * raster.res;
+      // Blue-noise-achtige celjitter: elke cel krijgt een vaste, reproduceerbare verschuiving.
+      // De maximale verplaatsing blijft onder een halve cel zodat motieven niet massaal overlappen.
+      const cellIx = Math.floor(xMM / cellSize), cellIy = Math.floor(yMM / cellSize);
+      const jitterX = (hashCell(cellIx, cellIy, 1) - 0.5) * cellSize * organicAmount * 0.92;
+      const jitterY = (hashCell(cellIx, cellIy, 2) - 0.5) * cellSize * organicAmount * 0.92;
+      const pX = xMM - jitterX, pY = yMM - jitterY;
 
       if (pattern === 'custom_svg' && customSvgPatternData) {
         // Herhalend custom SVG icoon met vaste grootte en variabele afstand
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const u = (cellX / motifSize) + 0.5;
         const v = (cellY / motifSize) + 0.5;
         if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
@@ -2235,8 +2252,8 @@
           }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
@@ -2254,8 +2271,8 @@
           f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
@@ -2269,8 +2286,8 @@
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const hx = cellX / (motifSize * 0.38);
         const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
         // Impliciete hartvergelijking met duidelijke V-inham bovenaan
@@ -2289,10 +2306,10 @@
         const stitchH = motifSize * 0.88;
         const pitchX = stitchW * Math.max(0.92, patternSpacing);
         const pitchY = stitchH * 0.62 * Math.max(0.88, patternSpacing);
-        const row = Math.floor(yMM / pitchY);
+        const row = Math.floor(pY / pitchY);
         const rowOffset = (Math.abs(row) % 2) * pitchX * 0.5;
-        const localX = ((xMM - rowOffset + pitchX * 0.5) % pitchX + pitchX) % pitchX - pitchX * 0.5;
-        const localY = ((yMM + pitchY * 0.5) % pitchY + pitchY) % pitchY - pitchY * 0.5;
+        const localX = ((pX - rowOffset + pitchX * 0.5) % pitchX + pitchX) % pitchX - pitchX * 0.5;
+        const localY = ((pY + pitchY * 0.5) % pitchY + pitchY) % pitchY - pitchY * 0.5;
 
         // Slightly tapered oval stitch: fuller at the bottom, narrower at the crown.
         const nx = localX / (stitchW * 0.37);
@@ -2321,8 +2338,8 @@
         const pitchX = ribW * patternSpacing;
         const stitchH = ribW * 0.38; // fijne compacte stekenhoogte
 
-        const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
-        const cv = ((yMM % stitchH) + stitchH) % stitchH - stitchH * 0.5;
+        const cu = ((pX % pitchX) + pitchX) % pitchX - pitchX * 0.5;
+        const cv = ((pY % stitchH) + stitchH) % stitchH - stitchH * 0.5;
 
         const halfRib = ribW * 0.5;
         if (Math.abs(cu) <= halfRib) {
@@ -2356,8 +2373,8 @@
           }
         }
       } else if (pattern === 'dots') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const dist = Math.sqrt(cellX * cellX + cellY * cellY);
         const dotRadius = motifSize * 0.32;
         if (dist < dotRadius) {
@@ -2472,14 +2489,14 @@
     // sampling pitch remains appropriate for the rounded FDM letter surfaces.
     // Keep preview quality separate so interactive editing remains responsive.
     let res = highQuality
-      ? Math.max(0.26, Math.min(0.34, size / 360))
-      : Math.max(0.46, Math.min(0.62, size / 190));
-    const maxRasterPixels = highQuality ? 900000 : 420000;
+      ? Math.max(0.19, Math.min(0.28, size / 440))
+      : Math.max(0.36, Math.min(0.50, size / 230));
+    const maxRasterPixels = highQuality ? 1500000 : 650000;
     const estimatedPixels = (spanX / res) * (spanY / res);
     if (estimatedPixels > maxRasterPixels) {
       res *= Math.sqrt(estimatedPixels / maxRasterPixels);
     }
-    res = Math.min(highQuality ? 0.42 : 0.95, res);
+    res = Math.min(highQuality ? 0.34 : 0.72, res);
 
     // Ruim bereik voor puffyness / dichtheid: kan nu letters dunner maken (negatief) of juist flink dikker maken (tot +20)
     const strokeWidth = Math.max(0.05, (inflate - 2) * 0.30 + (density || 0));
@@ -2697,6 +2714,17 @@
     renderFontGrid();
     syncColorPickers();
     scheduleUpdateModel(false);
+  });
+
+  const organicSpreadInput = document.getElementById('organicSpread');
+  organicSpreadInput?.addEventListener('input', (e) => {
+    const label = document.getElementById('organicSpreadVal');
+    if (label) label.textContent = e.target.value;
+    scheduleUpdateModel(false);
+  });
+  document.getElementById('randomizeRelief')?.addEventListener('click', () => {
+    window.__museReliefSeed = (window.__museReliefSeed || 1) + 1;
+    scheduleUpdateModel(true);
   });
 
   const sliders = [
