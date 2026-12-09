@@ -1,10 +1,11 @@
-MUSE Atelier – Relief Flattening Update
+MUSE Atelier update
 
-Vervang de bestaande index.html in de root van je GitHub Pages-repository door deze index.html.
-Laat overige bestanden (zoals fonts, manifest, logo en eventuele iconen) staan.
+Vervang index.html in de root van je GitHub Pages repository door deze versie.
+Laat bestaande assets, fonts, manifest en logo-bestanden staan.
 
-Nieuw:
-- Automatische modus: schakel 'Reliëftoppen afvlakken' in en kies de afvlakdiepte vanaf de lokale hoogste reliëfpiek.
-- Geldt voor automatische reliëfs op letters en voor de losse reliëfmotieven op geïmporteerde STL/3MF-objecten.
-- Handmatige SVG-modus: elk geüpload SVG-element heeft een eigen aan/uit-schakelaar en eigen afvlakdiepte.
-- De basisvorm/lettermesh of het geïmporteerde object wordt niet afgevlakt; alleen de reliëfgeometrie wordt aangepast.
+Wijzigingen:
+- Eigen SVG-reliëfbreedte verhoogd van maximaal 50 mm naar 250 mm.
+- Voor geïmporteerde STL/3MF-objecten kun je kiezen voor buitenwand, binnenwand, bovenkant en/of onderkant.
+- Handmatige modus plaatst niet langer automatisch een volledig patroon over het geïmporteerde object. Alleen een expliciet toegevoegd SVG-reliëf wordt dan toegepast.
+
+Opmerking: oppervlakherkenning gebruikt mesh-normalen en radiale positie rond de verticale objectas. Bij complexe of niet-manifold modellen kan de binnen/buiten-classificatie afwijken.
