@@ -765,7 +765,7 @@
   </div>
   <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:8px;padding:9px;">
     <label style="display:flex;align-items:center;gap:8px;font-weight:700;">
-      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> Reliëftoppen afvlakken (alle automatische reliëfs)
+      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> Reliëftoppen afvlakken (ook afbeelding-naar-SVG)
     </label>
     <label style="font-size:.72rem;">Afvlakdiepte vanaf hoogste punt <span id="autoReliefFlattenDepthVal">0.4</span> mm</label>
     <input type="range" id="autoReliefFlattenDepth" min="0.1" max="2.0" step="0.1" value="0.4" style="width:100%;">
@@ -2990,6 +2990,31 @@
     }
   }
 
+  // Corrigeert hoogteveld-reliëfs voor de lokale helling van het letteroppervlak.
+  // Een normale offset op een hellend vlak heeft in een hoogteveld een grotere Z-component.
+  // De factor wordt begrensd om pieken op bijna verticale flanken te voorkomen.
+  function conformReliefToBaseSlope(f, baseHeights, samplePitch = 0.4) {
+    if (!f?.Hp || !baseHeights) return;
+    const { W, H, Hp, ins } = f;
+    const pitch = Math.max(0.05, Number(samplePitch) || 0.4);
+    const maxFactor = 1.8;
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        if (!ins[i]) continue;
+        const delta = Hp[i] - baseHeights[i];
+        if (delta <= 1e-5) continue;
+        const left = baseHeights[i - 1], right = baseHeights[i + 1];
+        const down = baseHeights[i - W], up = baseHeights[i + W];
+        const dzdx = (right - left) / (2 * pitch);
+        const dzdy = (up - down) / (2 * pitch);
+        const normalZ = 1 / Math.sqrt(1 + dzdx * dzdx + dzdy * dzdy);
+        const normalOffsetFactor = Math.min(maxFactor, 1 / Math.max(0.56, normalZ));
+        Hp[i] = baseHeights[i] + delta * normalOffsetFactor;
+      }
+    }
+  }
+
   // Vlakt uitsluitend de toegevoegde reliëfhoogte af; de oorspronkelijke letterhoogte blijft exact behouden.
   function flattenAutomaticReliefPeaks(f, baseHeights, depthMM) {
     const depth = Math.max(0, Number(depthMM) || 0);
@@ -3067,10 +3092,24 @@
     // Eén lichte smoothing-pass voor de bolle basis; contour en maat blijven behouden.
     smoothBaseHeightField(f, highQuality ? 2 : 1, highQuality ? 0.30 : 0.22);
 
-    const reliefBaseHeights = (document.getElementById('autoReliefFlatten')?.checked && document.getElementById('reliefModeInput')?.value !== 'manual') ? Float32Array.from(f.Hp) : null;
+    // De globale afvlakregeling geldt voor automatische patronen én voor SVG-reliëfs
+    // uit Afbeelding-naar-SVG / handmatig geplaatste SVG's.
+    const flattenControl = document.getElementById('autoReliefFlatten');
+    const reliefMode = document.getElementById('reliefModeInput')?.value || 'auto';
+    const isSvgRelief = pattern === 'placed_svg' || pattern === 'custom_svg';
+    const shouldFlattenRelief = !!flattenControl?.checked && (reliefMode !== 'manual' || isSvgRelief);
+    // Bewaar het onbewerkte letteroppervlak, zodat alleen de toegevoegde reliëfhoogte
+    // wordt begrensd en de basisvorm van de letter intact blijft.
+    const baseSurfaceHeights = Float32Array.from(f.Hp);
     applySurfaceRelief(f, raster, pattern);
     if (pattern === 'stockinette') applyIntegratedStockinette(f, raster);
-    if (reliefBaseHeights) flattenAutomaticReliefPeaks(f, reliefBaseHeights, Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4));
+    // Reliëfhoogte wordt altijd lokaal gecorrigeerd op basis van de helling van de letterbasis,
+    // zodat het reliëf ook zonder ingeschakelde afvlakoptie met de bolle/afgevlakte flanken meeloopt.
+    if (pattern !== 'smooth') conformReliefToBaseSlope(f, baseSurfaceHeights, raster.res);
+    if (shouldFlattenRelief) {
+      const flattenDepth = Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4);
+      flattenAutomaticReliefPeaks(f, reliefBaseHeights, flattenDepth);
+    }
 
     const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
     const alisadoValue = isExtraRound ? 16 : 0;
