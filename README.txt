@@ -1,11 +1,14 @@
-MUSE Atelier update
+MUSE Form – Smooth Geometry & SVG Relief Update
 
-Vervang index.html in de root van je GitHub Pages repository door deze versie.
-Laat bestaande assets, fonts, manifest en logo-bestanden staan.
+Installatie:
+1. Maak een back-up van je huidige index.html.
+2. Vervang index.html in je GitHub Pages-repository door deze index.html.
+3. Laat overige projectbestanden (zoals fonts en eventuele assets) ongewijzigd staan.
 
 Wijzigingen:
-- Eigen SVG-reliëfbreedte verhoogd van maximaal 50 mm naar 250 mm.
-- Voor geïmporteerde STL/3MF-objecten kun je kiezen voor buitenwand, binnenwand, bovenkant en/of onderkant.
-- Handmatige modus plaatst niet langer automatisch een volledig patroon over het geïmporteerde object. Alleen een expliciet toegevoegd SVG-reliëf wordt dan toegepast.
+- Fijnere, adaptieve rasterresolutie voor de lettergeometrie (met pixel-limiet om grote modellen beheersbaar te houden).
+- SVG-reliëf gebruikt een vlakke, begrensde hoogte; alpha/grijswaarden bepalen alleen de zachte overgang aan de rand.
 
-Opmerking: oppervlakherkenning gebruikt mesh-normalen en radiale positie rond de verticale objectas. Bij complexe of niet-manifold modellen kan de binnen/buiten-classificatie afwijken.
+Controle:
+- JavaScript-module syntax gecontroleerd met Node.js.
+- Browserweergave, daadwerkelijke STL-export en fysieke print nog niet gevalideerd.
