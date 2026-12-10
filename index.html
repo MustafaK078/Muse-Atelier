@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>MUSE atelier factory</title>
+  <meta name="theme-color" content="#d9cfc5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MUSE Atelier" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./muse-icon-192.png" />
+  <link rel="apple-touch-icon" href="./muse-icon-192.png" />
   <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Cherry+Bomb+One&family=Chicle&family=DynaPuff:wght@400..700&family=Modak&family=Rubik+Bubbles&display=swap');
 
@@ -55,9 +64,31 @@
     .brand-header {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 3px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 10px;
+      padding: 2px 0 12px;
+    }
+    .brand-logo {
+      display: block;
+      width: 142px;
+      height: auto;
+      max-width: 46%;
+      border-radius: 8px;
+      mix-blend-mode: multiply;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .brand-accessible-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
     }
     h1 {
       font-size: 1.18rem;
@@ -90,6 +121,15 @@
       align-items: center;
       justify-content: space-between;
     }
+
+
+    .section-title { cursor:pointer; user-select:none; padding:9px 2px 7px; }
+    .section-title::after { content:'⌄'; font-size:1rem; transition:transform .18s ease; }
+    .section-title.is-collapsed::after { transform:rotate(-90deg); }
+    .menu-section-hidden { display:none !important; }
+    #sidebar .control-group { margin-bottom:5px; }
+    #sidebar input[type="number"] { width:100%; min-width:0; box-sizing:border-box; padding:7px 6px; border:1px solid #d8ded9; border-radius:7px; background:#fff; }
+    #sidebar small { font-size:.65rem; color:var(--muted); }
 
     .control-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 0.82rem; color: #2e3e36; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
@@ -484,6 +524,8 @@
       .mobile-panel-toggle {
         display: block;
       }
+      .brand-logo { width: 108px; max-width: 38%; }
+      .brand-header { padding-bottom: 9px; }
       .view-bar {
         top: 12px;
         right: 12px;
@@ -513,8 +555,36 @@
 
 <div id="sidebar">
   <div class="brand-header">
-    <h1>🎈 MUSE atelier factory</h1>
-    <div class="brand-subtitle">Creative 3D Objects & Puffy Letter Studio</div>
+    <img class="brand-logo" src="./muse-logo.png" alt="MUSE FORM" width="768" height="768" fetchpriority="high" />
+    <h1 class="brand-accessible-title">MUSE Atelier</h1>
+    <div class="brand-subtitle">3D Design Studio</div>
+  </div>
+
+  <div class="section-title">Importeer bestaand 3D-object</div>
+  <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:12px;">
+    <label for="stlObjectUpload">📦 STL-bestand toevoegen</label>
+    <input type="file" id="stlObjectUpload" accept=".stl,model/stl,application/sla,*/*" />
+    <label for="threeMfObjectUpload" style="margin-top:6px;">🧩 3MF-bestand toevoegen</label>
+    <input type="file" id="threeMfObjectUpload" accept=".3mf,application/vnd.ms-package.3dmanufacturing-3dmodel+xml,*/*" />
+    <label for="importedSvgReliefUpload" style="margin-top:8px;">✨ SVG-reliëf toevoegen aan dit object</label>
+    <input type="file" id="importedSvgReliefUpload" accept=".svg,image/svg+xml,*/*" />
+    <div style="font-size:.72rem;color:var(--muted);margin:5px 0;">Importeer een bestaand model zonder het eerst bubbly te maken. Je kunt er ook een SVG-reliëf op plaatsen.</div>
+    <div id="stlObjectStatus" style="font-size:.72rem;color:var(--muted);">Nog geen 3D-model geladen.</div>
+    <div id="designModeStatus" role="status" style="font-size:.72rem;line-height:1.45;margin-top:7px;padding:8px;border-radius:7px;background:#fff;border:1px solid #e4dccb;">Modus: Letterontwerp. Letterinstellingen zijn actief.</div>
+    <div style="display:flex;gap:6px;margin-top:7px;">
+      <button type="button" class="btn-secondary" id="showLetterModeBtn" style="flex:1;">✍️ Letters</button>
+      <button type="button" class="btn-secondary" id="showObjectModeBtn" style="flex:1;display:none;">🧩 Object</button>
+    </div>
+    <div id="importedModelDimensions" style="display:none;margin-top:8px;">
+      <label style="font-weight:700;">Afmetingen geïmporteerd model (mm)</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        <div><small>X / breedte</small><input type="number" id="importedWidthMM" min="0.1" max="1000" step="0.1" value="100"></div>
+        <div><small>Y / diepte</small><input type="number" id="importedDepthMM" min="0.1" max="1000" step="0.1" value="100"></div>
+        <div><small>Z / hoogte</small><input type="number" id="importedHeightMM" min="0.1" max="1000" step="0.1" value="100"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:6px;"><input type="checkbox" id="lockImportedAspect" checked style="width:auto;"> Verhoudingen behouden</label>
+    </div>
+    <button type="button" class="btn-secondary" id="clearImportedSTL" style="width:100%;margin-top:7px;" disabled>Verwijder geïmporteerd object</button>
   </div>
 
   <div class="section-title">1. Tekst, Kalligrafie & SVG</div>
@@ -567,6 +637,37 @@
   <div class="control-group">
     <label>📐 SVG Bestand Importeren (3D Opblazen)</label>
     <input type="file" id="svgUpload" accept=".svg" />
+  </div>
+
+  <div class="control-group" id="imageToSvgTool" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:12px;">
+    <label style="font-weight:800;color:#72552b;">🖼️ Image to SVG Generator</label>
+    <div style="font-size:.72rem;color:var(--muted);margin:4px 0 8px;">Zet een PNG, JPG of WEBP om naar een schaalbaar SVG-vectorbestand. Ideaal voor logo’s, silhouetten en decoratieve reliëfs.</div>
+    <input type="file" id="imageToSvgUpload" accept="image/png,image/jpeg,image/webp,image/bmp" />
+    <div id="imageToSvgControls" style="display:none;margin-top:9px;">
+      <label style="font-size:.72rem;">Detailniveau <span id="imageTraceDetailValue">2</span></label>
+      <input type="range" id="imageTraceDetail" min="1" max="5" step="1" value="2" style="width:100%;" />
+      <label style="font-size:.72rem;">Drempelwaarde <span id="imageTraceThresholdValue">160</span></label>
+      <input type="range" id="imageTraceThreshold" min="20" max="240" step="5" value="160" style="width:100%;" />
+      <label style="display:flex;align-items:center;gap:7px;font-size:.72rem;margin:7px 0;"><input type="checkbox" id="imageTraceInvert" style="width:auto;"> Zwart en transparant omwisselen</label>
+      <div id="imageToSvgPreview" style="background:repeating-conic-gradient(#ddd 0% 25%,#fff 0% 50%) 50%/16px 16px;border:1px solid #ccc;border-radius:7px;min-height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;margin:8px 0;"><span style="font-size:.72rem;color:#777;">SVG-voorbeeld verschijnt hier</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="convertImageToSvg" style="flex:1;">Vectoriseren</button>
+        <button type="button" class="btn-secondary" id="downloadGeneratedSvg" disabled>↓ SVG</button>
+        <button type="button" class="btn-primary" id="useGeneratedSvg" disabled>＋ Als reliëf</button>
+        <button type="button" class="btn-secondary" id="useGeneratedSvgObject" disabled>◇ Als object</button>
+      </div>
+      <div id="imageToSvgStatus" style="font-size:.7rem;color:var(--muted);margin-top:7px;">Kies een afbeelding om te beginnen.</div>
+    </div>
+  </div>
+
+  <div class="control-group" id="svgObjectOptions" style="display:none;background:#f4f0e8;border:1px solid #d8c9a8;border-radius:10px;padding:10px;">
+    <label for="svgObjectMode">Vorm van SVG-object</label>
+    <select id="svgObjectMode">
+      <option value="bubbly">Bubbly / afgerond 3D-object</option>
+      <option value="flat">Plat object (dunne extrusie)</option>
+      <option value="relief">Reliëf op geïmporteerd STL-object</option>
+    </select>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">De reliëfmodus plaatst het SVG als verhoogde laag boven op het STL-model; dit is nog geen automatisch gebogen/conform oppervlak.</div>
   </div>
 
   <div class="control-group">
@@ -634,20 +735,80 @@
   </div>
 
   <div class="section-title">2. Oppervlakte-Reliëf (Poppend 3D Effect)</div>
+  <div class="control-group" style="background:#f4f4f7;border-radius:8px;padding:10px;">
+    <label for="reliefModeInput">Werkwijze</label>
+    <select id="reliefModeInput">
+      <option value="auto">⚡ Automatisch – patroon wordt vanzelf verdeeld</option>
+      <option value="manual">✋ Handmatig – elementen zelf plaatsen</option>
+    </select>
+    <div id="reliefModeHelp" style="font-size:.72rem;color:var(--muted);margin-top:5px;">Automatisch: kies hieronder een patroon dat over het volledige letteroppervlak wordt toegepast.</div>
+  </div>
+  <div id="autoReliefGroup">
   <div class="control-group">
-    <label for="patternInput">Reliëf Patroon</label>
+    <label for="patternInput">Automatisch reliëfpatroon</label>
     <select id="patternInput">
       <option value="smooth">✨ Glad (Standaard)</option>
+      <option value="manual_motifs" hidden>🌓 Handmatige maan- en stermotieven</option>
+      <option value="placed_svg" hidden>📌 Geüploade SVG’s (handmatig plaatsen)</option>
       <option value="custom_svg">🎨 Eigen SVG Patroon (Google Icons / Upload)</option>
       <option value="stars">⭐ 3D Vierpuntige Sterren (4-Point Star)</option>
       <option value="daisies">🌼 Daisies / Madeliefjes</option>
       <option value="hearts">💖 3D Bolle Hartjes</option>
-      <option value="knit">🧶 Rib Knit (Bladeren & Fijne Groefjes)</option>
+      <option value="stockinette">🧶 Stockinette Knit (procedural displacement)</option>
+      <option value="knit">🧶 Rib Knit (Fijne stekenstructuur)</option>
+      <option value="fishermans_rib">🌵 Knitted Cactus (Dikke gebreide garenlussen)</option>
       <option value="dots">⚪ Polka Dots (Ronde Knoppen)</option>
       <option value="fuzzy">🪨 Fuzzy / Bambu Pebble Structuur</option>
       <option value="swirl">🌀 3D Swirl Vortex</option>
       <option value="lines">📐 3D Diepe Ribbels & Lijnen</option>
     </select>
+  </div>
+  <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:8px;padding:9px;">
+    <label style="display:flex;align-items:center;gap:8px;font-weight:700;">
+      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> Reliëftoppen afvlakken (alle automatische reliëfs)
+    </label>
+    <label style="font-size:.72rem;">Afvlakdiepte vanaf hoogste punt <span id="autoReliefFlattenDepthVal">0.4</span> mm</label>
+    <input type="range" id="autoReliefFlattenDepth" min="0.1" max="2.0" step="0.1" value="0.4" style="width:100%;">
+    <div style="font-size:.68rem;color:var(--muted);">Alleen de uitstekende reliëfvormen worden afgevlakt. De basisvorm en buitenkant van de letters blijven ongewijzigd.</div>
+  </div>
+  <div class="control-group" id="importedSurfaceOptions" style="display:none;background:#eef5f1;border:1px solid #b8d5c6;border-radius:8px;padding:10px;">
+    <strong style="font-size:.78rem;">3MF / STL – kies welke oppervlakken reliëf krijgen</strong>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;font-size:.74rem;">
+      <label><input type="checkbox" id="surfaceOutside" checked style="width:auto;"> Buitenwand</label>
+      <label><input type="checkbox" id="surfaceInside" style="width:auto;"> Binnenwand</label>
+      <label><input type="checkbox" id="surfaceTop" style="width:auto;"> Bovenkant</label>
+      <label><input type="checkbox" id="surfaceBottom" style="width:auto;"> Onderkant</label>
+    </div>
+    <div style="font-size:.67rem;color:var(--muted);margin-top:6px;">De selectie wordt bepaald aan de hand van de driehoeksnormalen en de positie ten opzichte van de objectas. Bij complexe modellen kan de automatische herkenning minder nauwkeurig zijn.</div>
+  </div>
+  </div>
+
+  <div id="manualReliefModeGroup" style="display:none;">
+  <div class="control-group">
+    <label for="manualReliefType">Handmatig elementtype</label>
+    <select id="manualReliefType">
+      <option value="placed_svg">Eigen SVG-elementen uploaden en plaatsen</option>
+      <option value="manual_motifs">Maan- en stermotieven toevoegen</option>
+    </select>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:5px;">Elk element krijgt een eigen positie en grootte. Wijzig X/Y met getallen of sleep een reliëf rechtstreeks op het lettervlak in de 3D-preview.</div>
+  </div>
+  </div>
+
+  <div class="control-group" id="manualReliefGroup" style="display:none; background:#f4f0fa; border:1px dashed #9b83bd; border-radius:8px; padding:10px;">
+    <label style="font-weight:700;">🌓 Handmatige reliëfplaatsing</label>
+    <div style="font-size:.72rem;color:var(--muted);margin-bottom:8px;">Voeg meerdere maan- en stermotieven toe. Posities zijn percentages van het lettervlak. Je kunt elementen hieronder numeriek instellen of ze direct op het object verslepen.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="btn-secondary" id="addMoonMotif">＋ Maan</button>
+      <button type="button" class="btn-secondary" id="addStarMotif">＋ Ster</button>
+    </div>
+    <div id="manualMotifList" style="display:grid;gap:8px;"></div>
+  </div>
+
+  <div class="control-group" id="placedSvgGroup" style="display:none;background:#eef5f1;border:1px dashed var(--green2);border-radius:8px;padding:10px;">
+    <label style="font-weight:700;color:var(--green);">📌 Upload en plaats meerdere eigen SVG-reliëfs</label>
+    <input type="file" id="placedSvgUpload" accept=".svg,image/svg+xml" multiple />
+    <div style="font-size:.72rem;color:var(--muted);margin:5px 0 8px;">Upload één of meer SVG-iconen. Stel positie, grootte en reliëfsterkte numeriek in of sleep een element direct op het 3D-object. De compositie wordt op iedere letter toegepast.</div>
+    <div id="placedSvgList" style="display:grid;gap:8px;"></div>
   </div>
 
   <div class="control-group" id="svgPatternGroup" style="display: none; background: #eef5f1; border: 1px dashed var(--green2); border-radius: 8px; padding: 10px;">
@@ -671,6 +832,19 @@
   <div class="control-group">
     <label>Afstand Tussen Patronen (Spacing) <span id="patternSpacingVal">1.2</span></label>
     <input type="range" id="patternSpacing" min="0.5" max="3.0" step="0.1" value="1.2" />
+  </div>
+  <div class="control-group" id="organicSpacingGroup" style="background:#eef5f1;border:1px dashed var(--green2);border-radius:8px;padding:10px;">
+    <label>Organische spreiding <span id="organicSpreadVal">35</span>%</label>
+    <input type="range" id="organicSpread" min="0" max="48" step="1" value="35" />
+    <button type="button" id="randomizeRelief" style="margin-top:8px;width:100%;">🎲 Nieuwe willekeurige verdeling</button>
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Verplaatst de patroonposities subtiel en voorkomt een strak raster. Klik op de knop voor een nieuwe verdeling.</div>
+  </div>
+  <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
+    <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
+    <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
+    <label style="margin-top:8px;">Steekdikte / reliëf <span id="stockYarnVal">0.65</span> mm</label>
+    <input type="range" id="stockYarnRadius" min="0.25" max="1.5" step="0.05" value="0.65" />
+    <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Procedurale displacement-structuur met afgeronde, verspringende V-steken. In de mesh-hoogtekaart verwerkt; geen losse garenonderdelen. De printzijde blijft glad.</div>
   </div>
 
   <div class="control-group">
@@ -746,10 +920,13 @@
 
   <div class="btn-group">
     <button class="btn-primary" id="exportAllBtn">⬇️ Download Volledig STL (3D Printen)</button>
+    <button class="btn-secondary" id="export3MFPartsBtn" style="width:100%;margin-top:7px;">🧩 Download 3MF met afzonderlijke onderdelen</button>
+    <div style="font-size:.68rem;color:var(--muted);margin-top:5px;">Bij geïmporteerde objecten worden de basis en de losse oppervlakte-reliëfmesh apart in één 3MF-assembly gezet. Bij letterreliëf dat al in de letterhoogtekaart is verwerkt, blijft het reliëf onderdeel van de lettermesh.</div>
     <button class="btn-primary" id="exportStepBtn" style="background: linear-gradient(135deg, #a07830 0%, #c4a66a 100%);">
       📐 Download CAD .STEP (Voor CAD Bewerkers)
     </button>
     <button class="btn-secondary" id="exportSeparateBtn">📦 Download Losse STL's (per letter)</button>
+    <p style="font-size:0.76rem;color:var(--muted);line-height:1.45;margin:2px 0 0;">⚡ De 3D-preview gebruikt een snelle resolutie. Bij STL- en STEP-export wordt automatisch de hoge geometrische resolutie opgebouwd.</p>
   </div>
 </div>
 
@@ -771,6 +948,9 @@
   import { FontLoader } from 'three/addons/loaders/FontLoader.js';
   import { Font } from 'three/addons/loaders/FontLoader.js';
   import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+  import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+  import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   // Scene & Renderer met lichte, rustige studio-omgeving
   const container = document.getElementById('canvas-container');
@@ -787,7 +967,8 @@
     powerPreference: 'high-performance',
     logarithmicDepthBuffer: true
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const getRenderPixelRatio = () => Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 720px)').matches ? 1.35 : 1.75);
+  renderer.setPixelRatio(getRenderPixelRatio());
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement);
 
@@ -826,6 +1007,12 @@
   let letterColors = [];
   let currentLayout = 'horizontal';
   let customSvgShapes = null;
+  let svgObjectMode = 'bubbly';
+  let importedSTLGeometry = null;
+  let importedBaseDimensions = null;
+  let importedScaleLockBusy = false;
+  let importedSTLName = '';
+  let activeDesignMode = 'letters'; // letters | imported | svg
   let loadedFont = null;
   const fontCache = {};
 
@@ -1000,6 +1187,116 @@
 
   // Vloeiende bediening met debouncing
   let updateDebounceTimer = null;
+  // Plaatst verhoogde motieven rechtstreeks op de buitenhuid van een geïmporteerd mesh.
+  // Oppervlaktesampling is area-weighted; een eenvoudige blue-noise afstand voorkomt rasterrijen.
+  function buildSurfaceReliefInstances(baseGeometry, scale, pattern, svgShapes, depth, sizeMM, spacing, organicPct, flattenDepth = 0, surfaceOptions = {}) {
+    if (!baseGeometry?.attributes?.position) return null;
+    const pos = baseGeometry.attributes.position;
+    const index = baseGeometry.index;
+    const triCount = index ? index.count / 3 : pos.count / 3;
+    const triangles = []; let totalArea = 0;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    const getIndex = k => index ? index.getX(k) : k;
+    for (let t=0;t<triCount;t++) {
+      const ia=getIndex(t*3), ib=getIndex(t*3+1), ic=getIndex(t*3+2);
+      a.fromBufferAttribute(pos,ia).multiply(scale); b.fromBufferAttribute(pos,ib).multiply(scale); c.fromBufferAttribute(pos,ic).multiply(scale);
+      const area=b.clone().sub(a).cross(c.clone().sub(a)).length()*0.5;
+      if (area>1e-8) { totalArea+=area; triangles.push({ia,ib,ic,area,cumulative:totalArea}); }
+    }
+    if (!triangles.length) return null;
+    // Filter de triangles op gekozen zones: boven/onder via normaalrichting,
+    // binnen/buiten via radiale normaalrichting rond de verticale objectas.
+    const opts = { outside:true, inside:false, top:false, bottom:false, ...surfaceOptions };
+    const bb = new THREE.Box3().setFromBufferAttribute(pos);
+    const cx=(bb.min.x+bb.max.x)/2, cy=(bb.min.y+bb.max.y)/2;
+    const selected = triangles.filter(tr => {
+      a.fromBufferAttribute(pos,tr.ia).multiply(scale); b.fromBufferAttribute(pos,tr.ib).multiply(scale); c.fromBufferAttribute(pos,tr.ic).multiply(scale);
+      const centroid=a.clone().add(b).add(c).multiplyScalar(1/3);
+      const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      const radial=new THREE.Vector3(centroid.x-(cx*scale.x),centroid.y-(cy*scale.y),0);
+      const radialDot=radial.lengthSq()>1e-8?n.dot(radial.normalize()):0;
+      const isTop=n.z>0.58, isBottom=n.z< -0.58, isSide=!isTop&&!isBottom;
+      return (isTop&&opts.top)||(isBottom&&opts.bottom)||(isSide&&((radialDot>0.18&&opts.outside)||(radialDot< -0.18&&opts.inside)));
+    });
+    triangles.length=0; triangles.push(...selected);
+    if (!triangles.length) return null;
+    const patternShape = () => {
+      if (svgShapes?.length && (pattern==='custom_svg' || pattern==='placed_svg')) return svgShapes;
+      const sh=new THREE.Shape();
+      if (pattern==='stars') {
+        for(let i=0;i<8;i++){const ang=-Math.PI/2+i*Math.PI/4,r=i%2?0.22:0.5,x=Math.cos(ang)*r,y=Math.sin(ang)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);} sh.closePath();
+      } else if(pattern==='hearts') {
+        sh.moveTo(0,-0.48); sh.bezierCurveTo(-0.9,0.05,-0.45,0.85,0,0.48); sh.bezierCurveTo(0.45,0.85,0.9,0.05,0,-0.48); sh.closePath();
+      } else if(pattern==='daisies') {
+        for(let i=0;i<12;i++){const ang=i*Math.PI/6,r=i%2?0.27:0.5,x=Math.cos(ang)*r,y=Math.sin(ang)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);} sh.closePath();
+      } else {
+        // Knit/fuzzy/swirl/lines worden als compacte afgeronde reliëfelementen op de huid verdeeld.
+        sh.absellipse(0,0,0.42, pattern==='lines'||pattern==='fishermans_rib'?0.20:0.42,0,Math.PI*2,false,0);
+      }
+      return [sh];
+    };
+    let shapes=patternShape();
+    if (!shapes?.length) return null;
+    const box=new THREE.Box3();
+    const flat=new THREE.ExtrudeGeometry(shapes,{depth:Math.max(0.25,depth),bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(0.18,depth*0.12),bevelThickness:Math.min(0.18,depth*0.12),curveSegments:8});
+    flat.computeBoundingBox(); box.copy(flat.boundingBox);
+    const maxXY=Math.max(box.max.x-box.min.x,box.max.y-box.min.y)||1;
+    flat.translate(-(box.min.x+box.max.x)/2,-(box.min.y+box.max.y)/2,-box.min.z);
+    const motifScale=Math.max(0.6,sizeMM)/maxXY;
+    flat.scale(motifScale,motifScale,1);
+    // Bij geïmporteerde objecten wordt alleen de losse reliëfgeometrie afgetopt;
+    // het onderliggende STL/3MF-object wordt niet aangepast.
+    if (flattenDepth > 0) {
+      const pAttr=flat.attributes.position;
+      let top=0; for(let i=0;i<pAttr.count;i++) top=Math.max(top,pAttr.getZ(i));
+      const cut=Math.max(0,top-Math.min(flattenDepth,top*0.9));
+      for(let i=0;i<pAttr.count;i++) if(pAttr.getZ(i)>cut) pAttr.setZ(i,cut);
+      pAttr.needsUpdate=true; flat.computeVertexNormals(); flat.computeBoundingBox();
+    }
+    const motifArea=Math.max(1,sizeMM*sizeMM*0.55);
+    const target=Math.max(1,Math.min(1800,Math.floor(totalArea/(motifArea*Math.max(0.65,spacing)))));
+    const normalAttr=baseGeometry.attributes.normal;
+    const matrices=[]; const accepted=[]; const cell=Math.max(1,sizeMM*0.72* Math.max(0.65,spacing));
+    const buckets=new Map(); const seed=(window.__museReliefSeed||1)*7919;
+    const rand=(()=>{let x=(seed>>>0)||1;return()=>{x=(1664525*x+1013904223)>>>0;return x/4294967296;};})();
+    const tmpN=new THREE.Vector3(), tangent=new THREE.Vector3(), bitangent=new THREE.Vector3(), point=new THREE.Vector3();
+    const q=new THREE.Quaternion(), qAlign=new THREE.Quaternion(), qSpin=new THREE.Quaternion(), zAxis=new THREE.Vector3(0,0,1), xAxis=new THREE.Vector3(1,0,0);
+    const dummy=new THREE.Object3D();
+    const maxAttempts=target*14;
+    for(let attempt=0;attempt<maxAttempts && accepted.length<target;attempt++){
+      const pick=rand()*totalArea; let lo=0,hi=triangles.length-1;
+      while(lo<hi){const mid=(lo+hi)>>1;if(triangles[mid].cumulative<pick)lo=mid+1;else hi=mid;}
+      const tr=triangles[lo],u=Math.sqrt(rand()),v=rand(),wa=1-u,wb=u*(1-v),wc=u*v;
+      a.fromBufferAttribute(pos,tr.ia).multiply(scale); b.fromBufferAttribute(pos,tr.ib).multiply(scale); c.fromBufferAttribute(pos,tr.ic).multiply(scale);
+      point.copy(a).multiplyScalar(wa).addScaledVector(b,wb).addScaledVector(c,wc);
+      if(normalAttr){tmpN.fromBufferAttribute(normalAttr,tr.ia).multiplyScalar(wa).addScaledVector(new THREE.Vector3().fromBufferAttribute(normalAttr,tr.ib),wb).addScaledVector(new THREE.Vector3().fromBufferAttribute(normalAttr,tr.ic),wc).normalize();tmpN.set(tmpN.x/scale.x,tmpN.y/scale.y,tmpN.z/scale.z).normalize();}
+      else tmpN.copy(b).sub(a).cross(c.clone().sub(a)).normalize();
+      // kleine willekeurige spreiding, maar nooit buiten de mesh: alle centra liggen op de driehoek.
+      const jitter=(Number(organicPct)||0)/100*cell*0.18;
+      point.addScaledVector(tmpN,0.04+rand()*0.04);
+      const key=[Math.floor(point.x/cell),Math.floor(point.y/cell),Math.floor(point.z/cell)].join(',');
+      let crowded=false;
+      for(let dx=-1;dx<=1&&!crowded;dx++)for(let dy=-1;dy<=1&&!crowded;dy++)for(let dz=-1;dz<=1&&!crowded;dz++){
+        const arr=buckets.get([Math.floor(point.x/cell)+dx,Math.floor(point.y/cell)+dy,Math.floor(point.z/cell)+dz].join(','))||[];
+        for(const old of arr)if(old.distanceToSquared(point)<Math.pow(cell*(0.68-(Number(organicPct)||0)/100*0.12),2)){crowded=true;break;}
+      }
+      if(crowded)continue;
+      tangent.copy(b).sub(a); tangent.addScaledVector(tmpN,-tangent.dot(tmpN));
+      if(tangent.lengthSq()<1e-8)tangent.set(1,0,0).addScaledVector(tmpN,-tmpN.x);
+      tangent.normalize(); bitangent.copy(tmpN).cross(tangent).normalize();
+      const basis=new THREE.Matrix4().makeBasis(tangent,bitangent,tmpN); qAlign.setFromRotationMatrix(basis);
+      qSpin.setFromAxisAngle(zAxis,(rand()-0.5)*Math.PI*2); q.copy(qAlign).multiply(qSpin);
+      const s=motifScale*(0.82+rand()*0.28);
+      dummy.position.copy(point); dummy.quaternion.copy(q); dummy.scale.set(s,s,1); dummy.updateMatrix(); matrices.push(dummy.matrix.clone());
+      accepted.push(point.clone()); if(!buckets.has(key))buckets.set(key,[]); buckets.get(key).push(point.clone());
+    }
+    if(!matrices.length){flat.dispose();return null;}
+    const material=new THREE.MeshStandardMaterial({color:0xb38b47,roughness:0.48,metalness:0.02});
+    const inst=new THREE.InstancedMesh(flat,material,matrices.length);
+    matrices.forEach((m,i)=>inst.setMatrixAt(i,m)); inst.instanceMatrix.needsUpdate=true; inst.computeBoundingSphere();
+    inst.name='surface-relief-instances'; return inst;
+  }
+
   function scheduleUpdateModel(immediate = false) {
     if (immediate) {
       if (updateDebounceTimer) clearTimeout(updateDebounceTimer);
@@ -1104,6 +1401,8 @@
   let draggedObject = null;
   let dragOffset = new THREE.Vector3();
   let isDraggingLetter = false;
+  let draggedRelief = null;
+  let reliefDragBounds = null;
 
   function getPointerPos(e) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -1133,24 +1432,62 @@
       }
 
       if (hitLetter && hitLetter.userData && hitLetter.userData.charKey) {
+        // In handmatige reliëfmodus: selecteer het dichtstbijzijnde SVG/motief en sleep dit.
+        const manualActive = document.getElementById('reliefModeInput')?.value === 'manual';
+        const reliefType = document.getElementById('manualReliefType')?.value;
+        if (manualActive && (reliefType === 'placed_svg' && placedSvgReliefs.length || reliefType === 'manual_motifs' && manualReliefMotifs.length)) {
+          const box = new THREE.Box3().setFromObject(hitLetter);
+          const hitPoint = intersects[0].point;
+          const w = Math.max(0.001, box.max.x - box.min.x), h = Math.max(0.001, box.max.y - box.min.y);
+          const px = Math.max(0, Math.min(100, (hitPoint.x - box.min.x) / w * 100));
+          const py = Math.max(0, Math.min(100, (box.max.y - hitPoint.y) / h * 100));
+          const arr = reliefType === 'placed_svg' ? placedSvgReliefs : manualReliefMotifs;
+          let best = null, bestD = Infinity;
+          arr.forEach((item, index) => {
+            const d = Math.hypot((item.x - px) * w / 100, (item.y - py) * h / 100);
+            if (d < bestD) { bestD = d; best = { item, index, type: reliefType }; }
+          });
+          // Selecteer het dichtstbijzijnde motief; ruime tolerantie maakt aanraken op mobiel eenvoudiger.
+          if (best && bestD < Math.max(18, Math.min(w, h) * 0.28)) {
+            draggedRelief = best;
+            reliefDragBounds = box.clone();
+            const normal = new THREE.Vector3(0, 0, 1);
+            dragPlane.setFromNormalAndCoplanarPoint(normal, hitPoint);
+            controls.enabled = false;
+            renderer.domElement.setPointerCapture?.(e.pointerId);
+            renderer.domElement.style.cursor = 'grabbing';
+            e.preventDefault();
+            return;
+          }
+        }
         draggedObject = hitLetter;
         isDraggingLetter = true;
-        controls.enabled = false; // Tijdelijk OrbitControls uitschakelen zodat we de letter slepen
-
-        // Sleep-vlak opzetten parallel aan de camera-kijkhoek of XY-vlak
+        controls.enabled = false;
         const normal = new THREE.Vector3();
         camera.getWorldDirection(normal).negate();
         dragPlane.setFromNormalAndCoplanarPoint(normal, draggedObject.position);
-
-        if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
-          dragOffset.copy(draggedObject.position).sub(planeIntersect);
-        }
+        if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) dragOffset.copy(draggedObject.position).sub(planeIntersect);
         renderer.domElement.style.cursor = 'grabbing';
       }
     }
   });
 
   window.addEventListener('pointermove', (e) => {
+    if (draggedRelief && reliefDragBounds) {
+      const pos = getPointerPos(e); mouse.x = pos.x; mouse.y = pos.y;
+      raycaster.setFromCamera(mouse, camera);
+      if (raycaster.ray.intersectPlane(dragPlane, planeIntersect)) {
+        const b = reliefDragBounds;
+        draggedRelief.item.x = Math.max(0, Math.min(100, (planeIntersect.x - b.min.x) / Math.max(.001, b.max.x - b.min.x) * 100));
+        draggedRelief.item.y = Math.max(0, Math.min(100, (b.max.y - planeIntersect.y) / Math.max(.001, b.max.y - b.min.y) * 100));
+        const input = document.querySelector(`#${draggedRelief.type === 'placed_svg' ? 'placedSvgList' : 'manualMotifList'} input[data-i="${draggedRelief.index}"][data-k="x"]`);
+        const inputY = document.querySelector(`#${draggedRelief.type === 'placed_svg' ? 'placedSvgList' : 'manualMotifList'} input[data-i="${draggedRelief.index}"][data-k="y"]`);
+        if (input) input.value = draggedRelief.item.x.toFixed(1);
+        if (inputY) inputY.value = draggedRelief.item.y.toFixed(1);
+        scheduleUpdateModel(false);
+      }
+      return;
+    }
     if (!isDraggingLetter || !draggedObject) return;
 
     const pos = getPointerPos(e);
@@ -1176,6 +1513,11 @@
   });
 
   window.addEventListener('pointerup', () => {
+    if (draggedRelief) {
+      draggedRelief = null; reliefDragBounds = null; controls.enabled = true;
+      renderer.domElement.style.cursor = 'default';
+      scheduleUpdateModel(true);
+    }
     if (isDraggingLetter && draggedObject) {
       isDraggingLetter = false;
       draggedObject = null;
@@ -1535,6 +1877,245 @@
     }
   });
 
+  // STL- en 3MF-import. Meshes worden samengevoegd tot één geometrie voor een uniforme schaalworkflow.
+  const stlUpload = document.getElementById('stlObjectUpload');
+  const threeMfUpload = document.getElementById('threeMfObjectUpload');
+  const stlStatus = document.getElementById('stlObjectStatus');
+  const clearSTLButton = document.getElementById('clearImportedSTL');
+  const dimensionsPanel = document.getElementById('importedModelDimensions');
+  function setDesignMode(mode) {
+    activeDesignMode = mode;
+    const title = Array.from(document.querySelectorAll('#sidebar .section-title')).find(el => el.textContent.includes('1. Tekst, Kalligrafie'));
+    const stop = Array.from(document.querySelectorAll('#sidebar .section-title')).find(el => el.textContent.includes('2. Oppervlakte-Reliëf'));
+    const preserved = ['#svgUpload', '#imageToSvgTool', '#svgObjectOptions'];
+    let node = title?.nextElementSibling;
+    while (node && node !== stop) {
+      node.querySelectorAll?.('input,select,textarea,button').forEach(control => {
+        const keep = preserved.some(selector => control.matches(selector) || control.closest(selector));
+        control.disabled = mode !== 'letters' && !keep;
+      });
+      const fontGrid = node.querySelector?.('#fontPickerGrid');
+      if (fontGrid) fontGrid.style.pointerEvents = mode === 'letters' ? '' : 'none';
+      node = node.nextElementSibling;
+    }
+    const status = document.getElementById('designModeStatus');
+    if (status) {
+      const messages = {
+        letters: 'Modus: Letterontwerp. Lettertype-, tekst- en lettervorminstellingen zijn actief.',
+        imported: 'Modus: Geïmporteerd 3D-object. Letterinstellingen zijn uitgeschakeld. Gebruik Oppervlakte-reliëf en voeg een SVG toe als reliëflaag.',
+        svg: 'Modus: SVG-object. Letterinstellingen zijn uitgeschakeld. Gebruik Oppervlakte-reliëf om het SVG-object van patronen te voorzien.'
+      };
+      status.textContent = messages[mode] || messages.letters;
+    }
+    document.body.dataset.designMode = mode;
+    const letterBtn = document.getElementById('showLetterModeBtn');
+    const objectBtn = document.getElementById('showObjectModeBtn');
+    if (letterBtn) letterBtn.style.display = mode === 'letters' ? 'none' : 'block';
+    if (objectBtn) objectBtn.style.display = mode === 'letters' ? 'block' : 'none';
+    if (objectBtn) objectBtn.disabled = !(importedSTLGeometry || (customSvgShapes && customSvgShapes.length));
+  }
+  function setImportedGeometry(geometry, fileName) {
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    if (!box || !Number.isFinite(box.max.x)) throw new Error('Ongeldige 3D-geometrie');
+    const center = new THREE.Vector3(); box.getCenter(center);
+    const size = new THREE.Vector3(); box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z);
+    if (!maxDim) throw new Error('Leeg 3D-model');
+    // Normaliseer de langste zijde naar 100 mm; gebruiker kan daarna exacte maten invoeren.
+    const scale = 100 / maxDim;
+    geometry.translate(-center.x, -center.y, -box.min.z);
+    geometry.scale(scale, scale, scale);
+    geometry.computeVertexNormals(); geometry.computeBoundingBox(); geometry.computeBoundingSphere();
+    importedSTLGeometry?.dispose(); importedSTLGeometry = geometry; importedSTLName = fileName;
+    const b = geometry.boundingBox;
+    importedBaseDimensions = { x: Math.max(0.01,b.max.x-b.min.x), y: Math.max(0.01,b.max.y-b.min.y), z: Math.max(0.01,b.max.z-b.min.z) };
+    ['Width','Depth','Height'].forEach((key,i)=>{ const el=document.getElementById(['importedWidthMM','importedDepthMM','importedHeightMM'][i]); if(el) el.value=importedBaseDimensions[['x','y','z'][i]].toFixed(1); });
+    if(dimensionsPanel) dimensionsPanel.style.display='block';
+    if (stlStatus) stlStatus.textContent = `✓ ${fileName} geladen · ${geometry.attributes.position.count.toLocaleString()} vertices`;
+    if (clearSTLButton) clearSTLButton.disabled = false;
+    customSvgShapes = null; svgObjectMode = 'bubbly';
+    setDesignMode('imported');
+    scheduleUpdateModel(true);
+  }
+  stlUpload?.addEventListener('change', async (e) => {
+    const file=e.target.files?.[0]; if(!file)return;
+    if(!/\.stl$/i.test(file.name||'')){alert('Selecteer een bestand dat eindigt op .stl.');e.target.value='';return;}
+    if(file.size>100*1024*1024){alert('Dit bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
+    if(stlStatus) stlStatus.textContent='STL-bestand wordt ingelezen…';
+    try {
+      const buffer=await readFileAsArrayBuffer(file);
+      if(!buffer || !buffer.byteLength) throw new Error('Het bestand is leeg of nog niet lokaal beschikbaar. Download het eerst volledig in Bestanden.');
+      setImportedGeometry(new STLLoader().parse(buffer),file.name);
+    } catch(err) {
+      console.error('STL-importfout:',err);
+      if(stlStatus) stlStatus.textContent='STL-import mislukt.';
+      alert('STL kon niet worden ingelezen: '+(err.message||'onbekende fout'));
+    }
+  });
+  // Robuuste 3MF-import voor standaard 3MF én Bambu Studio-projecten.
+  // Bambu slaat de echte mesh vaak op in een extern modelbestand onder 3D/Objects/;
+  // de hoofd-XML bevat dan alleen een componentverwijzing en een build-transformatie.
+  async function parse3MFGeometry(arrayBuffer) {
+    const zip = await JSZip.loadAsync(arrayBuffer);
+    const decoder = new TextDecoder();
+    const xmlCache = new Map();
+    const normalizePath = (base, target) => {
+      let path = target.replace(/^\/+/, '');
+      if (!target.startsWith('/')) path = base.split('/').slice(0, -1).concat(path).join('/');
+      const parts=[];
+      for (const part of path.split('/')) { if (!part || part==='.') continue; if (part==='..') parts.pop(); else parts.push(part); }
+      return parts.join('/');
+    };
+    const readModel = async path => {
+      if (xmlCache.has(path)) return xmlCache.get(path);
+      const entry=zip.file(path); if(!entry) throw new Error(`Onderliggend 3MF-model ontbreekt: ${path}`);
+      const doc=new DOMParser().parseFromString(await entry.async('text'),'application/xml');
+      if(doc.querySelector('parsererror')) throw new Error(`Ongeldige model-XML: ${path}`);
+      const model={doc,path,objects:new Map(),unit:doc.documentElement.getAttribute('unit')||'millimeter'};
+      const unitScale={micron:0.001,millimeter:1,centimeter:10,meter:1000,inch:25.4,foot:304.8};
+      model.unitScale=unitScale[model.unit]||1;
+      for(const obj of Array.from(doc.getElementsByTagNameNS('*','object'))) model.objects.set(obj.getAttribute('id'),obj);
+      xmlCache.set(path,model); return model;
+    };
+    const parseTransform = value => {
+      if(!value) return new THREE.Matrix4();
+      const n=value.trim().split(/\s+/).map(Number);
+      if(n.length!==12||n.some(v=>!Number.isFinite(v))) throw new Error('Ongeldige 3MF-transformatie.');
+      return new THREE.Matrix4().set(n[0],n[3],n[6],n[9], n[1],n[4],n[7],n[10], n[2],n[5],n[8],n[11], 0,0,0,1);
+    };
+    const geometries=[];
+    const buildObject = async (model, objectId, parentMatrix, depth=0) => {
+      if(depth>32) throw new Error('3MF-componentstructuur is te diep of bevat een verwijzingslus.');
+      const obj=model.objects.get(String(objectId)); if(!obj) throw new Error(`3MF-object ${objectId} niet gevonden.`);
+      const mesh=obj.getElementsByTagNameNS('*','mesh')[0];
+      if(mesh){
+        const vertexNodes=Array.from(mesh.getElementsByTagNameNS('*','vertices')[0]?.getElementsByTagNameNS('*','vertex')||[]);
+        const triNodes=Array.from(mesh.getElementsByTagNameNS('*','triangles')[0]?.getElementsByTagNameNS('*','triangle')||[]);
+        if(!vertexNodes.length||!triNodes.length) throw new Error('3MF-mesh bevat geen geldige vertices of triangles.');
+        const positions=new Float32Array(vertexNodes.length*3);
+        vertexNodes.forEach((v,i)=>{positions[i*3]=Number(v.getAttribute('x'))*model.unitScale;positions[i*3+1]=Number(v.getAttribute('y'))*model.unitScale;positions[i*3+2]=Number(v.getAttribute('z'))*model.unitScale;});
+        const indices=new Uint32Array(triNodes.length*3);
+        triNodes.forEach((t,i)=>{indices[i*3]=Number(t.getAttribute('v1'));indices[i*3+1]=Number(t.getAttribute('v2'));indices[i*3+2]=Number(t.getAttribute('v3'));});
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(positions,3));g.setIndex(new THREE.BufferAttribute(indices,1));
+        g.applyMatrix4(parentMatrix);g.computeVertexNormals();geometries.push(g);
+      }
+      const components=obj.getElementsByTagNameNS('*','components')[0];
+      if(components){
+        for(const component of Array.from(components.getElementsByTagNameNS('*','component'))){
+          const componentPath=component.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||component.getAttribute('path');
+          const childModel=componentPath?await readModel(normalizePath(model.path,componentPath)):model;
+          const childMatrix=parentMatrix.clone().multiply(parseTransform(component.getAttribute('transform')));
+          await buildObject(childModel,component.getAttribute('objectid'),childMatrix,depth+1);
+        }
+      }
+    };
+    const rootRel=zip.file('_rels/.rels');
+    let mainPath='3D/3dmodel.model';
+    if(rootRel){const relDoc=new DOMParser().parseFromString(await rootRel.async('text'),'application/xml');const rel=Array.from(relDoc.getElementsByTagNameNS('*','Relationship')).find(r=>(r.getAttribute('Type')||'').endsWith('/3dmodel'));if(rel?.getAttribute('Target'))mainPath=rel.getAttribute('Target').replace(/^\/+/, '');}
+    const main=await readModel(mainPath);
+    const build=main.doc.getElementsByTagNameNS('*','build')[0];
+    const items=Array.from(build?.getElementsByTagNameNS('*','item')||[]);
+    if(!items.length) throw new Error('Geen build-items gevonden in het 3MF-bestand.');
+    for(const item of items){
+      const path=item.getAttributeNS('http://schemas.microsoft.com/3dmanufacturing/production/2015/06','path')||item.getAttribute('path');
+      const itemModel=path?await readModel(normalizePath(main.path,path)):main;
+      await buildObject(itemModel,item.getAttribute('objectid'),parseTransform(item.getAttribute('transform')));
+    }
+    if(!geometries.length) throw new Error('Geen mesh-geometrie gevonden in het 3MF-bestand.');
+    const merged=mergeGeometries(geometries,false);geometries.forEach(g=>g.dispose());
+    if(!merged) throw new Error('De 3MF-onderdelen konden niet worden samengevoegd.');
+    merged.computeVertexNormals();merged.computeBoundingBox();merged.computeBoundingSphere();
+    return merged;
+  }
+  // iOS Safari: lees bestanden via FileReader (werkt ook met bestanden uit iCloud Drive
+  // en de Bestanden-app), met arrayBuffer als fallback voor andere browsers.
+  function readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      if (typeof FileReader !== 'undefined') {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('Het bestand kon niet worden gelezen.'));
+        reader.onabort = () => reject(new Error('Bestandsselectie is afgebroken.'));
+        reader.readAsArrayBuffer(file);
+      } else if (file && typeof file.arrayBuffer === 'function') {
+        file.arrayBuffer().then(resolve, reject);
+      } else {
+        reject(new Error('Deze browser kan dit bestand niet uitlezen. Open MUSE Atelier in Safari en probeer opnieuw.'));
+      }
+    });
+  }
+  document.getElementById('importedSvgReliefUpload')?.addEventListener('change', e => {
+    const file=e.target.files?.[0]; if(!file) return;
+    if(!/\.svg$/i.test(file.name||'')){ alert('Selecteer een SVG-bestand.'); e.target.value=''; return; }
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try {
+        const shapes=parseSvgToShapes(String(reader.result||''));
+        if(!shapes?.length) throw new Error('Geen bruikbare SVG-vormen gevonden.');
+        customSvgShapes=shapes;
+        svgObjectMode='relief';
+        const mode=document.getElementById('svgObjectMode'); if(mode) mode.value='relief';
+        const options=document.getElementById('svgObjectOptions'); if(options) options.style.display='block';
+        setDesignMode('imported');
+        scheduleUpdateModel(true);
+        if(stlStatus) stlStatus.textContent=`SVG-reliëf “${file.name}” toegevoegd aan ${importedSTLName || 'het geïmporteerde object'}.`;
+      } catch(err) { console.error(err); alert('SVG-reliëf kon niet worden verwerkt: '+(err.message||'onbekende fout')); }
+    };
+    reader.onerror=()=>alert('Het SVG-bestand kon niet worden gelezen.');
+    reader.readAsText(file);
+  });
+
+  threeMfUpload?.addEventListener('change',async(e)=>{
+    const file=e.target.files?.[0];if(!file)return;
+    const fileName=(file.name||'').toLowerCase();
+    if(!fileName.endsWith('.3mf')){
+      alert('Selecteer een bestand dat eindigt op .3mf.');e.target.value='';return;
+    }
+    if(file.size>100*1024*1024){alert('Dit 3MF-bestand is groter dan 100 MB. Vereenvoudig het model eerst.');e.target.value='';return;}
+    if(stlStatus)stlStatus.textContent='3MF-bestand wordt ingelezen… Houd deze pagina open.';
+    try{
+      const buffer=await readFileAsArrayBuffer(file);
+      if(!buffer || buffer.byteLength===0) throw new Error('Het geselecteerde bestand is leeg of nog niet lokaal beschikbaar. Download het eerst volledig in de Bestanden-app.');
+      const merged=await parse3MFGeometry(buffer);
+      setImportedGeometry(merged,file.name);
+      if(stlStatus)stlStatus.textContent=`${file.name} succesvol geïmporteerd.`;
+    }
+    catch(err){
+      console.error('3MF-importfout:',err);
+      if(stlStatus)stlStatus.textContent='3MF-import mislukt.';
+      alert('3MF kon niet worden ingelezen. '+(err?.message||'Onbekende fout')+'\n\nControleer of het bestand volledig is gedownload en probeer het via “3MF-bestand toevoegen” in Safari.');
+    }
+  });
+  function updateImportedDimensions(changedAxis){
+    if(!importedSTLGeometry||!importedBaseDimensions||importedScaleLockBusy)return;
+    const ids=['importedWidthMM','importedDepthMM','importedHeightMM'];
+    const axes=['x','y','z']; const values=ids.map((id,i)=>Math.max(0.1,Number(document.getElementById(id)?.value)||importedBaseDimensions[axes[i]]));
+    if(document.getElementById('lockImportedAspect')?.checked && changedAxis!==undefined){
+      const ratio=values[changedAxis]/importedBaseDimensions[axes[changedAxis]];
+      importedScaleLockBusy=true;
+      axes.forEach((axis,i)=>{if(i!==changedAxis){values[i]=importedBaseDimensions[axis]*ratio;const el=document.getElementById(ids[i]);if(el)el.value=values[i].toFixed(1);}});
+      importedScaleLockBusy=false;
+    }
+    importedScale={x:values[0]/importedBaseDimensions.x,y:values[1]/importedBaseDimensions.y,z:values[2]/importedBaseDimensions.z};
+    scheduleUpdateModel(true);
+  }
+  let importedScale={x:1,y:1,z:1};
+  ['importedWidthMM','importedDepthMM','importedHeightMM'].forEach((id,i)=>document.getElementById(id)?.addEventListener('change',()=>updateImportedDimensions(i)));
+  clearSTLButton?.addEventListener('click',()=>{importedSTLGeometry?.dispose();importedSTLGeometry=null;importedSTLName='';importedBaseDimensions=null;importedScale={x:1,y:1,z:1};if(stlStatus)stlStatus.textContent='Nog geen 3D-model geladen.';if(dimensionsPanel)dimensionsPanel.style.display='none';clearSTLButton.disabled=true;if(stlUpload)stlUpload.value='';if(threeMfUpload)threeMfUpload.value='';setDesignMode(customSvgShapes?.length?'svg':'letters');scheduleUpdateModel(true);});
+  document.getElementById('svgObjectMode')?.addEventListener('change',e=>{
+    svgObjectMode=e.target.value;
+    if (importedSTLGeometry && svgObjectMode === 'relief') setDesignMode('imported');
+    else if (customSvgShapes?.length) setDesignMode('svg');
+    scheduleUpdateModel(true);
+  });
+  document.getElementById('showLetterModeBtn')?.addEventListener('click',()=>{ setDesignMode('letters'); scheduleUpdateModel(true); });
+  document.getElementById('showObjectModeBtn')?.addEventListener('click',()=>{
+    if (importedSTLGeometry) setDesignMode('imported');
+    else if (customSvgShapes?.length) setDesignMode('svg');
+    scheduleUpdateModel(true);
+  });
+
   // SVG upload
   document.getElementById('svgUpload').addEventListener('change', (e) => {
     const file = e.target.files[0];
@@ -1545,7 +2126,11 @@
         const svgText = evt.target.result;
         customSvgShapes = parseSvgToShapes(svgText);
         if (customSvgShapes && customSvgShapes.length > 0) {
-          showToast(`📐 SVG "${file.name}" geïmporteerd!`);
+          svgObjectMode = 'bubbly';
+          const svgModeSelect = document.getElementById('svgObjectMode'); if (svgModeSelect) svgModeSelect.value = 'bubbly';
+          const svgOptions = document.getElementById('svgObjectOptions'); if (svgOptions) svgOptions.style.display = 'block';
+          setDesignMode('svg');
+          showToast(`📐 SVG \"${file.name}\" geïmporteerd als zelfstandig object!`);
           scheduleUpdateModel(true);
         } else {
           alert('Geen geldige vector-paden gevonden in dit SVG-bestand.');
@@ -2045,6 +2630,12 @@
   }
 
   // --- DIEPE 3D OPPERVLAKTE RELIEFFEN (POP EFFECT) ---
+  let manualReliefMotifs = [];
+  let selectedManualMotif = 0;
+  // SVG-afbeeldingen worden als alpha-heightmaps bewaard en afzonderlijk gepositioneerd.
+  let placedSvgReliefs = [];
+  let nextPlacedSvgId = 1;
+
   function applySurfaceRelief(f, raster, pattern) {
     if (pattern === 'smooth') return;
     const W = raster.W, H = raster.H, N = W * H;
@@ -2052,6 +2643,80 @@
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
+    const organicAmount = (parseFloat(document.getElementById('organicSpread')?.value || 35) / 100);
+    const organicSeed = window.__museReliefSeed || 1;
+    const hashCell = (ix, iy, salt = 0) => {
+      const n = Math.sin(ix * 127.1 + iy * 311.7 + organicSeed * 74.7 + salt * 19.19) * 43758.5453;
+      return n - Math.floor(n);
+    };
+    // Handmatige compositie: motieven worden als afgeronde hoogtevelden in de lettermesh verwerkt.
+    if (pattern === 'manual_motifs' && manualReliefMotifs.length) {
+      for (let j = 0; j < N; j++) {
+        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+        const normH = f.Hp[j] / maxH;
+        const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
+        const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
+        if (pWeight <= 0) continue;
+        const px = j % W, py = (j / W) | 0;
+        const xMM = raster.ox + px * raster.res;
+        const yMM = raster.oy - py * raster.res;
+        for (const motif of manualReliefMotifs) {
+          const cx = raster.ox + (motif.x / 100) * (W - 1) * raster.res;
+          const cy = raster.oy - (motif.y / 100) * (H - 1) * raster.res;
+          const size = Math.max(1.2, motif.size);
+          const dx = xMM - cx, dy = yMM - cy;
+          let field = 0;
+          if (motif.type === 'moon') {
+            const outer = Math.hypot(dx, dy) / (size * 0.5);
+            const inner = Math.hypot(dx - size * 0.19, dy - size * 0.02) / (size * 0.46);
+            field = Math.max(0, Math.min(1, (1 - outer) * 5)) * (inner > 0.78 ? 1 : Math.max(0, (inner - 0.58) * 5));
+          } else {
+            const a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+            const boundary = size * (0.25 + 0.22 * Math.pow(Math.max(0, Math.cos(4 * a)), 8));
+            field = Math.max(0, Math.min(1, (boundary - r) / Math.max(0.35, size * 0.12) + 0.5));
+          }
+          if (field > 0) f.Hp[j] += field * motif.depth * depthMultiplier * 0.42 * pWeight;
+        }
+      }
+      return;
+    }
+
+    if (pattern === 'placed_svg' && placedSvgReliefs.length) {
+      for (let j = 0; j < N; j++) {
+        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+        const normH = f.Hp[j] / maxH;
+        const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
+        const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
+        if (pWeight <= 0) continue;
+        const px = j % W, py = (j / W) | 0;
+        const xMM = raster.ox + px * raster.res;
+        const yMM = raster.oy - py * raster.res;
+        for (const motif of placedSvgReliefs) {
+          const worldW = Math.max(1, motif.size);
+          const aspect = motif.aspect || 1;
+          const worldH = worldW / aspect;
+          const cx = raster.ox + (motif.x / 100) * (W - 1) * raster.res;
+          const cy = raster.oy - (motif.y / 100) * (H - 1) * raster.res;
+          const u = (xMM - cx) / worldW + 0.5;
+          const v = 0.5 - (yMM - cy) / worldH;
+          if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+          const ix = Math.min(127, Math.max(0, Math.floor(u * 128)));
+          const iy = Math.min(127, Math.max(0, Math.floor(v * 128)));
+          const alpha = motif.alpha[iy * 128 + ix] / 255;
+          if (alpha > 0.035) {
+            // SVG-interieur krijgt een vaste hoogte. Alleen de antialiasrand
+            // wordt geleidelijk opgebouwd; grijswaarden veroorzaken dus geen
+            // golvende/puntige toppen meer.
+            const edge = Math.max(0, Math.min(1, (alpha - 0.10) / 0.34));
+            const edgeBlend = edge * edge * (3 - 2 * edge);
+            const fullRelief = motif.depth * depthMultiplier * 1.65 * pWeight;
+            const contribution = fullRelief * edgeBlend;
+            f.Hp[j] += contribution;
+          }
+        }
+      }
+      return;
+    }
 
     // motifSize blijft vast op de gekozen grootte; patternSpacing bepaalt enkel de onderlinge afstand
     const motifSize = patternScale;
@@ -2076,32 +2741,35 @@
       const px = j % W, py = (j / W) | 0;
       const xMM = raster.ox + px * raster.res;
       const yMM = raster.oy - py * raster.res;
+      // Blue-noise-achtige celjitter: elke cel krijgt een vaste, reproduceerbare verschuiving.
+      // De maximale verplaatsing blijft onder een halve cel zodat motieven niet massaal overlappen.
+      const cellIx = Math.floor(xMM / cellSize), cellIy = Math.floor(yMM / cellSize);
+      const jitterX = (hashCell(cellIx, cellIy, 1) - 0.5) * cellSize * organicAmount * 0.92;
+      const jitterY = (hashCell(cellIx, cellIy, 2) - 0.5) * cellSize * organicAmount * 0.92;
+      const pX = xMM - jitterX, pY = yMM - jitterY;
 
       if (pattern === 'custom_svg' && customSvgPatternData) {
         // Herhalend custom SVG icoon met vaste grootte en variabele afstand
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const u = (cellX / motifSize) + 0.5;
         const v = (cellY / motifSize) + 0.5;
         if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
           const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
           const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
           const idx = (imgY * 128 + imgX) * 4;
-          const alpha = customSvgPatternData[idx + 3] / 255.0;
-          // Maak de SVG-reliëfhoogte vlak: de oorspronkelijke alpha bepaalt alleen
-          // de zachte rand, niet de hoogte van het volledige motief. Zo veroorzaken
-          // grijswaarden/anti-aliasing in een afbeelding-naar-SVG geen willekeurige
-          // hoogteverschillen of kleine pieken midden in het reliëf.
-          const edgeT = Math.max(0, Math.min(1, (alpha - 0.16) / 0.68));
-          const edgeSmooth = edgeT * edgeT * (3 - 2 * edgeT);
-          if (edgeSmooth > 0.001) {
-            const reliefHeight = depthMultiplier * pWeight * edgeSmooth;
-            f.Hp[j] += Math.min(depthMultiplier * pWeight, reliefHeight);
+          const alpha = customSvgPatternData[idx + 3];
+          if (alpha > 35) {
+            // Vlakke SVG-top: alpha bepaalt uitsluitend de zachte buitenrand,
+            // niet de uiteindelijke reliëfhoogte in het binnenvlak.
+            const coverage = Math.max(0, Math.min(1, (alpha - 35) / 95));
+            const edgeBlend = coverage * coverage * (3 - 2 * coverage);
+            f.Hp[j] += 2.3 * depthMultiplier * pWeight * edgeBlend;
           }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         // Hoek omrekenen naar [0, 2*PI] en 4-punts symmetrie (vierpuntige ster)
         let angle = Math.atan2(cellY, cellX) - Math.PI / 2;
@@ -2119,8 +2787,8 @@
           f.Hp[j] += (1.5 + starDome * 1.5) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'daisies') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const r = Math.sqrt(cellX * cellX + cellY * cellY);
         const angle = Math.atan2(cellY, cellX);
         const petals = Math.sin(angle * 6);
@@ -2134,8 +2802,8 @@
           f.Hp[j] += (1.2 + petalShape * 0.8) * depthMultiplier * pWeight;
         }
       } else if (pattern === 'hearts') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const hx = cellX / (motifSize * 0.38);
         const hy = -(cellY - motifSize * 0.04) / (motifSize * 0.38);
         // Impliciete hartvergelijking met duidelijke V-inham bovenaan
@@ -2146,14 +2814,48 @@
           const dome = Math.max(0, Math.cos(Math.min(1, distFromCenter / 1.15) * Math.PI * 0.5));
           f.Hp[j] += (1.5 + dome * 1.5) * depthMultiplier * pWeight;
         }
+      } else if (pattern === 'fishermans_rib') {
+        // Knitted Cactus: chunky, rounded yarn loops arranged in staggered knit rows.
+        // The loop is modeled as a soft raised yarn cord, not as a flat engraved line.
+        // Each alternate row is shifted by half a stitch so the loops interlock visually.
+        const stitchW = motifSize * 0.70;
+        const stitchH = motifSize * 0.88;
+        const pitchX = stitchW * Math.max(0.92, patternSpacing);
+        const pitchY = stitchH * 0.62 * Math.max(0.88, patternSpacing);
+        const row = Math.floor(pY / pitchY);
+        const rowOffset = (Math.abs(row) % 2) * pitchX * 0.5;
+        const localX = ((pX - rowOffset + pitchX * 0.5) % pitchX + pitchX) % pitchX - pitchX * 0.5;
+        const localY = ((pY + pitchY * 0.5) % pitchY + pitchY) % pitchY - pitchY * 0.5;
+
+        // Slightly tapered oval stitch: fuller at the bottom, narrower at the crown.
+        const nx = localX / (stitchW * 0.37);
+        const ny = localY / (stitchH * 0.48);
+        const angle = Math.atan2(ny, nx);
+        const taper = 1.0 - 0.075 * Math.cos(angle);
+        const radius = Math.hypot(nx, ny / taper);
+        const yarnWidth = 0.24;
+        const cord = Math.exp(-Math.pow((radius - 0.82) / yarnWidth, 2));
+
+        // A narrow inner valley separates neighboring strands and gives the loop depth.
+        const inner = Math.exp(-Math.pow(radius / 0.43, 2));
+        const outerFalloff = Math.exp(-Math.pow(Math.max(0, radius - 1.0) / 0.24, 2));
+
+        // Fine strand ribbing adds a subtle filament-like highlight along the yarn.
+        const strand = 0.94 + 0.06 * Math.cos(angle * 10 + radius * 8);
+        const stitchRelief = Math.max(0, cord * strand * 0.92 + outerFalloff * 0.06 - inner * 0.08);
+
+        // Raised cord height is deliberately limited to keep small text printable.
+        if (stitchRelief > 0.018) {
+          f.Hp[j] += stitchRelief * 1.35 * depthMultiplier * pWeight;
+        }
       } else if (pattern === 'knit') {
         // Authentieke Rib Knit textuur (zoals in de referentiefoto: verticale ribben met blad-achtige V-steken en fijne groefjes)
         const ribW = motifSize * 0.75;
         const pitchX = ribW * patternSpacing;
         const stitchH = ribW * 0.38; // fijne compacte stekenhoogte
 
-        const cu = ((xMM % pitchX) + pitchX) % pitchX - pitchX * 0.5;
-        const cv = ((yMM % stitchH) + stitchH) % stitchH - stitchH * 0.5;
+        const cu = ((pX % pitchX) + pitchX) % pitchX - pitchX * 0.5;
+        const cv = ((pY % stitchH) + stitchH) % stitchH - stitchH * 0.5;
 
         const halfRib = ribW * 0.5;
         if (Math.abs(cu) <= halfRib) {
@@ -2187,8 +2889,8 @@
           }
         }
       } else if (pattern === 'dots') {
-        const cellX = ((xMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
-        const cellY = ((yMM % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellX = ((pX % cellSize) + cellSize) % cellSize - cellSize * 0.5;
+        const cellY = ((pY % cellSize) + cellSize) % cellSize - cellSize * 0.5;
         const dist = Math.sqrt(cellX * cellX + cellY * cellY);
         const dotRadius = motifSize * 0.32;
         if (dist < dotRadius) {
@@ -2219,22 +2921,140 @@
     }
   }
 
-  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern) {
-    if (!shapes || shapes.length === 0) return null;
+  // Procedural stockinette displacement map.
+  // The repeated, staggered V-shaped courses are sampled into the actual height field,
+  // like a Blender Displace modifier using a seamless grayscale knit texture.
+  // No separate yarn tubes or decorative heart/loop meshes are generated.
+  function applyIntegratedStockinette(f, raster) {
+    const stitch = parseFloat(document.getElementById('stockStitchSize')?.value || 5);
+    const yarnRadius = parseFloat(document.getElementById('stockYarnRadius')?.value || 0.65);
+    const pitchX = Math.max(2.8, stitch * 0.92);
+    const pitchY = Math.max(2.5, stitch * 0.72);
+    const yarnWidth = Math.max(0.42, yarnRadius * 0.88);
+    const reliefHeight = Math.max(0.55, yarnRadius * 1.95);
+    const { W, H, Hp, ins } = f;
+    const { ox, oy, res } = raster;
 
-    // Fijnere rasterstap voor vloeiendere rondingen en minder zichtbare facetvorming.
-    // De bovengrens op het aantal pixels voorkomt dat grote letters onnodig zwaar worden.
-    let res = Math.max(0.28, Math.min(0.40, size / 210));
-    const boundsForResolution = computeShapesBounds(shapes);
-    if (isFinite(boundsForResolution.minX)) {
-      const pad = 8;
-      const estimatedPixels = ((boundsForResolution.maxX - boundsForResolution.minX + pad) / res) *
-                              ((boundsForResolution.maxY - boundsForResolution.minY + pad) / res);
-      const maxGeometryPixels = 240000;
-      if (estimatedPixels > maxGeometryPixels) {
-        res = Math.min(0.55, res * Math.sqrt(estimatedPixels / maxGeometryPixels));
+    // Segment distance for a rounded yarn ridge. Each stitch is a continuous V,
+    // with softened shoulders; alternating courses are shifted by half a stitch.
+    const segmentDistance = (px, py, ax, ay, bx, by) => {
+      const dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((px-ax)*dx + (py-ay)*dy) / (dx*dx + dy*dy + 1e-9)));
+      return Math.hypot(px-(ax+t*dx), py-(ay+t*dy));
+    };
+    const ridge = d => Math.exp(-0.5 * Math.pow(d / yarnWidth, 2));
+
+    // Preserve a smooth bottom/contact band. This is measured in model height,
+    // not in raster rows, so the first layers remain flat on the build plate.
+    let maxH = 0;
+    for (let i=0; i<Hp.length; i++) if (ins[i] && Hp[i] > maxH) maxH = Hp[i];
+    const bedClearance = Math.max(1.0, maxH * 0.075);
+    const fadeHeight = Math.max(1.2, bedClearance * 1.6);
+
+    for (let gy=1; gy<H-1; gy++) {
+      const y = oy - gy*res;
+      for (let gx=1; gx<W-1; gx++) {
+        const id = gy*W + gx;
+        if (!ins[id] || Hp[id] <= bedClearance) continue;
+        const x = ox + gx*res;
+
+        const row = Math.floor(y / pitchY);
+        let nearest = 1e6;
+        // Sample neighboring cells so the V-ridges remain continuous at tile edges.
+        for (let rr=row-1; rr<=row+1; rr++) {
+          const rowY = (rr + 0.5) * pitchY;
+          const offset = (Math.abs(rr) % 2) * pitchX * 0.5;
+          const col = Math.floor((x-offset) / pitchX);
+          for (let cc=col-1; cc<=col+1; cc++) {
+            const left = offset + cc*pitchX;
+            const right = left + pitchX;
+            const apexX = left + pitchX*0.5;
+            // Knit face: a rounded V course, not a closed oval/heart.
+            const yShoulder = rowY + pitchY*0.27;
+            const yApex = rowY - pitchY*0.27;
+            nearest = Math.min(nearest,
+              segmentDistance(x,y,left,yShoulder,apexX,yApex),
+              segmentDistance(x,y,apexX,yApex,right,yShoulder));
+          }
+        }
+
+        // A broad low fabric body plus a rounded yarn crown creates the
+        // characteristic raised stitch and recessed channel between courses.
+        const d = nearest;
+        const yarn = ridge(d);
+        const fabric = Math.exp(-0.5 * Math.pow(d / (yarnWidth*2.15), 2));
+        const edgeFade = Math.min(1, Math.max(0, (Hp[id]-bedClearance)/fadeHeight));
+        const displacement = reliefHeight * (0.18*fabric + 0.82*yarn);
+        Hp[id] += displacement * edgeFade;
       }
     }
+  }
+
+  // Vlakt uitsluitend de toegevoegde reliëfhoogte af; de oorspronkelijke letterhoogte blijft exact behouden.
+  function flattenAutomaticReliefPeaks(f, baseHeights, depthMM) {
+    const depth = Math.max(0, Number(depthMM) || 0);
+    if (!depth || !f?.Hp || !baseHeights) return;
+    const { W, H, Hp, ins } = f;
+    const radius = 2; // lokale piekdetectie over een klein venster voor een lichte preview
+    const delta = new Float32Array(Hp.length);
+    for (let i=0;i<Hp.length;i++) if (ins[i]) delta[i] = Math.max(0, Hp[i] - baseHeights[i]);
+    for (let y=radius;y<H-radius;y++) for (let x=radius;x<W-radius;x++) {
+      const i=y*W+x; if (!ins[i] || delta[i] <= 0) continue;
+      let localPeak=0;
+      for (let dy=-radius;dy<=radius;dy++) for (let dx=-radius;dx<=radius;dx++) {
+        const k=(y+dy)*W+x+dx; if (ins[k] && delta[k]>localPeak) localPeak=delta[k];
+      }
+      if (localPeak > depth && delta[i] > localPeak-depth) Hp[i] = baseHeights[i] + (localPeak-depth);
+    }
+  }
+
+  // Subtiele, randbewuste smoothing van het basis-hoogteveld.
+  // Dit vermindert rasterfacetjes zonder de lettercontour zichtbaar te laten krimpen.
+  function smoothBaseHeightField(f, passes = 1, blend = 0.28) {
+    const W=f.W, H=f.H, source=f.Hp;
+    if (!source || W<3 || H<3) return;
+    let current=Float32Array.from(source);
+    const weights=[1,2,1];
+    for(let pass=0;pass<passes;pass++){
+      const next=Float32Array.from(current);
+      for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
+        const i=y*W+x; if(!f.ins[i]) continue;
+        let sum=0,weight=0;
+        for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+          const k=(y+dy)*W+x+dx; if(!f.ins[k]) continue;
+          const w=weights[dy+1]*weights[dx+1]; sum+=current[k]*w; weight+=w;
+        }
+        if(weight) next[i]=current[i]+(sum/weight-current[i])*blend;
+      }
+      current=next;
+    }
+    f.Hp.set(current);
+  }
+
+  function generateBalloonGeometry(shapes, size, targetHeight, inflate, domeHeight, density, pattern, highQuality = false) {
+    if (!shapes || shapes.length === 0) return null;
+
+    // Twee kwaliteitsniveaus: lichte preview tijdens ontwerpen, fijn raster bij export.
+    // Dit voorkomt dat iedere sliderbeweging een extreem zware mesh opnieuw opbouwt.
+    const bounds = computeShapesBounds(shapes);
+    const strokePad = Math.max(0, (inflate - 2) * 0.30 + (density || 0)) + 4;
+    const pad = strokePad + 4 * 0.24 + 2;
+    const spanX = Math.max(1, bounds.maxX - bounds.minX + 2 * pad);
+    const spanY = Math.max(1, bounds.maxY - bounds.minY + 2 * pad);
+    // Export mesh budget: fewer XY samples produce substantially fewer STL triangles.
+    // The vector outline is still rasterized with antialiasing, while a 0.26-0.42 mm
+    // sampling pitch remains appropriate for the rounded FDM letter surfaces.
+    // Keep preview quality separate so interactive editing remains responsive.
+    let res = highQuality
+      ? Math.max(0.23, Math.min(0.32, size / 390))
+      : Math.max(0.42, Math.min(0.56, size / 210));
+    const maxRasterPixels = highQuality ? 1050000 : 480000;
+    const estimatedPixels = (spanX / res) * (spanY / res);
+    if (estimatedPixels > maxRasterPixels) {
+      res *= Math.sqrt(estimatedPixels / maxRasterPixels);
+    }
+    res = Math.min(highQuality ? 0.40 : 0.78, res);
+
     // Ruim bereik voor puffyness / dichtheid: kan nu letters dunner maken (negatief) of juist flink dikker maken (tot +20)
     const strokeWidth = Math.max(0.05, (inflate - 2) * 0.30 + (density || 0));
 
@@ -2244,8 +3064,13 @@
     const infl = Math.max(0.4, (domeHeight / 8.0) * 1.3);
     const f = inflar(raster.a, raster.W, raster.H, infl);
     if (!f) return null;
+    // Eén lichte smoothing-pass voor de bolle basis; contour en maat blijven behouden.
+    smoothBaseHeightField(f, highQuality ? 2 : 1, highQuality ? 0.30 : 0.22);
 
+    const reliefBaseHeights = (document.getElementById('autoReliefFlatten')?.checked && document.getElementById('reliefModeInput')?.value !== 'manual') ? Float32Array.from(f.Hp) : null;
     applySurfaceRelief(f, raster, pattern);
+    if (pattern === 'stockinette') applyIntegratedStockinette(f, raster);
+    if (reliefBaseHeights) flattenAutomaticReliefPeaks(f, reliefBaseHeights, Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4));
 
     const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
     const alisadoValue = isExtraRound ? 16 : 0;
@@ -2256,23 +3081,27 @@
     for (let i = 2; i < pos.length; i += 3) {
       if (pos[i] > maxZ) maxZ = pos[i];
     }
+    let zScale = 1;
     if (maxZ > 0.001) {
-      const scaleZ = targetHeight / maxZ;
+      zScale = targetHeight / maxZ;
       for (let i = 2; i < pos.length; i += 3) {
-        pos[i] *= scaleZ;
+        pos[i] *= zScale;
       }
     }
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setIndex(new THREE.BufferAttribute(meshData.idx, 1));
+    // Normals opnieuw opbouwen na de fijnere triangulatie voor een vloeiender lichtverloop.
     geo.computeVertexNormals();
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
     return geo;
   }
 
   // --- HOOFD MODEL UPDATE ---
-  function updateModel() {
-    if (!loadedFont && !customSvgShapes) return;
+  function updateModel(highQuality = false) {
+    if (!loadedFont && !customSvgShapes && !importedSTLGeometry) return;
 
     disposeHierarchy(modelGroup);
     while (modelGroup.children.length > 0) {
@@ -2293,18 +3122,46 @@
     const roughness = 0.35;
     const metalness = 0.05;
 
-    // Als custom SVG geüpload is, blaas de SVG direct op
-    if (customSvgShapes && customSvgShapes.length > 0) {
-      const balloonGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern);
-      if (balloonGeo) {
-        balloonGeo.computeBoundingBox();
-        const mat = new THREE.MeshStandardMaterial({
-          color: letterColors[0] || jannahPalette[0],
-          roughness: roughness,
-          metalness: metalness
-        });
-        const mesh = new THREE.Mesh(balloonGeo, mat);
-        modelGroup.add(mesh);
+    // Geïmporteerd STL blijft een zelfstandig object; een SVG-reliëf kan erbovenop.
+    if (importedSTLGeometry && activeDesignMode === 'imported') {
+      if(importedSurfaceOptions) importedSurfaceOptions.style.display='block';
+      const baseMat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness, metalness });
+      const importedMesh = new THREE.Mesh(importedSTLGeometry, baseMat);
+      importedMesh.scale.set(importedScale.x, importedScale.y, importedScale.z);
+      modelGroup.add(importedMesh);
+      const reliefMode = document.getElementById('reliefModeInput')?.value || 'auto';
+      const manualImportedReliefReady = reliefMode === 'manual' && svgObjectMode === 'relief' && customSvgShapes?.length;
+      const autoImportedReliefReady = reliefMode !== 'manual' && pattern !== 'smooth';
+      if (autoImportedReliefReady || manualImportedReliefReady) {
+        // Automatische motieven of expliciet gekozen SVG-reliëf; handmatige modus
+        // mag nooit ongemerkt alle patronen over het volledige object verspreiden.
+        // met lokale oriëntatie op de driehoeknormalen in plaats van op één Z-vlak.
+        const reliefDepth=Math.max(0.35,Number(document.getElementById('patternDepth')?.value)||1.5);
+        const motifSize=Math.max(2,Number(document.getElementById('patternScale')?.value)||10);
+        const spacing=Math.max(0.5,Number(document.getElementById('patternSpacing')?.value)||1.2);
+        const organic=Number(document.getElementById('organicSpread')?.value)||35;
+        const svgMotifs=(svgObjectMode==='relief' && customSvgShapes?.length) ? customSvgShapes : null;
+        const surfacePattern=svgMotifs ? 'custom_svg' : pattern;
+        const flattenImported = document.getElementById('autoReliefFlatten')?.checked && reliefMode !== 'manual' ? Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4) : 0;
+        const surfaceOptions={outside:!!document.getElementById('surfaceOutside')?.checked,inside:!!document.getElementById('surfaceInside')?.checked,top:!!document.getElementById('surfaceTop')?.checked,bottom:!!document.getElementById('surfaceBottom')?.checked};
+        const relief=buildSurfaceReliefInstances(importedSTLGeometry,importedMesh.scale,surfacePattern,svgMotifs,reliefDepth,motifSize,spacing,organic,flattenImported,surfaceOptions);
+        if(relief){relief.material.color.set(letterColors[1]||jannahPalette[1]);modelGroup.add(relief);}
+      }
+    } else if (customSvgShapes && customSvgShapes.length > 0 && activeDesignMode === 'svg') {
+      if(importedSurfaceOptions) importedSurfaceOptions.style.display='none';
+      let svgGeo;
+      if (svgObjectMode === 'flat') {
+        const flatShapes = customSvgShapes;
+        svgGeo = new THREE.ExtrudeGeometry(flatShapes, { depth: Math.max(0.35, Math.min(1.5,totalHeight*0.08)), bevelEnabled:false, curveSegments:12 });
+        svgGeo.computeBoundingBox();
+        const bb=svgGeo.boundingBox; svgGeo.translate(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-bb.min.z);
+      } else {
+        svgGeo = generateBalloonGeometry(customSvgShapes, size, totalHeight, inflate, domeHeight, density, pattern, highQuality);
+      }
+      if (svgGeo) {
+        svgGeo.computeBoundingBox();
+        const mat = new THREE.MeshStandardMaterial({ color: letterColors[0] || jannahPalette[0], roughness, metalness });
+        modelGroup.add(new THREE.Mesh(svgGeo, mat));
       }
     } else {
       let currentX = 0;
@@ -2360,7 +3217,7 @@
           if (!curGlyph || (curGlyph.o && qGlyph.o && curGlyph.o === qGlyph.o)) return;
         }
 
-        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern);
+        const balloonGeo = generateBalloonGeometry(shapes, size, totalHeight, inflate, domeHeight, density, pattern, highQuality);
         if (!balloonGeo) return;
 
         balloonGeo.computeBoundingBox();
@@ -2448,6 +3305,17 @@
     scheduleUpdateModel(false);
   });
 
+  const organicSpreadInput = document.getElementById('organicSpread');
+  organicSpreadInput?.addEventListener('input', (e) => {
+    const label = document.getElementById('organicSpreadVal');
+    if (label) label.textContent = e.target.value;
+    scheduleUpdateModel(false);
+  });
+  document.getElementById('randomizeRelief')?.addEventListener('click', () => {
+    window.__museReliefSeed = (window.__museReliefSeed || 1) + 1;
+    scheduleUpdateModel(true);
+  });
+
   const sliders = [
     { id: 'sizeInput', valId: 'sizeVal' },
     { id: 'heightInput', valId: 'heightVal' },
@@ -2463,26 +3331,300 @@
   sliders.forEach(({ id, valId }) => {
     const input = document.getElementById(id);
     if (!input) return;
-    input.addEventListener('input', (e) => {
-      const valEl = document.getElementById(valId);
-      if (valEl) valEl.textContent = e.target.value;
-      scheduleUpdateModel(false);
-    });
+    const number = document.createElement('input');
+    number.type = 'number'; number.className = 'dimension-number-input';
+    number.min = input.min; number.max = input.max; number.step = input.step || '1'; number.value = input.value;
+    number.setAttribute('aria-label', `Exacte waarde ${id}`);
+    number.style.cssText = 'width:76px;min-width:76px;padding:7px 5px;border:1px solid #cbd5cf;border-radius:6px;background:#fff;font:inherit;font-size:.78rem;';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;';
+    input.parentNode.insertBefore(row, input); row.append(input, number); input.style.flex = '1'; input.style.minWidth = '0';
+    const sync = (value, rebuild) => {
+      const n = Math.max(parseFloat(input.min), Math.min(parseFloat(input.max), Number(value)));
+      if (!Number.isFinite(n)) return;
+      input.value = String(n); number.value = String(n);
+      const valEl = document.getElementById(valId); if (valEl) valEl.textContent = input.value;
+      scheduleUpdateModel(!!rebuild);
+    };
+    input.addEventListener('input', () => { number.value = input.value; const valEl=document.getElementById(valId); if(valEl) valEl.textContent=input.value; scheduleUpdateModel(false); });
+    number.addEventListener('change', () => sync(number.value, true));
+    number.addEventListener('keydown', e => { if(e.key==='Enter'){e.preventDefault();number.blur();} });
   });
 
   let customSvgPatternData = null;
+  const importedSurfaceOptions=document.getElementById('importedSurfaceOptions');
+  function updateImportedSurfaceOptions(){ if(importedSurfaceOptions) importedSurfaceOptions.style.display=importedSTLGeometry && activeDesignMode==='imported' ? 'block' : 'none'; }
+  ['surfaceOutside','surfaceInside','surfaceTop','surfaceBottom'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>scheduleUpdateModel(true)));
+
   const patternInput = document.getElementById('patternInput');
   const svgPatternGroup = document.getElementById('svgPatternGroup');
   const svgPatternUpload = document.getElementById('svgPatternUpload');
+  const reliefModeInput = document.getElementById('reliefModeInput');
+  const autoFlattenToggle = document.getElementById('autoReliefFlatten');
+  const autoFlattenDepth = document.getElementById('autoReliefFlattenDepth');
+  const autoFlattenDepthVal = document.getElementById('autoReliefFlattenDepthVal');
+  autoFlattenDepth?.addEventListener('input', () => { if (autoFlattenDepthVal) autoFlattenDepthVal.textContent = Number(autoFlattenDepth.value).toFixed(1); scheduleUpdateModel(); });
+  autoFlattenToggle?.addEventListener('change', () => scheduleUpdateModel(true));
 
+  const manualReliefType = document.getElementById('manualReliefType');
+  const autoReliefGroup = document.getElementById('autoReliefGroup');
+  const manualReliefModeGroup = document.getElementById('manualReliefModeGroup');
+  const reliefModeHelp = document.getElementById('reliefModeHelp');
+
+  function updateReliefModeUI() {
+    const manual = reliefModeInput?.value === 'manual';
+    if (autoReliefGroup) autoReliefGroup.style.display = manual ? 'none' : 'block';
+    if (manualReliefModeGroup) manualReliefModeGroup.style.display = manual ? 'block' : 'none';
+    if (reliefModeHelp) reliefModeHelp.textContent = manual
+      ? 'Handmatig: voeg SVG’s, manen of sterren toe en bepaal per element de positie, grootte en reliëfsterkte.'
+      : 'Automatisch: kies hieronder een patroon dat vanzelf over het letteroppervlak wordt verdeeld.';
+    if (manual) {
+      if (patternInput) patternInput.value = manualReliefType?.value || 'placed_svg';
+    } else if (patternInput && ['manual_motifs', 'placed_svg'].includes(patternInput.value)) {
+      patternInput.value = 'smooth';
+    }
+    updateReliefElementPanels();
+  }
+
+  function updateReliefElementPanels() {
+    const manual = reliefModeInput?.value === 'manual';
+    const type = manualReliefType?.value || 'placed_svg';
+    const manualGroup = document.getElementById('manualReliefGroup');
+    const placedGroup = document.getElementById('placedSvgGroup');
+    if (manualGroup) manualGroup.style.display = manual && type === 'manual_motifs' ? 'block' : 'none';
+    if (placedGroup) placedGroup.style.display = manual && type === 'placed_svg' ? 'block' : 'none';
+    if (svgPatternGroup) svgPatternGroup.style.display = !manual && patternInput?.value === 'custom_svg' ? 'block' : 'none';
+    const stockSettings = document.getElementById('stockinetteSettings');
+    if (stockSettings) stockSettings.style.display = !manual && patternInput?.value === 'stockinette' ? 'block' : 'none';
+  }
+
+  reliefModeInput?.addEventListener('change', () => {
+    updateReliefModeUI();
+    scheduleUpdateModel(true);
+  });
+  manualReliefType?.addEventListener('change', () => {
+    if (patternInput) patternInput.value = manualReliefType.value;
+    updateReliefElementPanels();
+    scheduleUpdateModel(true);
+  });
+
+  ['stockStitchSize','stockYarnRadius'].forEach(id => {
+    const el=document.getElementById(id);
+    el?.addEventListener('input', () => {
+      const label=document.getElementById(id==='stockStitchSize'?'stockStitchVal':'stockYarnVal');
+      if(label) label.textContent=el.value;
+      scheduleUpdateModel(false);
+    });
+  });
   if (patternInput) {
     patternInput.addEventListener('change', () => {
-      if (svgPatternGroup) {
-        svgPatternGroup.style.display = (patternInput.value === 'custom_svg') ? 'block' : 'none';
-      }
+      updateReliefElementPanels();
       scheduleUpdateModel(true);
     });
   }
+  updateReliefModeUI();
+  setDesignMode('letters');
+
+  function renderManualMotifs() {
+    const list = document.getElementById('manualMotifList');
+    if (!list) return;
+    list.innerHTML = '';
+    manualReliefMotifs.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'background:#fff;border:1px solid #ddd;border-radius:7px;padding:7px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:5px;align-items:end;';
+      row.innerHTML = `<strong style="grid-column:1/-1;font-size:.75rem">${m.type === 'moon' ? '🌙 Maan' : '⭐ Ster'} ${i+1}</strong><label style="font-size:.65rem">X %<input type="number" min="0" max="100" step="1" value="${m.x}" data-i="${i}" data-k="x" style="width:100%"></label><label style="font-size:.65rem">Y %<input type="number" min="0" max="100" step="1" value="${m.y}" data-i="${i}" data-k="y" style="width:100%"></label><label style="font-size:.65rem">Grootte mm<input type="number" min="2" max="30" step="0.5" value="${m.size}" data-i="${i}" data-k="size" style="width:100%"></label><button type="button" data-remove="${i}" class="btn-secondary" style="padding:6px">✕</button>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('input').forEach(el => el.addEventListener('change', () => { const m=manualReliefMotifs[+el.dataset.i]; m[el.dataset.k]=Math.max(0, Math.min(el.dataset.k==='size'?30:100, parseFloat(el.value)||0)); scheduleUpdateModel(true); }));
+    list.querySelectorAll('[data-remove]').forEach(el => el.addEventListener('click', () => { manualReliefMotifs.splice(+el.dataset.remove,1); renderManualMotifs(); scheduleUpdateModel(true); }));
+  }
+  document.getElementById('addMoonMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'moon',x:50,y:50,size:10,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; if (reliefModeInput) reliefModeInput.value='manual'; if (manualReliefType) manualReliefType.value='manual_motifs'; updateReliefModeUI(); scheduleUpdateModel(true); });
+  document.getElementById('addStarMotif')?.addEventListener('click', () => { manualReliefMotifs.push({type:'star',x:50,y:50,size:7,depth:1}); renderManualMotifs(); patternInput.value='manual_motifs'; if (reliefModeInput) reliefModeInput.value='manual'; if (manualReliefType) manualReliefType.value='manual_motifs'; updateReliefModeUI(); scheduleUpdateModel(true); });
+
+  function renderPlacedSvgList() {
+    const list = document.getElementById('placedSvgList');
+    if (!list) return;
+    list.innerHTML = '';
+    placedSvgReliefs.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'background:#fff;border:1px solid #d5dfd9;border-radius:7px;padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:end;';
+      const safeName = String(m.name || `SVG ${i+1}`).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      row.innerHTML = `<strong style="grid-column:1/-1;font-size:.75rem">🎨 ${safeName}</strong><label style="font-size:.65rem">X %<input type="number" min="0" max="100" step="1" value="${m.x}" data-i="${i}" data-k="x" style="width:100%"></label><label style="font-size:.65rem">Y %<input type="number" min="0" max="100" step="1" value="${m.y}" data-i="${i}" data-k="y" style="width:100%"></label><label style="font-size:.65rem">Breedte mm<input type="number" min="2" max="250" step="0.5" value="${m.size}" data-i="${i}" data-k="size" style="width:100%"></label><button type="button" data-remove-svg="${i}" class="btn-secondary" style="padding:6px">✕</button><label style="grid-column:1/-1;font-size:.65rem">Reliëfsterkte <input type="range" min="0.2" max="2.5" step="0.1" value="${m.depth}" data-i="${i}" data-k="depth" style="width:100%"></label><label style="grid-column:1/-1;display:flex;align-items:center;gap:7px;font-size:.68rem"><input type="checkbox" data-i="${i}" data-k="flatten" ${m.flatten ? 'checked' : ''} style="width:auto"> Alleen dit SVG-reliëf afvlakken</label><label style="grid-column:1/-1;font-size:.65rem">Afvlakdiepte vanaf hoogste punt <span>${Number(m.flattenDepth ?? 0.4).toFixed(1)}</span> mm<input type="range" min="0.1" max="2.0" step="0.1" value="${m.flattenDepth ?? 0.4}" data-i="${i}" data-k="flattenDepth" style="width:100%" ${m.flatten ? '' : 'disabled'}></label>`;
+      list.appendChild(row);
+    });
+    list.querySelectorAll('input').forEach(el => el.addEventListener('change', () => {
+      const m = placedSvgReliefs[+el.dataset.i]; if (!m) return;
+      const k = el.dataset.k;
+      if (k === 'flatten') { m.flatten = el.checked; renderPlacedSvgList(); scheduleUpdateModel(true); return; }
+      const v = parseFloat(el.value);
+      if (k === 'flattenDepth') m.flattenDepth = Math.max(0.1, Math.min(2.0, Number.isFinite(v) ? v : 0.4));
+      else m[k] = Math.max(k === 'size' ? 2 : k === 'depth' ? 0.2 : 0, Math.min(k === 'size' ? 250 : k === 'depth' ? 2.5 : 100, Number.isFinite(v) ? v : 0));
+      scheduleUpdateModel(true);
+    }));
+    list.querySelectorAll('[data-remove-svg]').forEach(el => el.addEventListener('click', () => {
+      placedSvgReliefs.splice(+el.dataset.removeSvg, 1); renderPlacedSvgList(); scheduleUpdateModel(true);
+    }));
+  }
+
+  const placedSvgUpload = document.getElementById('placedSvgUpload');
+  placedSvgUpload?.addEventListener('change', (e) => {
+    const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith('.svg') || f.type === 'image/svg+xml');
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const doc = new DOMParser().parseFromString(String(reader.result), 'image/svg+xml');
+          const svg = doc.querySelector('svg');
+          if (!svg || doc.querySelector('parsererror')) throw new Error('Ongeldige SVG');
+          const vb = (svg.getAttribute('viewBox') || '0 0 128 128').trim().split(/[ ,]+/).map(Number);
+          const aspect = vb.length === 4 && vb[3] > 0 ? vb[2] / vb[3] : 1;
+          svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', '0 0 128 128');
+          svg.setAttribute('width', '128'); svg.setAttribute('height', '128');
+          svg.querySelectorAll('*').forEach(el => {
+            if (['script','foreignObject','iframe','object','image'].includes(el.tagName.toLowerCase())) el.remove();
+            else { el.removeAttribute('onload'); el.removeAttribute('onclick'); }
+          });
+          svg.querySelectorAll('path,circle,rect,polygon,ellipse,line,polyline').forEach(el => {
+            const fill = el.getAttribute('fill');
+            if (!fill || fill === 'none' || fill === 'currentColor') el.setAttribute('fill', '#000');
+          });
+          const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type:'image/svg+xml'});
+          const url = URL.createObjectURL(blob); const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+            const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,128,128); ctx.drawImage(img,0,0,128,128);
+            const rgba = ctx.getImageData(0,0,128,128).data; const alpha = new Uint8Array(128*128);
+            for (let k=0;k<alpha.length;k++) alpha[k] = rgba[k*4+3];
+            placedSvgReliefs.push({id:nextPlacedSvgId++,name:file.name.replace(/\.svg$/i,''),alpha,aspect:Math.max(.25,Math.min(4,aspect)),x:50,y:50,size:12,depth:1,flatten:false,flattenDepth:0.4});
+            URL.revokeObjectURL(url); renderPlacedSvgList();
+            patternInput.value='placed_svg';
+            if (reliefModeInput) reliefModeInput.value='manual';
+            if (manualReliefType) manualReliefType.value='placed_svg';
+            updateReliefModeUI();
+            showToast(`📌 ${file.name} toegevoegd als afzonderlijk reliëf`); scheduleUpdateModel(true);
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); showToast(`⚠️ ${file.name}: SVG kon niet worden verwerkt`); };
+          img.src = url;
+        } catch(err) { console.error(err); showToast(`⚠️ ${file.name}: ongeldig SVG-bestand`); }
+      };
+      reader.readAsText(file);
+    });
+    e.target.value = '';
+  });
+
+  // Image-to-SVG: local raster tracing; the generated vector can be downloaded or sent straight to manual reliefs.
+  (() => {
+    const input = document.getElementById('imageToSvgUpload');
+    const controls = document.getElementById('imageToSvgControls');
+    const preview = document.getElementById('imageToSvgPreview');
+    const status = document.getElementById('imageToSvgStatus');
+    const detail = document.getElementById('imageTraceDetail');
+    const threshold = document.getElementById('imageTraceThreshold');
+    const invert = document.getElementById('imageTraceInvert');
+    const convert = document.getElementById('convertImageToSvg');
+    const download = document.getElementById('downloadGeneratedSvg');
+    const use = document.getElementById('useGeneratedSvg');
+    const useObject = document.getElementById('useGeneratedSvgObject');
+    let sourceImage = null, generatedSvg = '';
+    const setStatus = t => { if (status) status.textContent = t; };
+    function traceImage() {
+      if (!sourceImage) return;
+      if (!window.ImageTracer) { setStatus('⚠️ Vectorisatiebibliotheek kon niet worden geladen. Controleer de internetverbinding.'); return; }
+      const maxSide = 900, scale = Math.min(1, maxSide / Math.max(sourceImage.naturalWidth, sourceImage.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(sourceImage.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceImage.naturalHeight * scale));
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const cut = Number(threshold.value), reverse = invert.checked;
+      // Geef ook transparante pixels een expliciete witte achtergrond. ImageTracer
+      // kan transparante pixels anders als zwart interpreteren en een vol vlak tekenen.
+      for (let i=0; i<imageData.data.length; i+=4) {
+        const d=imageData.data;
+        const alpha=d[i+3]/255;
+        const lum=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2])*alpha + 255*(1-alpha);
+        const isShape = reverse ? lum >= cut : lum < cut;
+        const value = isShape ? 0 : 255;
+        d[i]=d[i+1]=d[i+2]=value; d[i+3]=255;
+      }
+      const level = Number(detail.value);
+      const opts = {ltres:1.5/level, qtres:1.5/level, pathomit:Math.max(2, 14-level*2), rightangleenhance:true, colorsampling:0, numberofcolors:2, mincolorratio:0, colorquantcycles:1, scale:1, viewbox:true, desc:false, strokewidth:0, linefilter:true, layering:0, pal:[{r:0,g:0,b:0,a:255},{r:255,g:255,b:255,a:255}]};
+      try {
+        generatedSvg = window.ImageTracer.imagedataToSVG(imageData, opts);
+        const doc = new DOMParser().parseFromString(generatedSvg, 'image/svg+xml');
+        const svg = doc.querySelector('svg');
+        if (!svg || doc.querySelector('parsererror')) throw new Error('Geen bruikbare contouren gevonden.');
+        // Verwijder de witte achtergrondcontour; alleen de zwarte vorm blijft over.
+        const isWhite = value => /#?ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)/i.test(value || '');
+        svg.querySelectorAll('path').forEach(path => {
+          const fill = path.getAttribute('fill') || path.style.fill || '';
+          if (isWhite(fill)) path.remove();
+        });
+        if (!svg.querySelector('path')) throw new Error('Geen donkere contouren gevonden. Probeer de drempelwaarde of omkeren-instelling aan te passen.');
+        svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        generatedSvg = new XMLSerializer().serializeToString(svg);
+        preview.innerHTML = '';
+        const img = document.createElement('img'); img.alt='SVG-vectorvoorbeeld'; img.style.maxWidth='100%'; img.style.maxHeight='220px'; img.style.objectFit='contain';
+        const url = URL.createObjectURL(new Blob([generatedSvg],{type:'image/svg+xml'}));
+        img.onload=()=>URL.revokeObjectURL(url); img.onerror=()=>URL.revokeObjectURL(url); img.src=url; preview.appendChild(img);
+        download.disabled=false; use.disabled=false; if(useObject) useObject.disabled=false;
+        setStatus(`✓ Vector klaar · ${canvas.width} × ${canvas.height} px · schaalbaar SVG`);
+      } catch(err) { console.error(err); generatedSvg=''; download.disabled=true; use.disabled=true; if(useObject) useObject.disabled=true; setStatus('⚠️ '+(err.message||'Afbeelding kon niet worden gevectoriseerd.')); }
+    }
+    input?.addEventListener('change', e => {
+      const file=e.target.files?.[0]; if(!file) return;
+      if(!file.type.startsWith('image/')) { setStatus('Kies een PNG-, JPG- of WEBP-afbeelding.'); return; }
+      const url=URL.createObjectURL(file), img=new Image();
+      img.onload=()=>{ sourceImage=img; URL.revokeObjectURL(url); controls.style.display='block'; generatedSvg=''; download.disabled=true; use.disabled=true; if(useObject) useObject.disabled=true; setStatus(`Afbeelding geladen: ${file.name}`); traceImage(); };
+      img.onerror=()=>{ URL.revokeObjectURL(url); setStatus('Afbeelding kon niet worden geopend.'); }; img.src=url;
+    });
+    convert?.addEventListener('click', traceImage);
+    detail?.addEventListener('input',()=>{document.getElementById('imageTraceDetailValue').textContent=detail.value;});
+    threshold?.addEventListener('input',()=>{document.getElementById('imageTraceThresholdValue').textContent=threshold.value;});
+    [detail,threshold,invert].forEach(el=>el?.addEventListener('change',traceImage));
+    download?.addEventListener('click',()=>{ if(!generatedSvg)return; const a=document.createElement('a'); const url=URL.createObjectURL(new Blob([generatedSvg],{type:'image/svg+xml;charset=utf-8'})); a.href=url; a.download='muse-vector.svg'; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000); });
+    use?.addEventListener('click',()=>{
+      if(!generatedSvg)return;
+      if(importedSTLGeometry) {
+        try {
+          customSvgShapes=parseSvgToShapes(generatedSvg);
+          if(!customSvgShapes?.length) throw new Error('Geen bruikbare SVG-vormen gevonden.');
+          svgObjectMode='relief';
+          const mode=document.getElementById('svgObjectMode'); if(mode) mode.value='relief';
+          const options=document.getElementById('svgObjectOptions'); if(options) options.style.display='block';
+          scheduleUpdateModel(true);
+          setStatus('✓ SVG-reliëf als verhoogde laag op het STL-object geplaatst.');
+        } catch(err) { setStatus('⚠️ '+err.message); }
+        return;
+      }
+      const file=new File([generatedSvg],'muse-vector.svg',{type:'image/svg+xml'});
+      const dt=new DataTransfer(); dt.items.add(file);
+      const target=document.getElementById('placedSvgUpload'); target.files=dt.files; target.dispatchEvent(new Event('change',{bubbles:true}));
+      if(reliefModeInput){reliefModeInput.value='manual';updateReliefModeUI();}
+      if(manualReliefType) manualReliefType.value='placed_svg';
+      document.getElementById('placedSvgGroup')?.scrollIntoView({behavior:'smooth',block:'center'});
+      setStatus('✓ Vector toegevoegd aan handmatige SVG-reliëfs.');
+    });
+    useObject?.addEventListener('click',()=>{
+      if(!generatedSvg)return;
+      try {
+        const shapes=parseSvgToShapes(generatedSvg);
+        if(!shapes?.length) throw new Error('Geen bruikbare SVG-vormen gevonden.');
+        customSvgShapes=shapes;
+        const modeSelect=document.getElementById('svgObjectMode');
+        if(importedSTLGeometry && modeSelect && modeSelect.value==='bubbly') modeSelect.value='relief';
+        svgObjectMode=modeSelect?.value || 'bubbly';
+        const options=document.getElementById('svgObjectOptions'); if(options) options.style.display='block';
+        if(importedSTLGeometry && svgObjectMode==='relief') { /* behoud STL en plaats SVG als bovenlaag */ }
+        else { importedSTLGeometry=null; if(stlStatus)stlStatus.textContent='STL niet actief; SVG wordt als zelfstandig object gebruikt.'; if(clearSTLButton)clearSTLButton.disabled=true; }
+        setDesignMode(importedSTLGeometry && svgObjectMode==='relief' ? 'imported' : 'svg');
+        scheduleUpdateModel(true);
+        options?.scrollIntoView({behavior:'smooth',block:'center'});
+        setStatus(svgObjectMode==='relief' ? '✓ SVG-reliëf toegevoegd aan STL/3MF-object.' : '✓ SVG wordt als zelfstandig 3D-object gebruikt.');
+      } catch(err) { setStatus('⚠️ '+err.message); }
+    });
+  })();
 
   function prepareSvgPattern(svgStr, isUserAction = false) {
     try {
@@ -2556,13 +3698,74 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
+  // Core 3MF-export: elk zichtbaar mesh wordt een apart onderdeel in één assembly.
+  // Bij geïmporteerde objecten blijven basis en toegevoegde oppervlaktemotieven dus
+  // afzonderlijk selecteerbaar in slicers die 3MF-componenten ondersteunen.
+  async function download3MFParts(root, filename) {
+    const parts=[]; root.updateMatrixWorld(true);
+    const addGeometry=(geometry,matrix,name)=>{
+      const g=geometry.clone(); g.applyMatrix4(matrix);
+      const pos=g.attributes.position; const idx=g.index;
+      const vertices=[]; for(let i=0;i<pos.count;i++) vertices.push([pos.getX(i),pos.getY(i),pos.getZ(i)]);
+      const triangles=[];
+      if(idx){for(let i=0;i+2<idx.count;i+=3)triangles.push([idx.getX(i),idx.getX(i+1),idx.getX(i+2)]);}
+      else {for(let i=0;i+2<pos.count;i+=3)triangles.push([i,i+1,i+2]);}
+      if(vertices.length&&triangles.length)parts.push({name,vertices,triangles});
+      g.dispose();
+    };
+    root.traverse(child=>{
+      if(!child.isMesh||!child.geometry)return;
+      if(child.isInstancedMesh){
+        const m=new THREE.Matrix4();
+        for(let i=0;i<child.count;i++){child.getMatrixAt(i,m);addGeometry(child.geometry,child.matrixWorld.clone().multiply(m),`${child.name||'Relief'}_${i+1}`);}
+      } else addGeometry(child.geometry,child.matrixWorld,child.name||`Onderdeel_${parts.length+1}`);
+    });
+    if(!parts.length) throw new Error('Geen exporteerbare mesh-onderdelen gevonden.');
+    const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+    let objects='',components='';
+    parts.forEach((part,i)=>{
+      const id=i+2;
+      const verts=part.vertices.map(v=>`<vertex x="${v[0].toFixed(6)}" y="${v[1].toFixed(6)}" z="${v[2].toFixed(6)}"/>`).join('');
+      const tris=part.triangles.map(t=>`<triangle v1="${t[0]}" v2="${t[1]}" v3="${t[2]}"/>`).join('');
+      objects+=`<object id="${id}" type="model" name="${esc(part.name)}"><mesh><vertices>${verts}</vertices><triangles>${tris}</triangles></mesh></object>`;
+      components+=`<component objectid="${id}"/>`;
+    });
+    const model=`<?xml version="1.0" encoding="UTF-8"?><model xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" unit="millimeter" xml:lang="en-US"><resources><object id="1" type="model" name="MUSE Atelier Assembly"><components>${components}</components></object>${objects}</resources><build><item objectid="1"/></build></model>`;
+    const zip=new JSZip();
+    zip.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>');
+    zip.folder('_rels').file('.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>');
+    zip.folder('3D').file('3dmodel.model',model);
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:5}});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    return parts.length;
+  }
+
+  document.getElementById('export3MFPartsBtn')?.addEventListener('click', async () => {
+    try {
+      showToast('⏳ 3MF met afzonderlijke mesh-onderdelen opbouwen...', 3000);
+      updateModel(true);
+      const rawName=(document.getElementById('textInput').value||'muse_model').toLowerCase().replace(/[^a-z0-9]/g,'_');
+      const count=await download3MFParts(modelGroup,`${rawName||'muse_model'}_parts.3mf`);
+      showToast(`✓ 3MF gemaakt met ${count} afzonderlijke mesh-onderdelen.`,3500);
+      setTimeout(()=>updateModel(false),180);
+    } catch(err) {
+      console.error('3MF-exportfout:',err);
+      showToast(`3MF-export mislukt: ${err?.message||'onbekende fout'}`,4500);
+    }
+  });
+
   document.getElementById('exportAllBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
     downloadSTL(modelGroup, `${safeName}.stl`);
+    setTimeout(() => updateModel(false), 120);
   });
 
   document.getElementById('exportSeparateBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const baseName = rawName || 'muse';
     let count = 0;
@@ -2573,6 +3776,7 @@
         downloadSTL(child, `${baseName}_${count}_${char}.stl`);
       }
     });
+    setTimeout(() => updateModel(false), 120);
   });
 
   // --- STEP (.step) CAD EXPORTER (ISO 10303-21 Faceted B-Rep Solid) ---
@@ -2676,9 +3880,12 @@ DATA;
   }
 
   document.getElementById('exportStepBtn').addEventListener('click', () => {
+    showToast('⏳ Hoge exportkwaliteit opbouwen...', 3000);
+    updateModel(true);
     const rawName = (document.getElementById('textInput').value || 'muse_model').toLowerCase().replace(/[^a-z0-9]/g, '_');
     const safeName = rawName || 'muse_model';
     exportSTEPFile(modelGroup, `${safeName}.step`);
+    setTimeout(() => updateModel(false), 120);
   });
 
   // Snelle Voorinstellingen (Quick Presets)
@@ -3010,13 +4217,41 @@ INSERT INTO bubble_presets (
   window.addEventListener('resize', () => {
     camera.aspect = container.clientWidth / (container.clientHeight || 1);
     camera.updateProjectionMatrix();
+    renderer.setPixelRatio(getRenderPixelRatio());
     renderer.setSize(container.clientWidth, container.clientHeight);
   });
 
+  // Pauzeer WebGL-rendering wanneer het tabblad niet zichtbaar is; hervat automatisch.
+  let animationFrameId = 0;
   function animate() {
-    requestAnimationFrame(animate);
+    animationFrameId = requestAnimationFrame(animate);
+    if (document.hidden) return;
     controls.update();
     renderer.render(scene, camera);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      animationFrameId = 0;
+    } else if (!animationFrameId) {
+      animate();
+    }
+  });
+
+  // Menu opruimen: elke hoofdsectie kan inklappen; de importsectie staat standaard open.
+  document.querySelectorAll('#sidebar .section-title').forEach((title)=>{
+    const members=[]; let node=title.nextElementSibling;
+    while(node && !node.classList.contains('section-title')){members.push(node);node=node.nextElementSibling;}
+    title.setAttribute('role','button'); title.setAttribute('tabindex','0'); title.setAttribute('aria-expanded','true');
+    const toggle=()=>{const collapsed=title.classList.toggle('is-collapsed');title.setAttribute('aria-expanded',String(!collapsed));members.forEach(el=>el.classList.toggle('menu-section-hidden',collapsed));};
+    title.addEventListener('click',toggle);title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
+
+  // PWA: opstarten als standalone-app na toevoegen aan het beginscherm.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker:', err));
+    });
   }
 
   // Initialisatie
