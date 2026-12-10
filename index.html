@@ -839,6 +839,14 @@
     <button type="button" id="randomizeRelief" style="margin-top:8px;width:100%;">🎲 Nieuwe willekeurige verdeling</button>
     <div style="font-size:.7rem;color:var(--muted);margin-top:5px;">Verplaatst de patroonposities subtiel en voorkomt een strak raster. Klik op de knop voor een nieuwe verdeling.</div>
   </div>
+  <div class="control-group" id="reliefBoundaryGroup" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:8px;padding:9px;">
+    <strong style="font-size:.78rem;">Reliëf begrenzen tot het letteroppervlak</strong>
+    <label style="font-size:.72rem;">Afstand tot buitenrand <span id="reliefOuterMarginVal">0.8</span> mm</label>
+    <input type="range" id="reliefOuterMargin" min="0" max="5" step="0.1" value="0.8" style="width:100%;">
+    <label style="font-size:.72rem;margin-top:6px;">Afstand tot binnenrand / gaten <span id="reliefInnerMarginVal">0.8</span> mm</label>
+    <input type="range" id="reliefInnerMargin" min="0" max="5" step="0.1" value="0.8" style="width:100%;">
+    <div style="font-size:.68rem;color:var(--muted);">Houdt reliëf weg van de buitencontour en van gaten zoals in de O. Dit geldt voor de 2D-letter-/SVG-hoogtekaart; geïmporteerde 3D-meshes gebruiken hun eigen oppervlakteselectie.</div>
+  </div>
   <div class="control-group" id="stockinetteSettings" style="display:none;background:#f4f0fa;border:1px dashed #9b83bd;border-radius:8px;padding:10px;">
     <label>Steekbreedte <span id="stockStitchVal">5</span> mm</label>
     <input type="range" id="stockStitchSize" min="2.5" max="12" step="0.5" value="5" />
@@ -2636,10 +2644,34 @@
   let placedSvgReliefs = [];
   let nextPlacedSvgId = 1;
 
+  // Maakt een masker dat reliëf op afstand houdt van de buitencontour en van
+  // ingesloten gaten (zoals de binnenruimte van een O). Afstanden zijn in mm.
+  function buildReliefBoundaryMask(f, raster) {
+    const W=f.W, H=f.H, N=W*H, inside=f.ins;
+    const outerMargin=Math.max(0,Number(document.getElementById('reliefOuterMargin')?.value)||0);
+    const innerMargin=Math.max(0,Number(document.getElementById('reliefInnerMargin')?.value)||0);
+    if(outerMargin<=0 && innerMargin<=0) return inside;
+    const outside=new Uint8Array(N), queue=new Int32Array(N); let head=0,tail=0;
+    // Flood-fill alleen de achtergrond die met de rand van het raster verbonden is.
+    for(let x=0;x<W;x++){const a=x,b=(H-1)*W+x;if(!inside[a]&&!outside[a]){outside[a]=1;queue[tail++]=a;}if(!inside[b]&&!outside[b]){outside[b]=1;queue[tail++]=b;}}
+    for(let y=0;y<H;y++){const a=y*W,b=y*W+W-1;if(!inside[a]&&!outside[a]){outside[a]=1;queue[tail++]=a;}if(!inside[b]&&!outside[b]){outside[b]=1;queue[tail++]=b;}}
+    const n4=[-1,1,-W,W];
+    while(head<tail){const i=queue[head++],x=i%W,y=(i/W)|0;for(const d of n4){const k=i+d;if(k<0||k>=N||(d===-1&&x===0)||(d===1&&x===W-1)||inside[k]||outside[k])continue;outside[k]=1;queue[tail++]=k;}}
+    const inf=1e9, distOuter=new Float32Array(N),distInner=new Float32Array(N);distOuter.fill(inf);distInner.fill(inf);
+    const qOuter=new Int32Array(N),qInner=new Int32Array(N);let ho=0,to=0,hi=0,ti=0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!inside[i])continue;for(const d of n4){const k=i+d;if(k<0||k>=N||(d===-1&&x===0)||(d===1&&x===W-1)||inside[k])continue;if(outside[k]){if(distOuter[i]>1){distOuter[i]=1;qOuter[to++]=i;}}else{if(distInner[i]>1){distInner[i]=1;qInner[ti++]=i;}}}}
+    const spread=(dist,q,tailRef)=>{let h=0,t=tailRef;while(h<t){const i=q[h++],x=i%W,y=(i/W)|0,nd=dist[i]+1;for(const d of n4){const k=i+d;if(k<0||k>=N||(d===-1&&x===0)||(d===1&&x===W-1)||!inside[k]||dist[k]<=nd)continue;dist[k]=nd;q[t++]=k;}}};
+    spread(distOuter,qOuter,to);spread(distInner,qInner,ti);
+    const mask=new Uint8Array(N);const px=Math.max(0.01,Number(raster.res)||0.4);
+    for(let i=0;i<N;i++) if(inside[i] && distOuter[i]*px+1e-4>=outerMargin && distInner[i]*px+1e-4>=innerMargin) mask[i]=1;
+    return mask;
+  }
+
   function applySurfaceRelief(f, raster, pattern) {
     if (pattern === 'smooth') return;
     const W = raster.W, H = raster.H, N = W * H;
     const maxH = f.hm || 1;
+    const reliefAllowed = buildReliefBoundaryMask(f, raster);
     const depthMultiplier = parseFloat(document.getElementById('patternDepth')?.value || 2.2);
     const patternScale = parseFloat(document.getElementById('patternScale')?.value || 10);
     const patternSpacing = parseFloat(document.getElementById('patternSpacing')?.value || 1.2);
@@ -2652,7 +2684,7 @@
     // Handmatige compositie: motieven worden als afgeronde hoogtevelden in de lettermesh verwerkt.
     if (pattern === 'manual_motifs' && manualReliefMotifs.length) {
       for (let j = 0; j < N; j++) {
-        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+        if (!reliefAllowed[j] || f.Hp[j] < 0.05) continue;
         const normH = f.Hp[j] / maxH;
         const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
         const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
@@ -2683,7 +2715,7 @@
 
     if (pattern === 'placed_svg' && placedSvgReliefs.length) {
       for (let j = 0; j < N; j++) {
-        if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+        if (!reliefAllowed[j] || f.Hp[j] < 0.05) continue;
         const normH = f.Hp[j] / maxH;
         const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
         const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
@@ -2731,7 +2763,7 @@
     }
 
     for (let j = 0; j < N; j++) {
-      if (!f.ins[j] || f.Hp[j] < 0.05) continue;
+      if (!reliefAllowed[j] || f.Hp[j] < 0.05) continue;
       const normH = f.Hp[j] / maxH;
       // Hermite smoothstep edge fade
       const edgeFade = Math.min(1.0, Math.max(0.0, (normH - 0.16) / 0.28));
@@ -3020,16 +3052,18 @@
     const depth = Math.max(0, Number(depthMM) || 0);
     if (!depth || !f?.Hp || !baseHeights) return;
     const { W, H, Hp, ins } = f;
-    const radius = 2; // lokale piekdetectie over een klein venster voor een lichte preview
     const delta = new Float32Array(Hp.length);
-    for (let i=0;i<Hp.length;i++) if (ins[i]) delta[i] = Math.max(0, Hp[i] - baseHeights[i]);
-    for (let y=radius;y<H-radius;y++) for (let x=radius;x<W-radius;x++) {
-      const i=y*W+x; if (!ins[i] || delta[i] <= 0) continue;
-      let localPeak=0;
-      for (let dy=-radius;dy<=radius;dy++) for (let dx=-radius;dx<=radius;dx++) {
-        const k=(y+dy)*W+x+dx; if (ins[k] && delta[k]>localPeak) localPeak=delta[k];
-      }
-      if (localPeak > depth && delta[i] > localPeak-depth) Hp[i] = baseHeights[i] + (localPeak-depth);
+    let highestRelief = 0;
+    for (let i=0;i<Hp.length;i++) if (ins[i]) {
+      delta[i] = Math.max(0, Hp[i] - baseHeights[i]);
+      if (delta[i] > highestRelief) highestRelief = delta[i];
+    }
+    if (highestRelief <= 1e-5) return;
+    // Maak een vlakke begrenzing op depthMM onder de hoogste reliëftop.
+    // Dit werkt ook op brede, vlakke SVG-vlakken (niet alleen op lokale piekjes).
+    const cap = Math.min(highestRelief, Math.max(0.25, highestRelief - depth));
+    for (let i=0;i<Hp.length;i++) if (ins[i] && delta[i] > cap) {
+      Hp[i] = baseHeights[i] + cap;
     }
   }
 
@@ -3108,7 +3142,7 @@
     if (pattern !== 'smooth') conformReliefToBaseSlope(f, baseSurfaceHeights, raster.res);
     if (shouldFlattenRelief) {
       const flattenDepth = Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4);
-      flattenAutomaticReliefPeaks(f, reliefBaseHeights, flattenDepth);
+      flattenAutomaticReliefPeaks(f, baseSurfaceHeights, flattenDepth);
     }
 
     const isExtraRound = (document.getElementById('fontSelect')?.value === 'sniglet_round');
@@ -3181,7 +3215,7 @@
         const organic=Number(document.getElementById('organicSpread')?.value)||35;
         const svgMotifs=(svgObjectMode==='relief' && customSvgShapes?.length) ? customSvgShapes : null;
         const surfacePattern=svgMotifs ? 'custom_svg' : pattern;
-        const flattenImported = document.getElementById('autoReliefFlatten')?.checked && reliefMode !== 'manual' ? Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4) : 0;
+        const flattenImported = document.getElementById('autoReliefFlatten')?.checked && (reliefMode !== 'manual' || !!svgMotifs) ? Number(document.getElementById('autoReliefFlattenDepth')?.value || 0.4) : 0;
         const surfaceOptions={outside:!!document.getElementById('surfaceOutside')?.checked,inside:!!document.getElementById('surfaceInside')?.checked,top:!!document.getElementById('surfaceTop')?.checked,bottom:!!document.getElementById('surfaceBottom')?.checked};
         const relief=buildSurfaceReliefInstances(importedSTLGeometry,importedMesh.scale,surfacePattern,svgMotifs,reliefDepth,motifSize,spacing,organic,flattenImported,surfaceOptions);
         if(relief){relief.material.color.set(letterColors[1]||jannahPalette[1]);modelGroup.add(relief);}
@@ -3403,6 +3437,10 @@
   const autoFlattenDepthVal = document.getElementById('autoReliefFlattenDepthVal');
   autoFlattenDepth?.addEventListener('input', () => { if (autoFlattenDepthVal) autoFlattenDepthVal.textContent = Number(autoFlattenDepth.value).toFixed(1); scheduleUpdateModel(); });
   autoFlattenToggle?.addEventListener('change', () => scheduleUpdateModel(true));
+  ['reliefOuterMargin','reliefInnerMargin'].forEach(id=>{
+    const input=document.getElementById(id); const label=document.getElementById(id+'Val');
+    input?.addEventListener('input',()=>{if(label)label.textContent=Number(input.value).toFixed(1);scheduleUpdateModel(false);});
+  });
 
   const manualReliefType = document.getElementById('manualReliefType');
   const autoReliefGroup = document.getElementById('autoReliefGroup');
