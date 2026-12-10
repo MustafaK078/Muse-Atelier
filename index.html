@@ -765,7 +765,7 @@
   </div>
   <div class="control-group" style="background:#f4f0e8;border:1px solid #d8c9a8;border-radius:8px;padding:9px;">
     <label style="display:flex;align-items:center;gap:8px;font-weight:700;">
-      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> Reliëftoppen afvlakken (ook afbeelding-naar-SVG)
+      <input type="checkbox" id="autoReliefFlatten" style="width:auto;"> SVG-reliëf: egale bovenzijde + afvlakking
     </label>
     <label style="font-size:.72rem;">Afvlakdiepte vanaf hoogste punt <span id="autoReliefFlattenDepthVal">0.4</span> mm</label>
     <input type="range" id="autoReliefFlattenDepth" min="0.1" max="2.0" step="0.1" value="0.4" style="width:100%;">
@@ -2667,6 +2667,20 @@
     return mask;
   }
 
+  // Bilineaire alpha-sampling voorkomt pixeltrappen uit de 128x128 SVG-maskers.
+  function sampleAlphaBilinear(alphaData, u, v, channels = 1) {
+    if (!alphaData) return 0;
+    const x = Math.max(0, Math.min(127, u * 127));
+    const y = Math.max(0, Math.min(127, v * 127));
+    const x0 = Math.floor(x), y0 = Math.floor(y);
+    const x1 = Math.min(127, x0 + 1), y1 = Math.min(127, y0 + 1);
+    const tx = x - x0, ty = y - y0;
+    const at = (ix, iy) => alphaData[(iy * 128 + ix) * channels + (channels === 4 ? 3 : 0)] / 255;
+    const a = at(x0, y0) * (1 - tx) + at(x1, y0) * tx;
+    const b = at(x0, y1) * (1 - tx) + at(x1, y1) * tx;
+    return a * (1 - ty) + b * ty;
+  }
+
   function applySurfaceRelief(f, raster, pattern) {
     if (pattern === 'smooth') return;
     const W = raster.W, H = raster.H, N = W * H;
@@ -2716,10 +2730,6 @@
     if (pattern === 'placed_svg' && placedSvgReliefs.length) {
       for (let j = 0; j < N; j++) {
         if (!reliefAllowed[j] || f.Hp[j] < 0.05) continue;
-        const normH = f.Hp[j] / maxH;
-        const edgeFade = Math.min(1, Math.max(0, (normH - 0.16) / 0.28));
-        const pWeight = edgeFade * edgeFade * (3 - 2 * edgeFade);
-        if (pWeight <= 0) continue;
         const px = j % W, py = (j / W) | 0;
         const xMM = raster.ox + px * raster.res;
         const yMM = raster.oy - py * raster.res;
@@ -2732,18 +2742,15 @@
           const u = (xMM - cx) / worldW + 0.5;
           const v = 0.5 - (yMM - cy) / worldH;
           if (u < 0 || u > 1 || v < 0 || v > 1) continue;
-          const ix = Math.min(127, Math.max(0, Math.floor(u * 128)));
-          const iy = Math.min(127, Math.max(0, Math.floor(v * 128)));
-          const alpha = motif.alpha[iy * 128 + ix] / 255;
-          if (alpha > 0.035) {
-            // SVG-interieur krijgt een vaste hoogte. Alleen de antialiasrand
-            // wordt geleidelijk opgebouwd; grijswaarden veroorzaken dus geen
-            // golvende/puntige toppen meer.
-            const edge = Math.max(0, Math.min(1, (alpha - 0.10) / 0.34));
+          const alpha = sampleAlphaBilinear(motif.alpha, u, v, 1);
+          if (alpha > 0.015) {
+            // Geen hoogtevermenigvuldiging met de lokale letterhoogte: dat veroorzaakte
+            // bobbels op de bolle letter. Het SVG-vlak krijgt overal dezelfde offset;
+            // alleen de buitenste antialiasrand loopt zacht naar nul.
+            const edge = Math.max(0, Math.min(1, (alpha - 0.035) / 0.42));
             const edgeBlend = edge * edge * (3 - 2 * edge);
-            const fullRelief = motif.depth * depthMultiplier * 1.65 * pWeight;
-            const contribution = fullRelief * edgeBlend;
-            f.Hp[j] += contribution;
+            const fullRelief = Math.max(0.05, Number(motif.depth) || 1) * depthMultiplier * 1.65;
+            f.Hp[j] += fullRelief * edgeBlend;
           }
         }
       }
@@ -2787,16 +2794,13 @@
         const u = (cellX / motifSize) + 0.5;
         const v = (cellY / motifSize) + 0.5;
         if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
-          const imgX = Math.floor(Math.max(0, Math.min(127, u * 128)));
-          const imgY = Math.floor(Math.max(0, Math.min(127, (1.0 - v) * 128)));
-          const idx = (imgY * 128 + imgX) * 4;
-          const alpha = customSvgPatternData[idx + 3];
-          if (alpha > 35) {
-            // Vlakke SVG-top: alpha bepaalt uitsluitend de zachte buitenrand,
-            // niet de uiteindelijke reliëfhoogte in het binnenvlak.
-            const coverage = Math.max(0, Math.min(1, (alpha - 35) / 95));
+          const alpha = sampleAlphaBilinear(customSvgPatternData, u, 1.0 - v, 4);
+          if (alpha > 0.015) {
+            // Vlakke, egale SVG-top. De lokale letterhoogte/pWeight mag de
+            // reliëfhoogte niet moduleren; alleen de rand krijgt een zachte overgang.
+            const coverage = Math.max(0, Math.min(1, (alpha - 0.035) / 0.42));
             const edgeBlend = coverage * coverage * (3 - 2 * coverage);
-            f.Hp[j] += 2.3 * depthMultiplier * pWeight * edgeBlend;
+            f.Hp[j] += 2.3 * depthMultiplier * edgeBlend;
           }
         }
       } else if (pattern === 'stars' || pattern === 'stars_crescent') {

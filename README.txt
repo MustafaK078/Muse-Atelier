@@ -1,7 +1,14 @@
-MUSE Atelier – 3MF Surface Selection Update (fixed)
+MUSE Atelier – SVG vlak reliëf v4
 
-Vervang de index.html in je GitHub-project door dit bestand. Laat overige assets, zoals logo en fonts, staan.
+Vervang de bestaande index.html in je GitHub repository door deze index.html.
+Laat overige projectbestanden, zoals logo's en fonts, staan.
 
-Wijzigingen: herstel van de afvlakfunctie (onjuiste variabelenaam veroorzaakte runtimefout), afvlakking vanaf de hoogste reliëftop voor SVG en andere hoogtekaartreliëfs, en instelbare binnen-/buitenrandmarges voor reliëfs op 2D-letter/SVG-hoogtekaarten.
+Wijzigingen:
+- SVG-reliëfs gebruiken bilineaire alpha-sampling in plaats van nearest-pixel sampling.
+- De hoogte van het SVG-binnenvlak is constant en wordt niet langer gemoduleerd door de lokale letterhoogte.
+- Alleen de antialiasrand loopt geleidelijk over naar het basisoppervlak.
+- Dezelfde aanpak is toegepast op handmatig geplaatste SVG's en herhalende custom SVG-patronen.
 
-De randmarges zijn niet toegepast op willekeurige geïmporteerde 3D-meshes; daarvoor is aparte geometrische randdetectie nodig. JavaScript-syntax gecontroleerd; browserweergave en fysieke print nog niet getest.
+Controle:
+- JavaScript module syntax gecontroleerd met node --check.
+- Browserweergave, export en fysieke print nog niet getest.
