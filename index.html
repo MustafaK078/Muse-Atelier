@@ -2619,6 +2619,18 @@
       }
     }
 
+    // Houd alle bovenrand-vertices vast waar het bovenvlak aansluit op de
+    // verticale wand/bodem. Dit geldt ook voor binnencontouren (A, O, P, R,
+    // enz.). Zonder deze randfixatie kan Laplacian smoothing de contour over
+    // een opening trekken en ontstaat er een dun trommelvlies.
+    for (let v = 0; v < nv; v++) {
+      if (Q[3 * v + 2] <= 1e-7) { fix[v] = 1; continue; }
+      for (let e = st[v]; e < st[v + 1]; e++) {
+        const u = nb[e];
+        if (Q[3 * u + 2] <= 1e-7) { fix[v] = 1; break; }
+      }
+    }
+
     const D = new Float64Array(Q.length);
     for (let k = 0; k < 2 * it; k++) {
       const w = (k & 1) ? -0.53 : 0.5;

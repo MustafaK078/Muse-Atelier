@@ -1,5 +1,14 @@
-MUSE Atelier – Perfect Spherical Dome
+MUSE Atelier – Perfect Spherical Dome / Hole Boundary Fix
 
-Gebaseerd op MUSE-Atelier-Z-Bolling-Fix. Toegevoegd: keuze tussen zacht kussenprofiel en een sferisch profiel voor de bovenbolling. De Z-bolling-schuifregelaar blijft de kromming beïnvloeden. Vervang index.html in GitHub.
+Gebruik:
+1. Vervang de index.html in je GitHub Pages-project door deze index.html.
+2. Laat overige projectbestanden (zoals fonts, logo en manifest) staan.
 
-JavaScript-syntax gecontroleerd; visuele browser- en printvalidatie nog vereist.
+Aanpassing:
+- De smoothing houdt nu de bovenrand vast waar het bovenvlak aansluit op de zijwand/bodem.
+- Dit geldt ook voor binnencontouren en gaten in letters, zoals de opening van A, O, P en R.
+- Daardoor kan smoothing de opening niet meer overbruggen met een dun vlak.
+
+Controle:
+- JavaScript-syntax gecontroleerd.
+- Nog niet visueel getest in de browser, Bambu Studio of met een fysieke print.
