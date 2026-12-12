@@ -1,14 +1,14 @@
-MUSE Atelier – Perfect Spherical Dome / Hole Boundary Fix
+MUSE Atelier – SVG vlak reliëf v4
 
-Gebruik:
-1. Vervang de index.html in je GitHub Pages-project door deze index.html.
-2. Laat overige projectbestanden (zoals fonts, logo en manifest) staan.
+Vervang de bestaande index.html in je GitHub repository door deze index.html.
+Laat overige projectbestanden, zoals logo's en fonts, staan.
 
-Aanpassing:
-- De smoothing houdt nu de bovenrand vast waar het bovenvlak aansluit op de zijwand/bodem.
-- Dit geldt ook voor binnencontouren en gaten in letters, zoals de opening van A, O, P en R.
-- Daardoor kan smoothing de opening niet meer overbruggen met een dun vlak.
+Wijzigingen:
+- SVG-reliëfs gebruiken bilineaire alpha-sampling in plaats van nearest-pixel sampling.
+- De hoogte van het SVG-binnenvlak is constant en wordt niet langer gemoduleerd door de lokale letterhoogte.
+- Alleen de antialiasrand loopt geleidelijk over naar het basisoppervlak.
+- Dezelfde aanpak is toegepast op handmatig geplaatste SVG's en herhalende custom SVG-patronen.
 
 Controle:
-- JavaScript-syntax gecontroleerd.
-- Nog niet visueel getest in de browser, Bambu Studio of met een fysieke print.
+- JavaScript module syntax gecontroleerd met node --check.
+- Browserweergave, export en fysieke print nog niet getest.
